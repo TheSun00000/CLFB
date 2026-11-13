@@ -1,0 +1,25 @@
+#!/bin/bash
+#SBATCH --output=.slurm_logs/%x_%j.out
+#SBATCH --error=.slurm_logs/%x_%j.err
+#SBATCH --time=1:55:00
+#SBATCH --exclude=jean-zay-iam26
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --gres=gpu:1
+#SBATCH --account=vcj@a100
+#SBATCH -C a100
+#SBATCH --qos=qos_gpu_a100-dev
+
+module purge
+module load arch/h100
+module load pytorch-gpu/py3/2.4.0
+module unload cudnn
+module load cudnn/9.8.0.87-cuda
+conda activate jax_env
+
+CKPT=models/2026-10-29_14-44-51_FBpretrain-walker/fb_agent_latest.pickle
+CMD="python fb_onetask.py stage=1 env_name=walker checkpoint=models/2026-10-29_14-44-51_FBpretrain-walker/fb_agent_latest.pickle tasks=run mu_q=0 lr_coef=3 eval_rollouts=0 model_dir=models/rep1/A_s1; python fb_onetask.py stage=2 env_name=walker checkpoint=models/2026-10-29_14-44-51_FBpretrain-walker/fb_agent_latest.pickle b_checkpoint=models/rep1/A_s1/fb_stage_1_run.pickle tasks=run multi_task_frac=0.25 steps_per_stage=300000 eval_each_steps=30 eval_dense_until=0 model_dir=models/rep1/A_s1_ft"
+echo "Running: $CMD"
+mkdir -p models logs
+python fb_onetask.py stage=1 env_name=walker checkpoint=models/2026-10-29_14-44-51_FBpretrain-walker/fb_agent_latest.pickle tasks=run mu_q=0 lr_coef=3 eval_rollouts=0 model_dir=models/rep1/A_s1
+python fb_onetask.py stage=2 env_name=walker checkpoint=models/2026-10-29_14-44-51_FBpretrain-walker/fb_agent_latest.pickle b_checkpoint=models/rep1/A_s1/fb_stage_1_run.pickle tasks=run multi_task_frac=0.25 steps_per_stage=300000 eval_each_steps=30 eval_dense_until=0 model_dir=models/rep1/A_s1_ft

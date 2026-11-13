@@ -1,0 +1,228 @@
+<title>CLFB Method</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+/* Layout: a fixed 1280x720 stage scaled to the window. Source of the content: deck/slides.md. White ground, one blue ramp, light only by choice. */
+:root {
+  --bg: #ffffff;
+  --ink: #0b1f3a;
+  --muted: #55657f;
+  --line: #d6e0f0;
+  --b900: #0b2a5b;
+  --b700: #1747a6;
+  --b500: #2f6fe0;
+  --b300: #8db4f2;
+  --b100: #e3edfc;
+  --b50: #f3f7fe;
+  --display: "Source Serif 4", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); overflow: hidden; }
+#viewport { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+#stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; background: var(--bg); overflow: hidden; }
+
+.top { position: absolute; left: 0; right: 0; top: 0; height: 56px; padding: 0 72px; display: flex; align-items: center; justify-content: space-between; z-index: 30;
+  font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+.top b { color: var(--b700); font-weight: 600; cursor: pointer; }
+.top .count { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.bar { position: absolute; left: 0; top: 0; height: 4px; background: var(--b500); width: 0; z-index: 40; transition: width .25s; }
+.foot { position: absolute; left: 72px; right: 72px; bottom: 22px; height: 30px; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--bg); }
+.foot .srcline { font-size: 13px; color: var(--muted); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.foot .ctl { display: flex; gap: 8px; align-items: center; }
+.hint { font-size: 14px; font-weight: 500; color: var(--b700); background: var(--b100); border: 0; border-radius: 999px; padding: 5px 14px; cursor: pointer; font-family: var(--body); visibility: hidden; }
+.hint.show { visibility: visible; }
+.nb { width: 34px; height: 30px; border: 1px solid var(--line); background: var(--bg); color: var(--b700); border-radius: 6px; cursor: pointer; font-size: 16px; font-family: var(--body); }
+.nb:hover { background: var(--b50); }
+button:focus-visible, .top b:focus-visible { outline: 2px solid var(--b500); outline-offset: 2px; }
+
+.slide { position: absolute; inset: 0; padding: 84px 72px 70px; visibility: hidden; opacity: 0; transition: opacity .25s; display: flex; flex-direction: column; gap: 22px; }
+.slide.on { visibility: visible; opacity: 1; }
+.detail { position: absolute; inset: 0; padding: 84px 72px 70px; background: var(--b50); transform: translateY(104%); transition: transform .35s cubic-bezier(.2,.7,.2,1); z-index: 20; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+.slide.open .detail { transform: translateY(0); }
+.detail .dtag { font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--b700); }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; color: var(--b900); }
+h1 { font-size: 64px; line-height: 1.08; }
+h2 { font-size: 40px; line-height: 1.12; }
+h3 { font-size: 24px; line-height: 1.2; }
+p { margin: 0; font-size: 22px; line-height: 1.45; max-width: 62ch; }
+.kick { font-size: 15px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--b500); }
+.muted { color: var(--muted); }
+.sm { font-size: 18px; }
+.xs { font-size: 16px; }
+ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 9px; font-size: 21px; line-height: 1.4; }
+ul.sm { font-size: 18px; gap: 6px; }
+li::marker { color: var(--b500); }
+code { font-family: var(--mono); font-size: .86em; background: var(--b100); padding: 1px 6px; border-radius: 4px; color: var(--b900); }
+
+.row { display: flex; gap: 28px; min-width: 0; }
+.col { display: flex; flex-direction: column; gap: 14px; min-width: 0; flex: 1; }
+.card { background: var(--b50); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card.hl { background: var(--b100); border-color: var(--b300); }
+.eq { background: var(--b50); border-left: 4px solid var(--b500); padding: 6px 18px; font-size: 22px; overflow: hidden; }
+.eq mjx-container { margin: 6px 0 !important; }
+.slide mjx-container { color: var(--ink); }
+.cap { font-size: 16px; color: var(--muted); }
+
+table.tbl { border-collapse: collapse; font-size: 18px; width: 100%; font-variant-numeric: tabular-nums; }
+.tbl th { text-align: right; font-weight: 600; color: var(--b900); border-bottom: 2px solid var(--b500); padding: 8px 12px; }
+.tbl td { text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+
+#outline { position: absolute; inset: 0; background: rgba(255,255,255,.97); z-index: 50; padding: 84px 72px 40px; display: none; overflow: auto; }
+#outline.on { display: block; }
+#outline h3 { margin-bottom: 14px; }
+#outline .grp { margin-bottom: 14px; }
+#outline .grp div.t { font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--b500); margin-bottom: 4px; }
+#outline a { display: inline-block; font-size: 17px; color: var(--ink); text-decoration: none; padding: 3px 10px; border-radius: 6px; margin: 2px 6px 2px 0; background: var(--b50); border: 1px solid var(--line); cursor: pointer; }
+#outline a:hover { background: var(--b100); }
+@media (prefers-reduced-motion: reduce) { .slide, .detail, .bar { transition: none; } }
+</style>
+
+<div id="viewport">
+<div id="stage">
+  <div class="bar" id="bar"></div>
+  <div class="top"><b id="secname" role="button" tabindex="0">Method</b><span class="count" id="count"></span></div>
+
+  <!-- 1 title -->
+  <section class="slide" id="title" data-sec="Method" data-title="Title" style="justify-content:center;gap:26px">
+    <svg width="420" height="420" viewBox="0 0 420 420" style="position:absolute;right:40px;top:150px" aria-label="Nested blue discs">
+      <circle cx="260" cy="210" r="200" fill="#f3f7fe"/><circle cx="260" cy="210" r="150" fill="#e3edfc"/><circle cx="260" cy="210" r="100" fill="#8db4f2"/><circle cx="260" cy="210" r="50" fill="#1747a6"/>
+    </svg>
+    <div class="kick">Research project</div>
+    <h1 style="max-width:780px">Continual learning with Behavioral Foundation Models</h1>
+    <p class="muted" style="max-width:640px">Encoding a stream of reward tasks at fixed rank, without invalidating earlier latents</p>
+    <p class="sm muted" style="margin-top:18px">Author name &nbsp;·&nbsp; Group meeting, 2026-11</p>
+  </section>
+
+  <!-- 2 problem -->
+  <section class="slide" id="problem" data-sec="Problem" data-title="Tasks arrive one at a time">
+    <div class="kick">Problem</div>
+    <h2>Tasks arrive one at a time</h2>
+    <ul>
+      <li>A pretrained FB model gives a forward embedding \(F(s,a,z)\) and a backward embedding \(B(s)\)</li>
+      <li>A reward \(r\) is encoded as a latent \(z_r = \mathbb{E}_s[r(s)\,B(s)]\)</li>
+      <li>Tasks \(r_1, \dots, r_K\) arrive in a stream, one stage per task</li>
+      <li>Goal: encode new rewards at fixed rank \(d\) while the latents of earlier tasks stay valid</li>
+    </ul>
+    <div class="card hl" style="margin-top:auto"><p class="sm">Updating \(B\) for a new task changes the basis, so stored latents \(z_j\) silently stop meaning what they meant.</p></div>
+  </section>
+
+  <!-- 3 stage objective -->
+  <section class="slide" id="stage-objective" data-sec="Method" data-title="Stage k objective">
+    <div class="kick">Method</div>
+    <h2>Stage \(k\) objective</h2>
+    <div class="eq">$$\mathcal{L}_k = \mathcal{L}_{\mathrm{FB}} + \lambda\,\mathcal{L}_{\mathrm{rec}}(r_k) + \mu_B\,\mathcal{R}^{B} + \mu_Q\,\mathcal{R}^{Q}$$</div>
+    <p class="cap" style="margin-top:-12px">the old model \(\theta_{k-1}\) is frozen during stage \(k\)</p>
+    <ul class="sm">
+      <li>\(\mathcal{L}_{\mathrm{FB}}\): the usual FB loss, so the model keeps working on the pretraining tasks</li>
+      <li>\(\mathcal{L}_{\mathrm{rec}}\): regression of the normalized reward \(\bar r_k\) on \(B_\theta\) over the labeled set \(D_k\)</li>
+      <li>\(\mathcal{R}^{B}\): keeps the old basis recoverable from the new one</li>
+      <li>\(\mathcal{R}^{Q}\): matches old and new values on the re-encoded old latents</li>
+    </ul>
+    <div class="card hl" style="margin-top:auto"><p class="sm">Only \(d\) numbers per task are stored.</p></div>
+    <div class="detail"><div class="dtag">More detail · notation</div>
+      <table class="tbl">
+        <tr><th>Symbol</th><th style="text-align:left">Meaning</th></tr>
+        <tr><td>\(\theta_k\)</td><td style="text-align:left">model after stage \(k\); \(\theta_{\mathrm{old}}=\theta_{k-1}\)</td></tr>
+        <tr><td>\(d\)</td><td style="text-align:left">latent dimension (fixed)</td></tr>
+        <tr><td>\(\Sigma_\theta\)</td><td style="text-align:left">\(\mathbb{E}[B_\theta B_\theta^{\top}]\) over dataset states</td></tr>
+        <tr><td>\(T\)</td><td style="text-align:left">\(T=A_\theta\Sigma_{\mathrm{old}}^{-1}\), carries an old latent into the new basis</td></tr>
+        <tr><td>\(\bar r_k,\ D_k\)</td><td style="text-align:left">normalized reward of task \(k\); its labeled set</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <div class="foot"><div class="srcline" id="src"></div>
+    <div class="ctl"><button class="hint" id="hint">↓ more detail</button><button class="nb" id="prev" aria-label="Previous slide">‹</button><button class="nb" id="next" aria-label="Next slide">›</button></div></div>
+  <div id="outline"></div>
+</div>
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById("stage");
+  var slides = Array.prototype.slice.call(stage.querySelectorAll(".slide"));
+  var bar = document.getElementById("bar"), count = document.getElementById("count"), secname = document.getElementById("secname");
+  var hint = document.getElementById("hint"), src = document.getElementById("src"), outline = document.getElementById("outline");
+  var cur = 0;
+
+  function fit() {
+    var vw = window.innerWidth, vh = window.innerHeight, s = Math.min(vw / 1280, vh / 720);
+    stage.style.transform = "translate(" + ((vw - 1280 * s) / 2) + "px," + ((vh - 720 * s) / 2) + "px) scale(" + s + ")";
+  }
+  function show(n, keepHash) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (el, i) { el.classList.toggle("on", i === n); if (i !== n) el.classList.remove("open"); });
+    cur = n;
+    var el = slides[n];
+    count.textContent = (n + 1) + " / " + slides.length;
+    secname.textContent = el.getAttribute("data-sec") || "";
+    bar.style.width = ((n + 1) / slides.length * 100) + "%";
+    hint.classList.toggle("show", !!el.querySelector(".detail"));
+    hint.textContent = "↓ more detail";
+    src.textContent = el.getAttribute("data-src") || "";
+    if (!keepHash) { try { history.replaceState(null, "", "#" + (n + 1)); } catch (e) { location.hash = String(n + 1); } }
+  }
+  function toggleDetail(open) {
+    var el = slides[cur]; if (!el.querySelector(".detail")) return;
+    var want = open === undefined ? !el.classList.contains("open") : open;
+    el.classList.toggle("open", want);
+    hint.textContent = want ? "↑ back" : "↓ more detail";
+  }
+  function buildOutline() {
+    var groups = [], map = {};
+    slides.forEach(function (el, i) {
+      var g = el.getAttribute("data-sec") || "";
+      if (!map[g]) { map[g] = { name: g, items: [] }; groups.push(map[g]); }
+      map[g].items.push({ i: i, t: el.getAttribute("data-title") || ("Slide " + (i + 1)) });
+    });
+    var h = "<h3>Outline</h3>";
+    groups.forEach(function (g) {
+      h += '<div class="grp"><div class="t">' + g.name + "</div>";
+      g.items.forEach(function (it) { h += '<a data-i="' + it.i + '">' + (it.i + 1) + ". " + it.t + "</a>"; });
+      h += "</div>";
+    });
+    outline.innerHTML = h;
+  }
+  outline.addEventListener("click", function (e) {
+    var a = e.target.closest("a"); if (!a) return;
+    outline.classList.remove("on"); show(+a.getAttribute("data-i"));
+  });
+  function toggleOutline() { outline.classList.toggle("on"); }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (outline.classList.contains("on")) { if (k === "Escape" || k === "o" || k === "O") { toggleOutline(); e.preventDefault(); } return; }
+    if (k === "ArrowRight" || k === "PageDown" || k === " ") { show(cur + 1); e.preventDefault(); }
+    else if (k === "ArrowLeft" || k === "PageUp") { show(cur - 1); e.preventDefault(); }
+    else if (k === "ArrowDown") { toggleDetail(true); e.preventDefault(); }
+    else if (k === "ArrowUp" || k === "Escape") { toggleDetail(false); e.preventDefault(); }
+    else if (k === "Home") { show(0); e.preventDefault(); }
+    else if (k === "End") { show(slides.length - 1); e.preventDefault(); }
+    else if (k === "o" || k === "O") { toggleOutline(); }
+    else if (k === "f" || k === "F") {
+      try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch (err) {}
+    }
+  });
+  hint.addEventListener("click", function () { toggleDetail(); });
+  document.getElementById("prev").addEventListener("click", function () { show(cur - 1); });
+  document.getElementById("next").addEventListener("click", function () { show(cur + 1); });
+  secname.addEventListener("click", toggleOutline);
+  secname.addEventListener("keydown", function (e) { if (e.key === "Enter") toggleOutline(); });
+  window.addEventListener("resize", fit);
+  window.addEventListener("hashchange", function () { var n = parseInt(location.hash.slice(1), 10); if (n && n - 1 !== cur) show(n - 1, true); });
+
+  fit(); buildOutline();
+  var start = parseInt(location.hash.slice(1), 10);
+  show(start ? start - 1 : 0, true);
+})();
+</script>

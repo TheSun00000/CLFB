@@ -535,6 +535,8 @@ FAMILIES = {
                   'Fine-tune on one task for 30k updates and look at the reward error eps of all 8 tasks: eps of the trained task should fall, the eps of the other tasks should stay at the pretrained level. Which values of mu_b and mu_q do that?'),
     'sanity': ('Sanity check of mu_b and mu_q', 0.06,
                 'Do the retention terms leave a model alone when theta_new = theta_old? lam=0, uniform latents, nothing asks the model to learn run. Walker, 200k updates, 26 runs in 3 waves.'),
+    'td3-cross': ('Optimal policies of each task, evaluated on every task', -0.9,
+        'If the optimal policy of task i is scored with the reward of task j, how much does it earn? A diagonal matrix means the tasks are distinct, so a gain on another task during fine-tuning is real learning, not a side effect of the behaviour.'),
     'task-design': ('Reward design: tasks that are not aligned with the built-in ones', -1,
                     'Which new walker rewards are uncorrelated with stand, walk, vel8, run and flip, and with each other? 54 rewards (48 new, 6 from the first study) defined on the observation, evaluated on 100k dataset states, no training of anything.'),
     'retention': ('Retention: fine-tune on run without forgetting the other tasks', 0.05,
@@ -617,6 +619,14 @@ EXTRA = {
                                 ['Satisfied', 'share of the dataset states where the reward is at least 0.5 (run is satisfied in only 0.2% of the states).'],
                                 ['pretrained B', 'held-out reward error eps of the pretrained model, with a readout fitted on the labelled states.'],
                                 ['after the fit', 'eps after B alone was trained for 30k steps on the labelled states (starting from the pretrained B, fixed readout, learning rate 3e-4 with cosine decay), the readout then refitted on fresh labelled states. This is how the evaluation of a model reads a task.']]}]},
+    'td3-cross': {
+        'standalone': True,
+        'summary': 'Not diagonal. The built-in tasks overlap strongly: the run policy earns stand 913, walk 902, flip 855, split 729 and vel8 548 (its own reward: 469), and the flip policy earns stand 932 and walk 902, so fine-tuning on run raises those tasks without any retention. The supine, kick_l, split and flamingo_r policies earn at most 262 on stand, walk, vel8, run and flip, so those are good retention tasks; the jump_any policy earns stand 761. Overlaps among the new tasks: split is earned by the flamingo_r (992), run (729), flip (674) and supine (536) policies, and supine by the split (435) policy',
+        'figures': [{'type': 'crossheat', 'title': 'Return of the optimal policy of task i under the reward of task j',
+                     'why': 'Each row is the TD3 upper-bound policy of one task, rolled out 20 episodes; the same trajectories are scored with the reward of every column. A policy that is good on a task it was not trained for makes that task misleading as a retention test.',
+                     'legend': [['Row', 'the TD3 policy trained on the true reward of that task (offline, 1M updates, one run, walker random-exploration dataset), deterministic actions.'],
+                                ['Column', 'the reward function used to score the 1000 steps of each episode (sum of the reward, maximum 1000).'],
+                                ['Cell', 'mean over 20 episodes (hover for the std). The darker, the higher; the diagonal is the TD3 upper bound of the task. Columns walk and vel8 have no policy of their own.']]}]},
     'task-design': {
         'standalone': True,
         'summary': 'Selected task list (underlined in the matrix): stand, run and flip from the built-in tasks, plus five new tasks defined on the observation: supine (torso lying horizontal), jump_any (upward velocity >= 3), kick_l (left hip swinging forward >= 20 rad/s), split (thighs >= 60 degrees apart) and flamingo_r (right foot >= 0.35 off the ground, left foot on it). Largest correlation among the five new tasks: 0.08; largest between a new task and stand, run or flip: 0.19 (supine); the three kept tasks are correlated with each other (stand-run 0.88, run-flip 0.77, stand-flip 0.77), so they count as one family of tasks. Walk and vel8 are left out (|corr| 0.92 and 1.0 with run). B can encode all of them (see the family Task list: after a fit of B alone the reward error is at most 0.04 with 10k labelled states, except flamingo_r at 0.11). Still unchecked: whether a policy reaches them (the TD3 upper bounds are running); only split has been validated as a zero-shot ability of the pretrained model that is lost after fine-tuning on run.',

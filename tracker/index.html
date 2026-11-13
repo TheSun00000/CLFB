@@ -602,7 +602,7 @@ details.allruns .tablebox { margin-top: 8px; }
 <script>
 (function () {
   var ROUTES = ["overview", "experiments", "results", "math", "updates", "next", "slides"];
-  var data = { epsStreams: null, evalTasks: null, taskCorr: null, bonly: null, jobs: [], meta: null, tracking: {}, families: {}, curves: {}, updates: [], todos: [], slides: [], maintable: [] };
+  var data = { epsStreams: null, evalTasks: null, taskCorr: null, td3Cross: null, bonly: null, jobs: [], meta: null, tracking: {}, families: {}, curves: {}, updates: [], todos: [], slides: [], maintable: [] };
   var loaded = { jobs: false, tracking: false, families: false, curves: false, updates: false, todos: false, slides: false, maintable: false };
   var db = null, canWrite = false, deckIdx = 0;
 
@@ -952,6 +952,28 @@ details.allruns .tablebox { margin-top: 8px; }
     tt.appendChild(b2); tb.appendChild(tt); det.appendChild(tb); wrap.appendChild(det);
     return wrap;
   }
+  function buildCrossHeat() {     // TD3 cross matrix: return of the optimal policy of task i (row) under the reward of task j (column)
+    var d = data.td3Cross; if (!d || !d.rows) return null;
+    var box = el("div", "tablebox"), t = el("table"), h = el("tr");
+    h.appendChild(el("th", null, "Policy of task \\ reward of task")); d.cols.forEach(function (c) { h.appendChild(el("th", "num", c)); });
+    var th = el("thead"); th.appendChild(h); t.appendChild(th);
+    var tb = el("tbody");
+    d.rows.forEach(function (r, i) {
+      var tr = el("tr"); tr.appendChild(el("th", "row", r));
+      d.cols.forEach(function (c, j) {
+        var v = d.mean[i][j], td = el("td", "num", String(Math.round(v)));
+        td.style.background = "color-mix(in srgb, var(--accent) " + Math.round(Math.max(0, Math.min(1, v / 1000)) * 85) + "%, transparent)";
+        if (c === r) td.style.fontWeight = "700";
+        td.title = r + " policy, reward " + c + ": " + v.toFixed(1) + " ± " + d.std[i][j].toFixed(1) + " (" + d.episodes + " episodes)";
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); box.appendChild(t);
+    var wrap = el("div", "alltasks"); wrap.appendChild(box);
+    wrap.appendChild(el("p", "fig-why", "Source: run folder " + d.run + " (job " + d.job + "), policies " + d.policies + "."));
+    return wrap;
+  }
   function buildControl() {     // return with the latent inferred from labels against a random latent: what the task latent contributes
     var d = data.evalTasks; if (!d || !d.control) return null;
     var tasks = d.tasks, box = el("div", "tablebox"), t = el("table"), h1 = el("tr"), h2 = el("tr");
@@ -1112,6 +1134,14 @@ details.allruns .tablebox { margin-top: 8px; }
         var mb = el("div", "fig"); mb.style.gridColumn = "1 / -1";
         mb.appendChild(el("h4", "fig-title", f.title || "")); if (f.why) mb.appendChild(el("p", "fig-why", f.why)); mb.appendChild(mx);
         wrap.appendChild(mb); any = true; return;
+      }
+      if (f.type === "crossheat") {
+        var ch = buildCrossHeat();
+        if (!ch) return;
+        var cb = el("div", "fig"); cb.style.gridColumn = "1 / -1";
+        cb.appendChild(el("h4", "fig-title", f.title || "")); if (f.why) cb.appendChild(el("p", "fig-why", f.why));
+        var lgc = legendEl(f.legend); if (lgc) cb.appendChild(lgc); cb.appendChild(ch);
+        wrap.appendChild(cb); any = true; return;
       }
       if (f.type === "bonly") {
         var bt = buildBonly();
@@ -1287,14 +1317,11 @@ details.allruns .tablebox { margin-top: 8px; }
     bar.appendChild(p); bar.appendChild(n); out.appendChild(bar);
   }
 
-  /* Main table of the Overview tab: rendered from the database document maintable/single_task (rows, cells filled in as runs finish). */
-  function renderMain() {
-    var out = $("mainOut"); if (!out) return; clear(out);
-    var doc = null;
-    data.maintable.forEach(function (d) { if (d.id === "single_task") doc = d; });
-    if (!doc) { out.appendChild(empty(loaded.maintable ? "No table yet" : "Loading", loaded.maintable ? " The main table is written to the database by Claude (collection maintable, document single_task)." : "")); return; }
-    out.appendChild(el("h3", null, doc.title || "Main table"));
-    if (doc.setup) { var sp = el("p", null, doc.setup); sp.style.color = "var(--muted)"; out.appendChild(sp); }
+  /* Main tables of the Overview tab: one block per document of the database collection maintable (ordered by its "order" field); rows and cells are filled in as runs finish. */
+  function renderMainDoc(out, doc) {
+    var wrap = el("div"); wrap.style.marginTop = "18px";
+    wrap.appendChild(el("h3", null, doc.title || "Main table"));
+    if (doc.setup) { var sp = el("p", null, doc.setup); sp.style.color = "var(--muted)"; sp.style.margin = "6px 0 10px"; wrap.appendChild(sp); }
     var box = el("div", "tablebox alltasks"), t = el("table"), tr, th;
     var head = el("thead"); tr = el("tr");
     tr.appendChild(el("th", null, "#")); tr.appendChild(el("th", null, "Method"));
@@ -1308,8 +1335,16 @@ details.allruns .tablebox { margin-top: 8px; }
       (doc.tasks || []).forEach(function (k) { tr.appendChild(el("td", "num", (r.cells || {})[k.key] || "")); });
       body.appendChild(tr);
     });
-    t.appendChild(body); box.appendChild(t); out.appendChild(box);
-    if (doc.note) { var np = el("p", null, doc.note); np.style.color = "var(--muted)"; np.style.fontSize = "13px"; out.appendChild(np); }
+    t.appendChild(body); box.appendChild(t); wrap.appendChild(box);
+    if (doc.note) { var np = el("p", null, doc.note); np.style.color = "var(--muted)"; np.style.fontSize = "13px"; wrap.appendChild(np); }
+    out.appendChild(wrap);
+  }
+
+  function renderMain() {
+    var out = $("mainOut"); if (!out) return; clear(out);
+    var docs = data.maintable.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    if (!docs.length) { out.appendChild(empty(loaded.maintable ? "No table yet" : "Loading", loaded.maintable ? " The main tables are written to the database by Claude (collection maintable)." : "")); return; }
+    docs.forEach(function (d) { renderMainDoc(out, d); });
   }
 
   function renderAll() { renderMain(); renderExperiments(); renderResults(); renderUpdates(); renderTodos(); renderDeck(); }
@@ -1356,6 +1391,7 @@ details.allruns .tablebox { margin-top: 8px; }
           if (d.id === "curves" || /^curves_\d+$/.test(d.id)) Object.assign(all, (d.data() || {}).curves || {});
           if (d.id === "eval_all_tasks") data.evalTasks = d.data() || null;
           if (d.id === "task_corr") data.taskCorr = d.data() || null;
+          if (d.id === "td3_cross") data.td3Cross = d.data() || null;
           if (d.id === "bonly") data.bonly = d.data() || null;
           if (d.id === "eps_streams") data.epsStreams = d.data() || null;
         });

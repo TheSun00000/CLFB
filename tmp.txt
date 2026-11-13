@@ -1,0 +1,72 @@
+python fb_continual_temp.py
+env_name=walker
+tasks=vel10
+n_labeled=100000
+num_evals=5
+steps_per_stage=30000
+lam=100
+rec_fixed_w=1
+rec_bs=4096
+lr_coef=3
+b_cosine=1
+z_task_frac=0.5
+actor_z_task_frac=0.5
+z_task_spread=0.2
+ztask_bs=4096
+bench=final
+eval_each_steps=0
+eval_baseline=1
+eval_rollouts=0
+est_same=1
+ridge=0
+ortho_coef=100
+mu_b=300
+mu_q=0.5
+fb_objective=0
+z_task_frac=0
+actor_z_task_frac=0
+
+
+
+
+┌──────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                 Flag                 │                                                             One line                                                             │
+│ env_name=walker                      │ Environment.                                                                                                                     │
+│ checkpoint=                          │ Pretrained FB model to start from.                                                                                               │
+│ tasks=run                            │ The one task B is tuned on (the stage's task).                                                                                   │
+│ n_labeled=100000                     │ Number of labeled states of the task (reward known) used to fit B and the task latent, sampled once per stage.                   │
+│ num_evals=5                          │ Episodes per task per evaluation (rollouts are off in stage 1).                                                                  │
+│ steps_per_stage=30000                │ Updates in the stage.                                                                                                            │
+│ lam=100                              │ Weight of L_rec, the loss that makes B reproduce the task reward.                                                                │
+│ rec_fixed_w=1                        │ L_rec uses the readout w_fit = Σ_old⁻¹ z_task computed once at the start, not re-solved each step.                               │
+│ rec_bs=4096                          │ L_rec on a random minibatch of 4096 labeled states per step.                                                                     │
+│ lr_coef=3                            │ Learning rate of B is 3 × lr (lr 1e-4, so B at 3e-4).                                                                            │
+│ b_cosine=1                           │ Cosine decay of B's learning rate over the stage.                                                                                │
+│ z_task_frac=0 (set twice, last wins) │ Share of latents replaced by the task latent in L_FB and the actor loss; 0 means uniform latents only.                           │
+│ actor_z_task_frac=0 (also set twice) │ Same, for the actor loss only.                                                                                                   │
+│ z_task_spread=0.2                    │ Angular noise around the task latent (irrelevant at fraction 0).                                                                 │
+│ ztask_bs=4096                        │ Task latent re-encoded each step on a minibatch of 4096 states (irrelevant at fraction 0).                                       │
+│ bench=final                          │ Evaluate the walker study's task list (stand, run, flip, supine, jump_any, kick_l, split, flamingo_r).                           │
+│ eval_each_steps=0                    │ No evaluation inside the stage; only at its start and end.                                                                       │
+│ eval_baseline=1                      │ Also evaluate the pretrained model before the stage (step 0).                                                                    │
+│ eval_rollouts=0                      │ No rollouts in stage 1 evaluations; only reward-reconstruction columns (eps, correlation).                                       │
+│ est_same=1                           │ Σ_old for the retention terms is re-estimated each step on the same states as Σ_θ, so R^B = R^Q = 0 exactly when B is unchanged. │
+│ ridge=0                              │ No ridge added to covariances before inversion.                                                                                  │
+│ ortho_coef=100                       │ Weight of the orthonormality loss on B (keeps Σ = E[B Bᵀ] well conditioned).                                                     │
+│ mu_b=300                             │ Weight of R^B, which keeps the span of the old B.                                                                                │
+│ mu_q=0.5                             │ Weight of R^Q, which matches F's values on the old latents; it trains F only.                                                    │
+│ fb_objective=0                       │ L_FB (the FB pretraining loss) is off.                                                                                           │
+│ sigma_report=1                       │ Log extra diagnostics of Σ (trace, eigenvalues).                                                                                 │
+│ model_dir=                           │ Where the stage's checkpoint is written.                                                                                         │
+└──────────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+Main flags:
+
+
+rec_fixed_w in [0, 1]
+
+remove flag, keep it default:
+
+
+

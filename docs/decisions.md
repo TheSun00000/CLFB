@@ -92,3 +92,9 @@ User: no `alpha` (atom weight in nu). New B-stage jobs of `tools/queue_cheetah_f
 ## 2026-11-03: back to walker, cleaner experiments
 - Decision (user): stop cheetah for now. Walker one-task first: stage 1 keeps lam and mu_b only (L_FB off, ortho_coef 100, rec_fixed_w 1, rec_bs 4096, alpha dropped = 0); stage 2 without atoms, mu_q kept but 0 (R^Q in stage 2 not implemented yet). Confirmed fixed flags: stage 1 fb_objective=0 ortho_coef=100 lam=100 rec_fixed_w=1 rec_bs=4096 lr_coef=3 b_cosine=1 steps_per_stage=30000 z_task_frac=0 actor_z_task_frac=0 est_same=1 ridge=0 n_labeled=100000 tasks=run; stage 2 finetune=multi steps_per_stage=300000 z_task_spread=0 multi_task_frac=0.25 lr_coef=1 bc_coef=0. Stream table differs by: 8 stages, alpha 0.99, stage 2 200k updates, num_evals 10 (alpha 0 untested there).
 - Cheetah p sweep (see journal): best compromise p 0.5-0.75 with retention.
+
+## 2026-11-03: scope = one-task setup only (user)
+Focus only on the one-task setup: a pretrained FB model, one new reward arrives, the goal is to get better on that task without forgetting the old (test) tasks. No stream / multi-stage experiments for now (the walker stream table and the cheetah work stay as they are, not extended).
+
+## 2026-11-03: cross-evaluation of the TD3 optimal policies
+- Decision (user): measure how much the optimal policy of task i earns under the reward of task j (20 episodes per policy) before judging gains on other tasks; evals go to V100 dev. Done with `offline_rl_approx.py eval_ckpt=` (job 1908976). Rows are the 8 tasks with a 1M-update TD3 policy; columns also include walk and vel8.

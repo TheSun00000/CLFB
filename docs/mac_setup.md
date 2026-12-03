@@ -8,6 +8,16 @@ Snapshot taken 2026-12-03.
 mkdir -p ~/nazim/Script && cd ~/nazim/Script
 git clone git@github.com:TheSun00000/CLFB.git && cd CLFB
 ```
+Clone the sibling repos into the same folder, since some scripts refer to `../<repo>`. Each one has its own `MAC_SETUP.md`:
+```
+git clone git@github.com:TheSun00000/offline-QD.git offline_qd   # also holds datasets/d4rl used by CLFB (not in git)
+git clone git@github.com:TheSun00000/IQL-FB.git
+git clone git@github.com:TheSun00000/FB-QD.git
+git clone git@github.com:TheSun00000/jepa_fb.git fb_jepa
+mkdir -p url_benchmark && cp FB-QD/walker2d_modified.xml url_benchmark/   # some scripts hardcode .../url_benchmark/walker2d_modified.xml (same file as FB-QD's)
+```
+Background timers that are active on the Linux laptop (2026-12-03): `clfb-queue`, `clfb-hpc-status`, `fb-jepa-queue`, `oqd-hpc-sync`.
+
 Keep `nazim` somewhere in the path. The scripts decide "local vs cluster" with `'nazim' in os.getcwd()`.
 Without it, they think they are on Jean Zay: they set `MUJOCO_GL=egl` and use the cluster dataset path.
 The branch `worktree-z-drift` is on GitHub too: `git worktree add .claude/worktrees/z-drift worktree-z-drift`.
@@ -57,9 +67,9 @@ They need a working non-interactive `ssh jz` (see step 2). Desktop notifications
 
 ## 7. Claude Code
 - `CLAUDE.md` and `docs/` come with the clone.
-- Claude's auto-memory lives outside the repo; a copy is in `travel/claude_memory/`. On the Mac, the project folder name is the absolute path with `/` replaced by `-`:
+- Claude's auto-memory lives outside the repo; a copy is in `travel/claude_memory/`. On the Mac, the project folder name is the absolute path with every non-alphanumeric character replaced by `-`:
   ```
-  D=~/.claude/projects/$(pwd | tr '/' '-')/memory; mkdir -p "$D" && cp travel/claude_memory/*.md "$D"/
+  D=~/.claude/projects/$(pwd | sed 's/[^a-zA-Z0-9]/-/g')/memory; mkdir -p "$D" && cp travel/claude_memory/*.md "$D"/
   ```
 - The tracker (claude.ai artifact) and the ArtifactData tool are tied to the claude.ai account, not to the machine. Log in with the same account.
 

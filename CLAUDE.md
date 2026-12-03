@@ -8,6 +8,7 @@ Research code. A pretrained forward-backward (FB) model encodes a stream of rewa
 - `docs/journal.md`: dated session notes. Add one at the end of each work session.
 - `docs/experiments.md`: how runs are named, logged and reported.
 - Tracker web page (progress, experiments, updates, slides): https://claude.ai/artifact/Wjzxw6x8Jk4igUg1MCNSeK . Source: `tracker/index.html`. Its data lives in the artifact database; update it with the ArtifactData tool, not by republishing the page.
+- `docs/mac_setup.md`: how to work from the Mac (clone path, SSH, data not in git, launchd instead of systemd, Claude memory copy in `travel/`). The experiment queue (`queue/experiments.json`) must be driven from one machine at a time.
 - A claude.ai chat project, "Continual Learning with Behavioral Foundation Models", holds earlier discussions. Claude Code cannot read it. Conclusions from it are copied into `docs/`.
 
 ## Layout

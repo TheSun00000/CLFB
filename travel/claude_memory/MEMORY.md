@@ -1,0 +1,3 @@
+- [Eval jobs on V100](feedback_eval_jobs_v100.md) — eval-only jobs go to V100 dev, training to A100
+- [V100 training timing](project_v100_training_timing.md) — A100 vs V100 duplicate sweep; one V100 training job at a time for now
+- [No method changes without permission](feedback_no_method_changes.md) — no anchors on pi/Q, adapter always on, ask before any new loss / latent distribution

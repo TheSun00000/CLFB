@@ -16,8 +16,12 @@ if ! $SSH_CMD "$REMOTE_HOST" true 2>/dev/null; then
     exit 0
 fi
 
+# macOS ships an old rsync (2.6.9) or openrsync, which lack --info: fall back to --stats there
+# (better: `brew install rsync`, and put /opt/homebrew/bin first in PATH).
+if rsync --info=help >/dev/null 2>&1; then INFO='--info=stats1,progress0'; else INFO='--stats'; fi
+
 mkdir -p "$DEST"
-exec rsync -a --info=stats1,progress0 --prune-empty-dirs --max-size="$MAX_SIZE" -e "$SSH_CMD" "$@" \
+exec rsync -a $INFO --prune-empty-dirs --max-size="$MAX_SIZE" -e "$SSH_CMD" "$@" \
     --include='/logs/' --include='/logs/*/' \
     --include='/logs/*/*.csv' --include='/logs/*/info.txt' --include='/logs/*/*.png' \
     --include='/.slurm_logs/' --include='/.slurm_logs/*.out' --include='/.slurm_logs/*.err' \

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- macOS equivalent of tools/systemd/clfb-hpc-status.{service,timer}: Read Slurm job states (tools/hpc_status.py, diff mode).
+     Install: see docs/mac_setup.md (replace __REPO__ with the absolute path of the clone). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.clfb.hpc-status</string>
+  <key>WorkingDirectory</key><string>__REPO__</string>
+  <key>ProgramArguments</key>
+  <array><string>/usr/bin/env</string><string>python3</string><string>tools/hpc_status.py</string><string>--diff</string></array>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+  <key>StartInterval</key><integer>120</integer>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/tmp/clfb-hpc-status.log</string>
+  <key>StandardErrorPath</key><string>/tmp/clfb-hpc-status.log</string>
+</dict>
+</plist>

@@ -1,0 +1,2875 @@
+{
+ "limit": 10,
+ "entries": [
+  {
+   "name": "san_C1",
+   "title": "Sanity (lam=0, ridge=0, uniform z): fb_objective=0 q_loss=0 ortho_coef=0 mu_b=100 mu_q=0 (only signal: R^B)",
+   "script": "scripts/queue/san_C1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807646",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:01:13"
+  },
+  {
+   "name": "san_A0",
+   "title": "Sanity (lam=0, ridge=0, uniform z): mu_b=0 mu_q=0 (control: pretraining loss alone)",
+   "script": "scripts/queue/san_A0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807647",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:01:13"
+  },
+  {
+   "name": "final_eval_base",
+   "title": "Zero-shot evaluation on the 8 tasks of the pretrained model and of the run model",
+   "script": "scripts/queue/final_eval_base.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1802502",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-11-01T00:36:50"
+  },
+  {
+   "name": "ret_mb30_mq001",
+   "title": "Retention w1: best setup on run + mu_b=30 mu_q=0.01 (medium retention of the span of B)",
+   "script": "scripts/queue/ret_mb30_mq001.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1802637",
+   "added": "2026-11-01T00:45:18",
+   "submitted": "2026-11-01T00:45:43"
+  },
+  {
+   "name": "ret_mb3_mq001",
+   "title": "Retention w1: best setup on run + mu_b=3 mu_q=0.01 (weak retention of the span of B)",
+   "script": "scripts/queue/ret_mb3_mq001.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1802638",
+   "added": "2026-11-01T00:45:18",
+   "submitted": "2026-11-01T00:45:43"
+  },
+  {
+   "name": "ret_mb300_mq001",
+   "title": "Retention w1: best setup on run + mu_b=300 mu_q=0.01 (strong retention of the span of B)",
+   "script": "scripts/queue/ret_mb300_mq001.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1802639",
+   "added": "2026-11-01T00:45:18",
+   "submitted": "2026-11-01T00:45:43"
+  },
+  {
+   "name": "ret_mb30_mq1",
+   "title": "Retention w1: best setup on run + mu_b=30 mu_q=1 (medium span retention + strong value matching (does the Q term add anything?))",
+   "script": "scripts/queue/ret_mb30_mq1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1802640",
+   "added": "2026-11-01T00:45:18",
+   "submitted": "2026-11-01T00:45:43"
+  },
+  {
+   "name": "final_bonly",
+   "title": "B-only learnability of the 8 tasks (10k and 100k labels)",
+   "script": "scripts/queue/final_bonly.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1800793",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-10-31T23:58:37"
+  },
+  {
+   "name": "final_td3_supine",
+   "title": "TD3 on the true reward, supine (upper bound)",
+   "script": "scripts/queue/final_td3_supine.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1800794",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-10-31T23:58:37"
+  },
+  {
+   "name": "final_td3_jump_any",
+   "title": "TD3 on the true reward, jump_any (upper bound)",
+   "script": "scripts/queue/final_td3_jump_any.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1800795",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-10-31T23:58:37"
+  },
+  {
+   "name": "final_td3_kick_l",
+   "title": "TD3 on the true reward, kick_l (upper bound)",
+   "script": "scripts/queue/final_td3_kick_l.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1800796",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-10-31T23:58:37"
+  },
+  {
+   "name": "final_td3_split",
+   "title": "TD3 on the true reward, split (upper bound)",
+   "script": "scripts/queue/final_td3_split.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1800797",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-10-31T23:58:37"
+  },
+  {
+   "name": "final_td3_flamingo_r",
+   "title": "TD3 on the true reward, flamingo_r (upper bound)",
+   "script": "scripts/queue/final_td3_flamingo_r.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1800798",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-10-31T23:58:37"
+  },
+  {
+   "name": "final_td3_stand",
+   "title": "TD3 on the true reward, stand (upper bound)",
+   "script": "scripts/queue/final_td3_stand.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1800799",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-10-31T23:58:37"
+  },
+  {
+   "name": "final_td3_run",
+   "title": "TD3 on the true reward, run (upper bound)",
+   "script": "scripts/queue/final_td3_run.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1800800",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-10-31T23:58:37"
+  },
+  {
+   "name": "final_td3_flip",
+   "title": "TD3 on the true reward, flip (upper bound)",
+   "script": "scripts/queue/final_td3_flip.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1800811",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-10-31T23:58:37"
+  },
+  {
+   "name": "final_ft_supine",
+   "title": "Best setup fine-tuned on supine, then zero-shot evaluation on the 8 tasks",
+   "script": "scripts/queue/final_ft_supine.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1800812",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-10-31T23:58:37"
+  },
+  {
+   "name": "final_ft_jump_any",
+   "title": "Best setup fine-tuned on jump_any, then zero-shot evaluation on the 8 tasks",
+   "script": "scripts/queue/final_ft_jump_any.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1801394",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-11-01T00:10:25"
+  },
+  {
+   "name": "final_ft_kick_l",
+   "title": "Best setup fine-tuned on kick_l, then zero-shot evaluation on the 8 tasks",
+   "script": "scripts/queue/final_ft_kick_l.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1802350",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-11-01T00:33:41"
+  },
+  {
+   "name": "final_ft_split",
+   "title": "Best setup fine-tuned on split, then zero-shot evaluation on the 8 tasks",
+   "script": "scripts/queue/final_ft_split.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1802498",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-11-01T00:36:50"
+  },
+  {
+   "name": "final_ft_flamingo_r",
+   "title": "Best setup fine-tuned on flamingo_r, then zero-shot evaluation on the 8 tasks",
+   "script": "scripts/queue/final_ft_flamingo_r.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1802499",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-11-01T00:36:50"
+  },
+  {
+   "name": "final_ft_stand",
+   "title": "Best setup fine-tuned on stand, then zero-shot evaluation on the 8 tasks",
+   "script": "scripts/queue/final_ft_stand.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1802500",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-11-01T00:36:50"
+  },
+  {
+   "name": "final_ft_flip",
+   "title": "Best setup fine-tuned on flip, then zero-shot evaluation on the 8 tasks",
+   "script": "scripts/queue/final_ft_flip.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1802501",
+   "added": "2026-10-31T23:57:12",
+   "submitted": "2026-11-01T00:36:50"
+  },
+  {
+   "name": "ret_af05_mb300",
+   "title": "Retention w2: best setup on run + actor_z_task_frac=0.5 mu_b=300 mu_q=0.01 (half of the actor updates on uniform latents + strong span retention)",
+   "script": "scripts/queue/ret_af05_mb300.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1803564",
+   "added": "2026-11-01T01:44:50",
+   "submitted": "2026-11-01T01:45:08"
+  },
+  {
+   "name": "ret_af025_mb300",
+   "title": "Retention w2: best setup on run + actor_z_task_frac=0.25 mu_b=300 mu_q=0.01 (only a quarter of actor updates on z_run (is run still learned?))",
+   "script": "scripts/queue/ret_af025_mb300.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1803565",
+   "added": "2026-11-01T01:44:50",
+   "submitted": "2026-11-01T01:45:08"
+  },
+  {
+   "name": "ret_af05_mb1000",
+   "title": "Retention w2: best setup on run + actor_z_task_frac=0.5 mu_b=1000 mu_q=0.01 (does a stronger R^B add to the actor change? (R_B still 0.1 at 300))",
+   "script": "scripts/queue/ret_af05_mb1000.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1803566",
+   "added": "2026-11-01T01:44:50",
+   "submitted": "2026-11-01T01:45:08"
+  },
+  {
+   "name": "ret_af05_nor",
+   "title": "Retention w2: best setup on run + actor_z_task_frac=0.5 mu_b=0 mu_q=0 (control: actor change alone, no retention term)",
+   "script": "scripts/queue/ret_af05_nor.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1803567",
+   "added": "2026-11-01T01:44:50",
+   "submitted": "2026-11-01T01:45:08"
+  },
+  {
+   "name": "ret_af05_mb1000_mq01",
+   "title": "Retention w3: best setup on run + actor_z_task_frac=0.5 mu_b=1000 mu_q=0.1 (value matching 10x stronger on the best w2 config (R_Q ~1500))",
+   "script": "scripts/queue/ret_af05_mb1000_mq01.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1804737",
+   "added": "2026-11-01T03:12:47",
+   "submitted": "2026-11-01T03:13:00"
+  },
+  {
+   "name": "ret_af05_mb1000_mq003",
+   "title": "Retention w3: best setup on run + actor_z_task_frac=0.5 mu_b=1000 mu_q=0.03 (intermediate mu_q in case 0.1 destabilises)",
+   "script": "scripts/queue/ret_af05_mb1000_mq003.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1804738",
+   "added": "2026-11-01T03:12:47",
+   "submitted": "2026-11-01T03:13:00"
+  },
+  {
+   "name": "ret_af025_mb1000_mq01",
+   "title": "Retention w3: best setup on run + actor_z_task_frac=0.25 mu_b=1000 mu_q=0.1 (less actor focus (best split in w2) + strong value matching)",
+   "script": "scripts/queue/ret_af025_mb1000_mq01.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1804739",
+   "added": "2026-11-01T03:12:47",
+   "submitted": "2026-11-01T03:13:00"
+  },
+  {
+   "name": "ret_af025_mb1000_mq001",
+   "title": "Retention w3: best setup on run + actor_z_task_frac=0.25 mu_b=1000 mu_q=0.01 (actor 0.25 with mu_b 1000 (untested pair) as the mu_q=0.01 reference)",
+   "script": "scripts/queue/ret_af025_mb1000_mq001.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1804740",
+   "added": "2026-11-01T03:12:47",
+   "submitted": "2026-11-01T03:13:00"
+  },
+  {
+   "name": "san_A1",
+   "title": "Sanity (lam=0, ridge=0, uniform z): mu_b=100 mu_q=0 (only R^B)",
+   "script": "scripts/queue/san_A1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807648",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:01:13"
+  },
+  {
+   "name": "san_A2",
+   "title": "Sanity (lam=0, ridge=0, uniform z): mu_b=0 mu_q=0.1 (only R^Q)",
+   "script": "scripts/queue/san_A2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807649",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:01:13"
+  },
+  {
+   "name": "san_A3",
+   "title": "Sanity (lam=0, ridge=0, uniform z): mu_b=100 mu_q=0.1 (R^B and R^Q)",
+   "script": "scripts/queue/san_A3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807650",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:01:13"
+  },
+  {
+   "name": "san_A4",
+   "title": "Sanity (lam=0, ridge=0, uniform z): mu_b=1000 mu_q=0.01 (values of the retention waves)",
+   "script": "scripts/queue/san_A4.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807651",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:01:13"
+  },
+  {
+   "name": "san_B0",
+   "title": "Sanity (lam=0, ridge=0, uniform z): fb_objective=0 mu_b=0 mu_q=0 (control: Q loss + ortho only (L_FB off))",
+   "script": "scripts/queue/san_B0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807652",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:01:13"
+  },
+  {
+   "name": "san_B1",
+   "title": "Sanity (lam=0, ridge=0, uniform z): fb_objective=0 mu_b=100 mu_q=0 (L_FB off, only R^B)",
+   "script": "scripts/queue/san_B1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807653",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:01:13"
+  },
+  {
+   "name": "san_B2",
+   "title": "Sanity (lam=0, ridge=0, uniform z): fb_objective=0 mu_b=0 mu_q=0.1 (L_FB off, only R^Q)",
+   "script": "scripts/queue/san_B2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807654",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:01:13"
+  },
+  {
+   "name": "san_B3",
+   "title": "Sanity (lam=0, ridge=0, uniform z): fb_objective=0 mu_b=100 mu_q=0.1 (L_FB off, R^B and R^Q)",
+   "script": "scripts/queue/san_B3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807655",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:01:13"
+  },
+  {
+   "name": "san_C2",
+   "title": "Sanity (lam=0, ridge=0, uniform z): fb_objective=0 q_loss=0 ortho_coef=0 mu_b=0 mu_q=0.1 (only signal: R^Q)",
+   "script": "scripts/queue/san_C2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807807",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:19:50"
+  },
+  {
+   "name": "san_C3",
+   "title": "Sanity (lam=0, ridge=0, uniform z): fb_objective=0 q_loss=0 ortho_coef=0 mu_b=100 mu_q=0.1 (only signal: R^B and R^Q)",
+   "script": "scripts/queue/san_C3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807808",
+   "added": "2026-11-01T07:00:50",
+   "submitted": "2026-11-01T07:19:50"
+  },
+  {
+   "name": "san2_A0b",
+   "title": "Sanity (lam=0, ridge=0, uniform z): mu_b=0 mu_q=0 (repeat of the control A0 (run-to-run noise))",
+   "script": "scripts/queue/san2_A0b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807955",
+   "added": "2026-11-01T07:40:01",
+   "submitted": "2026-11-01T07:40:12"
+  },
+  {
+   "name": "san2_A1f",
+   "title": "Sanity (lam=0, ridge=0, uniform z): est_same=1 mu_b=100 mu_q=0 (A1 with Sigma_old on the same states)",
+   "script": "scripts/queue/san2_A1f.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807956",
+   "added": "2026-11-01T07:40:01",
+   "submitted": "2026-11-01T07:40:12"
+  },
+  {
+   "name": "san2_A2f",
+   "title": "Sanity (lam=0, ridge=0, uniform z): est_same=1 mu_b=0 mu_q=0.1 (A2 with Sigma_old on the same states)",
+   "script": "scripts/queue/san2_A2f.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807957",
+   "added": "2026-11-01T07:40:01",
+   "submitted": "2026-11-01T07:40:12"
+  },
+  {
+   "name": "san2_A3f",
+   "title": "Sanity (lam=0, ridge=0, uniform z): est_same=1 mu_b=100 mu_q=0.1 (A3 with Sigma_old on the same states)",
+   "script": "scripts/queue/san2_A3f.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807958",
+   "added": "2026-11-01T07:40:01",
+   "submitted": "2026-11-01T07:40:12"
+  },
+  {
+   "name": "san2_A4f",
+   "title": "Sanity (lam=0, ridge=0, uniform z): est_same=1 mu_b=1000 mu_q=0.01 (A4 with Sigma_old on the same states)",
+   "script": "scripts/queue/san2_A4f.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807959",
+   "added": "2026-11-01T07:40:01",
+   "submitted": "2026-11-01T07:40:12"
+  },
+  {
+   "name": "san2_B3f",
+   "title": "Sanity (lam=0, ridge=0, uniform z): fb_objective=0 est_same=1 mu_b=100 mu_q=0.1 (B3 with Sigma_old on the same states)",
+   "script": "scripts/queue/san2_B3f.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807960",
+   "added": "2026-11-01T07:40:01",
+   "submitted": "2026-11-01T07:40:12"
+  },
+  {
+   "name": "san2_C2f",
+   "title": "Sanity (lam=0, ridge=0, uniform z): fb_objective=0 q_loss=0 ortho_coef=0 est_same=1 mu_b=0 mu_q=0.1 (C2 with Sigma_old on the same states)",
+   "script": "scripts/queue/san2_C2f.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807961",
+   "added": "2026-11-01T07:40:01",
+   "submitted": "2026-11-01T07:40:12"
+  },
+  {
+   "name": "san2_C3f",
+   "title": "Sanity (lam=0, ridge=0, uniform z): fb_objective=0 q_loss=0 ortho_coef=0 est_same=1 mu_b=100 mu_q=0.1 (C3 with Sigma_old on the same states)",
+   "script": "scripts/queue/san2_C3f.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1807962",
+   "added": "2026-11-01T07:40:01",
+   "submitted": "2026-11-01T07:40:12"
+  },
+  {
+   "name": "san3_act200a",
+   "title": "Sanity (lam=0, ridge=0, uniform z): freeze_fb=1 mu_b=0 mu_q=0 (only the actor trained, F and B frozen, 200k updates)",
+   "script": "scripts/queue/san3_act200a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1808303",
+   "added": "2026-11-01T08:06:28",
+   "submitted": "2026-11-01T08:07:00"
+  },
+  {
+   "name": "san3_act200b",
+   "title": "Sanity (lam=0, ridge=0, uniform z): freeze_fb=1 mu_b=0 mu_q=0 (repeat (noise))",
+   "script": "scripts/queue/san3_act200b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1808304",
+   "added": "2026-11-01T08:06:28",
+   "submitted": "2026-11-01T08:07:00"
+  },
+  {
+   "name": "san3_act50",
+   "title": "Sanity (lam=0, ridge=0, uniform z): freeze_fb=1 mu_b=0 mu_q=0 steps_per_stage=50000 (only the actor trained, 50k updates (does the drift grow with the steps?))",
+   "script": "scripts/queue/san3_act50.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1808305",
+   "added": "2026-11-01T08:06:28",
+   "submitted": "2026-11-01T08:07:00"
+  },
+  {
+   "name": "san3_A0_20k",
+   "title": "Sanity (lam=0, ridge=0, uniform z): mu_b=0 mu_q=0 steps_per_stage=20000 (control A0 for 20k updates (is the B drift immediate: Adam restart?))",
+   "script": "scripts/queue/san3_A0_20k.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1808306",
+   "added": "2026-11-01T08:06:28",
+   "submitted": "2026-11-01T08:07:00"
+  },
+  {
+   "name": "san3_A0_50k",
+   "title": "Sanity (lam=0, ridge=0, uniform z): mu_b=0 mu_q=0 steps_per_stage=50000 (control A0 for 50k updates)",
+   "script": "scripts/queue/san3_A0_50k.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1808307",
+   "added": "2026-11-01T08:06:28",
+   "submitted": "2026-11-01T08:07:00"
+  },
+  {
+   "name": "san3_A0_lr",
+   "title": "Sanity (lam=0, ridge=0, uniform z): mu_b=0 mu_q=0 lr=0.00003 (control A0 with lr / 3 (does a smaller Adam step reduce the drift?))",
+   "script": "scripts/queue/san3_A0_lr.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1808308",
+   "added": "2026-11-01T08:06:28",
+   "submitted": "2026-11-01T08:07:00"
+  },
+  {
+   "name": "e1_mub",
+   "title": "Eps study e1: mu_b alone (+ controls without retention terms) (11 runs of 30k updates, one job)",
+   "script": "scripts/queue/e1_mub.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1810531",
+   "added": "2026-11-01T11:06:21",
+   "submitted": "2026-11-01T11:06:47"
+  },
+  {
+   "name": "e1_muq",
+   "title": "Eps study e1: mu_q alone (8 runs of 30k updates, one job)",
+   "script": "scripts/queue/e1_muq.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1810532",
+   "added": "2026-11-01T11:06:21",
+   "submitted": "2026-11-01T11:06:47"
+  },
+  {
+   "name": "e1_both",
+   "title": "Eps study e1: mu_b and mu_q together (8 runs of 30k updates, one job)",
+   "script": "scripts/queue/e1_both.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1810533",
+   "added": "2026-11-01T11:06:21",
+   "submitted": "2026-11-01T11:06:47"
+  },
+  {
+   "name": "e2_run",
+   "title": "Eps study e2: refine mu_q around 1 on run (10 runs of 30k updates, one job)",
+   "script": "scripts/queue/e2_run.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1812205",
+   "added": "2026-11-01T12:10:27",
+   "submitted": "2026-11-01T12:10:51"
+  },
+  {
+   "name": "e2_ta",
+   "title": "Eps study e2: other fine-tuned tasks: supine, split (12 runs of 30k updates, one job)",
+   "script": "scripts/queue/e2_ta.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1812206",
+   "added": "2026-11-01T12:10:27",
+   "submitted": "2026-11-01T12:10:51"
+  },
+  {
+   "name": "e2_tb",
+   "title": "Eps study e2: other fine-tuned tasks: jump_any, flamingo_r (12 runs of 30k updates, one job)",
+   "script": "scripts/queue/e2_tb.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1812207",
+   "added": "2026-11-01T12:10:27",
+   "submitted": "2026-11-01T12:10:51"
+  },
+  {
+   "name": "e3_a",
+   "title": "Eps study e3: mu_q 0.5 on 7 tasks (14 runs of 30k updates, one job)",
+   "script": "scripts/queue/e3_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1813548",
+   "added": "2026-11-01T13:12:44",
+   "submitted": "2026-11-01T13:13:06"
+  },
+  {
+   "name": "e3_b",
+   "title": "Eps study e3: mu_b 100 + mu_q 0.5 on 4 tasks, controls of stand, flip, kick_l (14 runs of 30k updates, one job)",
+   "script": "scripts/queue/e3_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1813549",
+   "added": "2026-11-01T13:12:44",
+   "submitted": "2026-11-01T13:13:06"
+  },
+  {
+   "name": "e3_c",
+   "title": "Eps study e3: mu_b 100 + mu_q 0.5 on 4 tasks, mu_b 100 + mu_q 1 on stand, flip, kick_l (14 runs of 30k updates, one job)",
+   "script": "scripts/queue/e3_c.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1813550",
+   "added": "2026-11-01T13:12:44",
+   "submitted": "2026-11-01T13:13:06"
+  },
+  {
+   "name": "e3b_a_0",
+   "title": "Eps study e3b: mu_b 100 + mu_q 0.3 on tasks 1-4 (8 runs of 30k updates, one job)",
+   "script": "scripts/queue/e3b_a_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1813770",
+   "added": "2026-11-01T13:31:47",
+   "submitted": "2026-11-01T13:32:16"
+  },
+  {
+   "name": "e3b_a_1",
+   "title": "Eps study e3b: mu_b 100 + mu_q 0.3 on tasks 5-8 (8 runs of 30k updates, one job)",
+   "script": "scripts/queue/e3b_a_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1813771",
+   "added": "2026-11-01T13:31:47",
+   "submitted": "2026-11-01T13:32:16"
+  },
+  {
+   "name": "e3b_b_0",
+   "title": "Eps study e3b: mu_b 300 + mu_q 0.5 on tasks 1-4 (8 runs of 30k updates, one job)",
+   "script": "scripts/queue/e3b_b_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1813773",
+   "added": "2026-11-01T13:31:47",
+   "submitted": "2026-11-01T13:32:16"
+  },
+  {
+   "name": "e3b_b_1",
+   "title": "Eps study e3b: mu_b 300 + mu_q 0.5 on tasks 5-8 (8 runs of 30k updates, one job)",
+   "script": "scripts/queue/e3b_b_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1813774",
+   "added": "2026-11-01T13:31:47",
+   "submitted": "2026-11-01T13:32:16"
+  },
+  {
+   "name": "e4_stream_0",
+   "title": "Eps study e4: stream s1 (run > jump_any > flamingo_r > supine), ctrl, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_stream_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814260",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:21:21"
+  },
+  {
+   "name": "e4_stream_1",
+   "title": "Eps study e4: stream s1 (run > jump_any > flamingo_r > supine), mb0_mq0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_stream_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814261",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:21:21"
+  },
+  {
+   "name": "e4_stream_2",
+   "title": "Eps study e4: stream s1 (run > jump_any > flamingo_r > supine), mb100_mq0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_stream_2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814262",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:21:21"
+  },
+  {
+   "name": "e4_stream_3",
+   "title": "Eps study e4: stream s1 (run > jump_any > flamingo_r > supine), mb300_mq0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_stream_3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814263",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:21:21"
+  },
+  {
+   "name": "e4_stream_4",
+   "title": "Eps study e4: stream s2 (flamingo_r > split > jump_any > run), ctrl, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_stream_4.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814264",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:21:21"
+  },
+  {
+   "name": "e4_stream_5",
+   "title": "Eps study e4: stream s2 (flamingo_r > split > jump_any > run), mb0_mq0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_stream_5.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814265",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:21:21"
+  },
+  {
+   "name": "e4_stream_6",
+   "title": "Eps study e4: stream s2 (flamingo_r > split > jump_any > run), mb100_mq0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_stream_6.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814266",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:21:21"
+  },
+  {
+   "name": "e4_stream_7",
+   "title": "Eps study e4: stream s2 (flamingo_r > split > jump_any > run), mb300_mq0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_stream_7.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814267",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:21:21"
+  },
+  {
+   "name": "e4_single_0",
+   "title": "Eps study e4: third seed on single tasks (1-4) (4 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_single_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814268",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:21:21"
+  },
+  {
+   "name": "e4_single_1",
+   "title": "Eps study e4: third seed on single tasks (5-8) (4 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_single_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814269",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:21:21"
+  },
+  {
+   "name": "e4_single_2",
+   "title": "Eps study e4: third seed on single tasks (9-12) (4 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_single_2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814850",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:45:42"
+  },
+  {
+   "name": "e4_single_3",
+   "title": "Eps study e4: third seed on single tasks (13-16) (4 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_single_3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814851",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:45:42"
+  },
+  {
+   "name": "e4_single_4",
+   "title": "Eps study e4: third seed on single tasks (17-20) (4 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_single_4.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814852",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:45:42"
+  },
+  {
+   "name": "e4_single_5",
+   "title": "Eps study e4: third seed on single tasks (21-24) (4 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_single_5.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814948",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:48:52"
+  },
+  {
+   "name": "e4_single_6",
+   "title": "Eps study e4: third seed on single tasks (25-28) (4 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_single_6.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1814949",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:48:52"
+  },
+  {
+   "name": "e4_single_7",
+   "title": "Eps study e4: third seed on single tasks (29-32) (4 runs of 30k updates, one job)",
+   "script": "scripts/queue/e4_single_7.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815043",
+   "added": "2026-11-01T14:21:01",
+   "submitted": "2026-11-01T14:52:03"
+  },
+  {
+   "name": "e5_r1e5_mb100",
+   "title": "Eps study e5: stream s1 (run > jump_any > flamingo_r > supine), ridge=1e-5 mu_b=100 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e5_r1e5_mb100.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815194",
+   "added": "2026-11-01T14:57:05",
+   "submitted": "2026-11-01T14:57:25"
+  },
+  {
+   "name": "e5_r1e5_mb300",
+   "title": "Eps study e5: stream s1 (run > jump_any > flamingo_r > supine), ridge=1e-5 mu_b=300 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e5_r1e5_mb300.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815195",
+   "added": "2026-11-01T14:57:05",
+   "submitted": "2026-11-01T14:57:25"
+  },
+  {
+   "name": "e5_mb1000",
+   "title": "Eps study e5: stream s1 (run > jump_any > flamingo_r > supine), mu_b=1000 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e5_mb1000.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815196",
+   "added": "2026-11-01T14:57:05",
+   "submitted": "2026-11-01T14:57:25"
+  },
+  {
+   "name": "e5_mb3000",
+   "title": "Eps study e5: stream s1 (run > jump_any > flamingo_r > supine), mu_b=3000 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e5_mb3000.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815197",
+   "added": "2026-11-01T14:57:05",
+   "submitted": "2026-11-01T14:57:25"
+  },
+  {
+   "name": "e5_a09_mb100",
+   "title": "Eps study e5: stream s1 (run > jump_any > flamingo_r > supine), alpha=0.9 mu_b=100 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e5_a09_mb100.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815323",
+   "added": "2026-11-01T14:57:05",
+   "submitted": "2026-11-01T15:04:45"
+  },
+  {
+   "name": "e5_a09_mb1000",
+   "title": "Eps study e5: stream s1 (run > jump_any > flamingo_r > supine), alpha=0.9 mu_b=1000 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e5_a09_mb1000.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815325",
+   "added": "2026-11-01T14:57:05",
+   "submitted": "2026-11-01T15:04:45"
+  },
+  {
+   "name": "e6_s1_a099_mb100",
+   "title": "Eps study e6: stream s1 (run > jump_any > flamingo_r > supine), alpha=0.99 mu_b=100 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e6_s1_a099_mb100.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815767",
+   "added": "2026-11-01T15:26:55",
+   "submitted": "2026-11-01T15:27:12"
+  },
+  {
+   "name": "e6_s1_a099_mb300",
+   "title": "Eps study e6: stream s1 (run > jump_any > flamingo_r > supine), alpha=0.99 mu_b=300 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e6_s1_a099_mb300.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815768",
+   "added": "2026-11-01T15:26:55",
+   "submitted": "2026-11-01T15:27:12"
+  },
+  {
+   "name": "e6_s1_a09_mb30",
+   "title": "Eps study e6: stream s1 (run > jump_any > flamingo_r > supine), alpha=0.9 mu_b=30 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e6_s1_a09_mb30.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815769",
+   "added": "2026-11-01T15:26:55",
+   "submitted": "2026-11-01T15:27:12"
+  },
+  {
+   "name": "e6_s1_a09_mb300",
+   "title": "Eps study e6: stream s1 (run > jump_any > flamingo_r > supine), alpha=0.9 mu_b=300 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e6_s1_a09_mb300.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815770",
+   "added": "2026-11-01T15:26:55",
+   "submitted": "2026-11-01T15:27:12"
+  },
+  {
+   "name": "e6_s2_a09_mb100",
+   "title": "Eps study e6: stream s2 (flamingo_r > split > jump_any > run), alpha=0.9 mu_b=100 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e6_s2_a09_mb100.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815811",
+   "added": "2026-11-01T15:26:55",
+   "submitted": "2026-11-01T15:29:49"
+  },
+  {
+   "name": "e6_s2_a099_mb100",
+   "title": "Eps study e6: stream s2 (flamingo_r > split > jump_any > run), alpha=0.99 mu_b=100 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e6_s2_a099_mb100.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1815812",
+   "added": "2026-11-01T15:26:55",
+   "submitted": "2026-11-01T15:29:49"
+  },
+  {
+   "name": "e7_s8_ctrl",
+   "title": "Eps study e7: stream s8 (supine > kick_l > flamingo_r > split > jump_any > stand > run > flip), mu_b=0 mu_q=0, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e7_s8_ctrl.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1816377",
+   "added": "2026-11-01T15:59:55",
+   "submitted": "2026-11-01T16:00:07"
+  },
+  {
+   "name": "e7_s8_a099_mb100",
+   "title": "Eps study e7: stream s8 (supine > kick_l > flamingo_r > split > jump_any > stand > run > flip), alpha=0.99 mu_b=100 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e7_s8_a099_mb100.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1816378",
+   "added": "2026-11-01T15:59:55",
+   "submitted": "2026-11-01T16:00:07"
+  },
+  {
+   "name": "e7_s8_a099_mb300",
+   "title": "Eps study e7: stream s8 (supine > kick_l > flamingo_r > split > jump_any > stand > run > flip), alpha=0.99 mu_b=300 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e7_s8_a099_mb300.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1816379",
+   "added": "2026-11-01T15:59:55",
+   "submitted": "2026-11-01T16:00:07"
+  },
+  {
+   "name": "e7_s1_a099_mb100_noq",
+   "title": "Eps study e7: stream s1 (run > jump_any > flamingo_r > supine), alpha=0.99 mu_b=100 mu_q=0, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e7_s1_a099_mb100_noq.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1816380",
+   "added": "2026-11-01T15:59:55",
+   "submitted": "2026-11-01T16:00:07"
+  },
+  {
+   "name": "e7_s1_a099_mb0_mq05",
+   "title": "Eps study e7: stream s1 (run > jump_any > flamingo_r > supine), alpha=0.99 mu_b=0 mu_q=0.5, 2 seeds (2 runs of 30k updates, one job)",
+   "script": "scripts/queue/e7_s1_a099_mb0_mq05.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1816381",
+   "added": "2026-11-01T15:59:55",
+   "submitted": "2026-11-01T16:00:07"
+  },
+  {
+   "name": "m0_smoke",
+   "title": "Multi-task F + actor training, smoke test (10k updates, speed check)",
+   "script": "scripts/queue/m0_smoke.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1822820",
+   "added": "2026-11-01T19:58:59",
+   "submitted": "2026-11-01T19:59:19"
+  },
+  {
+   "name": "m1_0",
+   "title": "Multi-task F + actor, 500k updates, B frozen: s8_mb300_r1, s8_mb300_r2, s8_ctrl_r1",
+   "script": "scripts/queue/m1_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1823032",
+   "added": "2026-11-01T20:05:47",
+   "submitted": "2026-11-01T20:06:20"
+  },
+  {
+   "name": "m1_1",
+   "title": "Multi-task F + actor, 500k updates, B frozen: pretrained, mq05_run, mq05_stand",
+   "script": "scripts/queue/m1_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1823033",
+   "added": "2026-11-01T20:05:48",
+   "submitted": "2026-11-01T20:06:20"
+  },
+  {
+   "name": "m1_2",
+   "title": "Multi-task F + actor, 500k updates, B frozen: mq05_flip, mq05_supine, mq05_jump_any",
+   "script": "scripts/queue/m1_2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1823034",
+   "added": "2026-11-01T20:05:48",
+   "submitted": "2026-11-01T20:06:20"
+  },
+  {
+   "name": "m1_3",
+   "title": "Multi-task F + actor, 500k updates, B frozen: mq05_kick_l, mq05_split, mq05_flamingo_r",
+   "script": "scripts/queue/m1_3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1823035",
+   "added": "2026-11-01T20:05:48",
+   "submitted": "2026-11-01T20:06:20"
+  },
+  {
+   "name": "m1_4",
+   "title": "Multi-task F + actor, 500k updates, B frozen: mb100_run, mb100_stand, mb100_flip",
+   "script": "scripts/queue/m1_4.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1823036",
+   "added": "2026-11-01T20:05:48",
+   "submitted": "2026-11-01T20:06:20"
+  },
+  {
+   "name": "m1_5",
+   "title": "Multi-task F + actor, 500k updates, B frozen: mb100_supine, mb100_jump_any, mb100_kick_l",
+   "script": "scripts/queue/m1_5.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1823037",
+   "added": "2026-11-01T20:05:48",
+   "submitted": "2026-11-01T20:06:20"
+  },
+  {
+   "name": "m1_6",
+   "title": "Multi-task F + actor, 500k updates, B frozen: mb100_split, mb100_flamingo_r",
+   "script": "scripts/queue/m1_6.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1823038",
+   "added": "2026-11-01T20:05:48",
+   "submitted": "2026-11-01T20:06:20"
+  },
+  {
+   "name": "m2_0",
+   "title": "Sanity: F + actor on 100% run latent (pretrained spread 0.2 and 0, mu_q 0.5 run checkpoint), 500k updates",
+   "script": "scripts/queue/m2_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1823501",
+   "added": "2026-11-01T20:29:41",
+   "submitted": "2026-11-01T20:30:01"
+  },
+  {
+   "name": "m2_1",
+   "title": "Sanity: F + actor on 100% run latent from the 8-task stream checkpoints (mu_b 300 + mu_q 0.5, and control), 500k updates",
+   "script": "scripts/queue/m2_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1823636",
+   "added": "2026-11-01T20:33:52",
+   "submitted": "2026-11-01T20:34:04"
+  },
+  {
+   "name": "m3_0",
+   "title": "One task at a time, 100%% of its latent, stream checkpoints: mb300_stand, ctrl_stand, mb300_flip",
+   "script": "scripts/queue/m3_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1827364",
+   "added": "2026-11-01T22:11:12",
+   "submitted": "2026-11-01T22:11:38"
+  },
+  {
+   "name": "m3_1",
+   "title": "One task at a time, 100%% of its latent, stream checkpoints: ctrl_flip, mb300_supine, ctrl_supine",
+   "script": "scripts/queue/m3_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1827365",
+   "added": "2026-11-01T22:11:12",
+   "submitted": "2026-11-01T22:11:38"
+  },
+  {
+   "name": "m3_2",
+   "title": "One task at a time, 100%% of its latent, stream checkpoints: mb300_jump_any, ctrl_jump_any, mb300_kick_l",
+   "script": "scripts/queue/m3_2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1827366",
+   "added": "2026-11-01T22:11:12",
+   "submitted": "2026-11-01T22:11:38"
+  },
+  {
+   "name": "m3_3",
+   "title": "One task at a time, 100%% of its latent, stream checkpoints: ctrl_kick_l, mb300_split, ctrl_split",
+   "script": "scripts/queue/m3_3.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1827367",
+   "added": "2026-11-01T22:11:12",
+   "submitted": "2026-11-01T22:11:38"
+  },
+  {
+   "name": "m3_4",
+   "title": "One task at a time, 100%% of its latent, stream checkpoints: mb300_flamingo_r, ctrl_flamingo_r",
+   "script": "scripts/queue/m3_4.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1827368",
+   "added": "2026-11-01T22:11:12",
+   "submitted": "2026-11-01T22:11:38"
+  },
+  {
+   "name": "m4_j8_mb300_s1",
+   "title": "Joint F + actor, 100% task-driven z, B frozen: all 8 tasks (stream_s8_a099_mb300_r1, 500k updates)",
+   "script": "scripts/queue/m4_j8_mb300_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1830817",
+   "added": "2026-11-02T00:28:22",
+   "submitted": "2026-11-02T00:28:46"
+  },
+  {
+   "name": "m4_j6_mb300_s1",
+   "title": "Joint F + actor, 100% task-driven z, B frozen: 6 tasks without split and flamingo_r (stream_s8_a099_mb300_r1, 500k updates)",
+   "script": "scripts/queue/m4_j6_mb300_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1830818",
+   "added": "2026-11-02T00:28:22",
+   "submitted": "2026-11-02T00:28:46"
+  },
+  {
+   "name": "m4_j4_mb300_s1",
+   "title": "Joint F + actor, 100% task-driven z, B frozen: 4 hard tasks run flip jump_any kick_l (stream_s8_a099_mb300_r1, 500k updates)",
+   "script": "scripts/queue/m4_j4_mb300_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1830819",
+   "added": "2026-11-02T00:28:22",
+   "submitted": "2026-11-02T00:28:46"
+  },
+  {
+   "name": "m4_j8_mb300_s1_1M",
+   "title": "Joint F + actor, 100% task-driven z, B frozen: all 8 tasks, 1M updates (stream_s8_a099_mb300_r1, 1000k updates)",
+   "script": "scripts/queue/m4_j8_mb300_s1_1M.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1830820",
+   "added": "2026-11-02T00:28:22",
+   "submitted": "2026-11-02T00:28:46"
+  },
+  {
+   "name": "m4_j8_mb300_s2",
+   "title": "Joint F + actor, 100% task-driven z, B frozen: all 8 tasks, stream seed 2 (stream_s8_a099_mb300_r2, 500k updates)",
+   "script": "scripts/queue/m4_j8_mb300_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1830821",
+   "added": "2026-11-02T00:28:22",
+   "submitted": "2026-11-02T00:28:46"
+  },
+  {
+   "name": "m4_j8_ctrl_s1",
+   "title": "Joint F + actor, 100% task-driven z, B frozen: all 8 tasks, control stream (stream_s8_ctrl_r1, 500k updates)",
+   "script": "scripts/queue/m4_j8_ctrl_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1830822",
+   "added": "2026-11-02T00:28:22",
+   "submitted": "2026-11-02T00:28:46"
+  },
+  {
+   "name": "m4_randz",
+   "title": "Random-latent control: return of the policy with a random z on all 8 tasks (pretrained, mu_b 300 stream, control stream)",
+   "script": "scripts/queue/m4_randz.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1830823",
+   "added": "2026-11-02T00:28:22",
+   "submitted": "2026-11-02T00:28:46"
+  },
+  {
+   "name": "m5_sp0",
+   "title": "Joint F + actor, 8 tasks, 100% task-driven z, B frozen: spread 0 (exact task latents) (mu_b 300 stream, 500k updates)",
+   "script": "scripts/queue/m5_sp0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1830959",
+   "added": "2026-11-02T00:35:03",
+   "submitted": "2026-11-02T00:35:21"
+  },
+  {
+   "name": "m5_lr3e4",
+   "title": "Joint F + actor, 8 tasks, 100% task-driven z, B frozen: lr 3e-4 (mu_b 300 stream, 500k updates)",
+   "script": "scripts/queue/m5_lr3e4.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1830960",
+   "added": "2026-11-02T00:35:03",
+   "submitted": "2026-11-02T00:35:21"
+  },
+  {
+   "name": "m5_bs4096",
+   "title": "Joint F + actor, 8 tasks, 100% task-driven z, B frozen: batch 4096 (mu_b 300 stream, 500k updates)",
+   "script": "scripts/queue/m5_bs4096.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1830961",
+   "added": "2026-11-02T00:35:03",
+   "submitted": "2026-11-02T00:35:21"
+  },
+  {
+   "name": "m6_a",
+   "title": "Joint F + actor, 8 tasks, spread 0, 100%% task-driven: bs4096, tau005, lr5e5",
+   "script": "scripts/queue/m6_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1832113",
+   "added": "2026-11-02T01:31:16",
+   "submitted": "2026-11-02T01:31:36"
+  },
+  {
+   "name": "m6_b",
+   "title": "Joint F + actor, 8 tasks, spread 0, 100%% task-driven: bc01, bc05, disc098",
+   "script": "scripts/queue/m6_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1832114",
+   "added": "2026-11-02T01:31:16",
+   "submitted": "2026-11-02T01:31:36"
+  },
+  {
+   "name": "m6_c",
+   "title": "Joint F + actor, 8 tasks, spread 0, 100%% task-driven: hardw, hardw_bs4096, repeat",
+   "script": "scripts/queue/m6_c.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1832115",
+   "added": "2026-11-02T01:31:16",
+   "submitted": "2026-11-02T01:31:36"
+  },
+  {
+   "name": "m6_d",
+   "title": "Joint F + actor, 8 tasks, spread 0, 100%% task-driven: s2, ctrl, hardw_s2",
+   "script": "scripts/queue/m6_d.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1832116",
+   "added": "2026-11-02T01:31:16",
+   "submitted": "2026-11-02T01:31:36"
+  },
+  {
+   "name": "m7_a",
+   "title": "Joint F + actor, 8 tasks, 100%% task-driven: repeat2, sp005, sp01",
+   "script": "scripts/queue/m7_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1832403",
+   "added": "2026-11-02T01:47:58",
+   "submitted": "2026-11-02T01:48:23"
+  },
+  {
+   "name": "m7_b",
+   "title": "Joint F + actor, 8 tasks, 100%% task-driven: hardw2, hardw5, bs2048",
+   "script": "scripts/queue/m7_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1832404",
+   "added": "2026-11-02T01:47:58",
+   "submitted": "2026-11-02T01:48:23"
+  },
+  {
+   "name": "c1_td3_s1_0",
+   "title": "Cheetah: offline TD3 on the true reward, 1M updates, seed 1: vel10Back, vel10, flip (3 runs in parallel)",
+   "script": "scripts/queue/c1_td3_s1_0.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1832635",
+   "added": "2026-11-02T02:01:39",
+   "submitted": "2026-11-02T02:01:58"
+  },
+  {
+   "name": "c1_td3_s1_1",
+   "title": "Cheetah: offline TD3 on the true reward, 1M updates, seed 1: jump, kick_b, spread (3 runs in parallel)",
+   "script": "scripts/queue/c1_td3_s1_1.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1832636",
+   "added": "2026-11-02T02:01:39",
+   "submitted": "2026-11-02T02:01:58"
+  },
+  {
+   "name": "c1_td3_s2_0",
+   "title": "Cheetah: offline TD3 on the true reward, 1M updates, seed 2: vel10Back, vel10, flip (3 runs in parallel)",
+   "script": "scripts/queue/c1_td3_s2_0.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1832637",
+   "added": "2026-11-02T02:01:39",
+   "submitted": "2026-11-02T02:01:58"
+  },
+  {
+   "name": "c1_td3_s2_1",
+   "title": "Cheetah: offline TD3 on the true reward, 1M updates, seed 2: jump, kick_b, spread (3 runs in parallel)",
+   "script": "scripts/queue/c1_td3_s2_1.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1832638",
+   "added": "2026-11-02T02:01:39",
+   "submitted": "2026-11-02T02:01:58"
+  },
+  {
+   "name": "m8_a",
+   "title": "Retention test: F + actor on ONE task (100%%), all 8 tasks evaluated: pre_run, mb300_run, mb100_run",
+   "script": "scripts/queue/m8_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1832903",
+   "added": "2026-11-02T02:12:17",
+   "submitted": "2026-11-02T02:13:03"
+  },
+  {
+   "name": "m8_b",
+   "title": "Retention test: F + actor on ONE task (100%%), all 8 tasks evaluated: mb300_kick_l, s8_run, s8_kick_l",
+   "script": "scripts/queue/m8_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1832904",
+   "added": "2026-11-02T02:12:17",
+   "submitted": "2026-11-02T02:13:03"
+  },
+  {
+   "name": "m9_smoke",
+   "title": "Smoke test of kd_actor / kd_q (finetune=multi, run learned, 2000 updates, no rollouts)",
+   "script": "scripts/queue/m9_smoke.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1832945",
+   "added": "2026-11-02T02:14:42",
+   "submitted": "2026-11-02T02:15:00"
+  },
+  {
+   "name": "m10_0",
+   "title": "Retention test, generic latents only: mix50, mix90, mix25",
+   "script": "scripts/queue/m10_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1833084",
+   "added": "2026-11-02T02:22:10",
+   "submitted": "2026-11-02T02:22:24"
+  },
+  {
+   "name": "m10_1",
+   "title": "Retention test, generic latents only: kdA1, kdQ1, kdAQ1",
+   "script": "scripts/queue/m10_1.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1833085",
+   "added": "2026-11-02T02:22:10",
+   "submitted": "2026-11-02T02:22:24"
+  },
+  {
+   "name": "m11_a",
+   "title": "Retention test (generic latents), mix10, lr3e5, mix50_lr3e5",
+   "script": "scripts/queue/m11_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1833745",
+   "added": "2026-11-02T02:34:17",
+   "submitted": "2026-11-02T02:34:32"
+  },
+  {
+   "name": "m11_b",
+   "title": "Retention test (generic latents), mix50_1M, mix90_1M",
+   "script": "scripts/queue/m11_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1833807",
+   "added": "2026-11-02T02:34:17",
+   "submitted": "2026-11-02T02:38:13"
+  },
+  {
+   "name": "m11_c",
+   "title": "Retention test (generic latents), mix50_bs4096, mix90_bs4096, pre_mix50",
+   "script": "scripts/queue/m11_c.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1833822",
+   "added": "2026-11-02T02:34:17",
+   "submitted": "2026-11-02T02:39:10"
+  },
+  {
+   "name": "m11_d",
+   "title": "Retention test (generic latents), kick_mix50, kick_mix90, kick_mix25",
+   "script": "scripts/queue/m11_d.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1834046",
+   "added": "2026-11-02T02:34:17",
+   "submitted": "2026-11-02T02:51:51"
+  },
+  {
+   "name": "m12_a",
+   "title": "Retention test, latents as in the pretraining: bmix5_p50, bmix5_p90, bmix10_p50",
+   "script": "scripts/queue/m12_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1834218",
+   "added": "2026-11-02T02:37:54",
+   "submitted": "2026-11-02T03:01:23"
+  },
+  {
+   "name": "m13_a",
+   "title": "Retention test, random latents isotropic in whitened B: white_p50, white_p90, white_bmix5_p50",
+   "script": "scripts/queue/m13_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1834307",
+   "added": "2026-11-02T03:06:31",
+   "submitted": "2026-11-02T03:06:50"
+  },
+  {
+   "name": "m14_a",
+   "title": "Retention test, whitened random latents: white_p25, white_p10, white_p50_rep",
+   "script": "scripts/queue/m14_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1834795",
+   "added": "2026-11-02T03:38:04",
+   "submitted": "2026-11-02T03:38:23"
+  },
+  {
+   "name": "m14_b",
+   "title": "Retention test, whitened random latents: kick_white_p50, kick_white_p25, pre_white_p50",
+   "script": "scripts/queue/m14_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1834796",
+   "added": "2026-11-02T03:38:04",
+   "submitted": "2026-11-02T03:38:23"
+  },
+  {
+   "name": "m14_c",
+   "title": "Retention test, whitened random latents: white_p25_1M, white_p50_1M",
+   "script": "scripts/queue/m14_c.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1834797",
+   "added": "2026-11-02T03:38:04",
+   "submitted": "2026-11-02T03:38:23"
+  },
+  {
+   "name": "m15_a",
+   "title": "Retention test, whitened random latents, other starting models: s8_white_p50, s8_white_p25, mb100_white_p50",
+   "script": "scripts/queue/m15_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1834807",
+   "added": "2026-11-02T03:38:33",
+   "submitted": "2026-11-02T03:39:00"
+  },
+  {
+   "name": "m16_a",
+   "title": "Retention test, 8-task stream model, whitened random latents: s8_p25_rep, s8_p10, s8b_p25",
+   "script": "scripts/queue/m16_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1838141",
+   "added": "2026-11-02T06:59:08",
+   "submitted": "2026-11-02T06:59:30"
+  },
+  {
+   "name": "m16_b",
+   "title": "Retention test, 8-task stream model, whitened random latents: s8_kick_p25, s8_jump_p25, s8_flip_p25",
+   "script": "scripts/queue/m16_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1838142",
+   "added": "2026-11-02T06:59:08",
+   "submitted": "2026-11-02T06:59:30"
+  },
+  {
+   "name": "m16_c",
+   "title": "Retention test, 8-task stream model, whitened random latents: s8_p25_1M, s8_p50_1M",
+   "script": "scripts/queue/m16_c.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1838143",
+   "added": "2026-11-02T06:59:08",
+   "submitted": "2026-11-02T06:59:30"
+  },
+  {
+   "name": "m17_a",
+   "title": "Retention test, 8-task stream model learning one task: stand, supine, split, flamingo_r",
+   "script": "scripts/queue/m17_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1838150",
+   "added": "2026-11-02T06:59:37",
+   "submitted": "2026-11-02T06:59:51"
+  },
+  {
+   "name": "m18_a",
+   "title": "Spectrum of Sigma (pretrained, stream model, run model) + stream model learning run, whitened p = 0.25, batch 4096",
+   "script": "scripts/queue/m18_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1838255",
+   "added": "2026-11-02T07:09:04",
+   "submitted": "2026-11-02T07:09:24"
+  },
+  {
+   "name": "m19_a",
+   "title": "Ablation from the 8-task stream model: uniform / B(s) random latents instead of whitened: s8_uni_p25, s8_uni_p50, s8_bmix5_p25",
+   "script": "scripts/queue/m19_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1838284",
+   "added": "2026-11-02T07:11:54",
+   "submitted": "2026-11-02T07:12:09"
+  },
+  {
+   "name": "m20_a",
+   "title": "Random task-like latents from the stream model: s8_rt1_p25, s8_rt5_p25, s8_rt1_p50",
+   "script": "scripts/queue/m20_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1840703",
+   "added": "2026-11-02T09:17:39",
+   "submitted": "2026-11-02T09:17:58"
+  },
+  {
+   "name": "m20_b",
+   "title": "Random task-like latents from the stream model: s8_rt5_p25_kick, s8_rt5_p25_split, s8_rt5_p25_jump",
+   "script": "scripts/queue/m20_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1840704",
+   "added": "2026-11-02T09:17:39",
+   "submitted": "2026-11-02T09:17:58"
+  },
+  {
+   "name": "m21_a",
+   "title": "Main candidate, 20 episodes per task: s8_white_p25_a, s8_white_p25_b, s8_white_p25_c",
+   "script": "scripts/queue/m21_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1840712",
+   "added": "2026-11-02T09:18:07",
+   "submitted": "2026-11-02T09:18:23"
+  },
+  {
+   "name": "m21_b",
+   "title": "Main candidate, 20 episodes per task: s8_p1, s8_uni_p25, s8_white_p50",
+   "script": "scripts/queue/m21_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1840713",
+   "added": "2026-11-02T09:18:07",
+   "submitted": "2026-11-02T09:18:23"
+  },
+  {
+   "name": "m22_a",
+   "title": "Spectrum of Sigma: s8mb300_st1, s8mb300_st2, s8mb300_st3, s8mb300_st4, s8mb300_st5, s8mb300_st6, s8mb300_st7, ctrl_st1, ctrl_st4, ctrl_st8",
+   "script": "scripts/queue/m22_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1846724",
+   "added": "2026-11-02T11:12:29",
+   "submitted": "2026-11-02T11:12:51"
+  },
+  {
+   "name": "m22_b",
+   "title": "Spectrum of Sigma: single_mb300_stand, single_mb300_run, single_mb300_flip, single_mb300_supine, single_mb300_jump_any, single_mb300_kick_l, single_mb300_split, single_mb300_flamingo_r, single_mb100_run, single_mq05_run",
+   "script": "scripts/queue/m22_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1846726",
+   "added": "2026-11-02T11:12:29",
+   "submitted": "2026-11-02T11:12:51"
+  },
+  {
+   "name": "o1_orth",
+   "title": "Orthonormality of the single-task B stage (run, mu_b 300 + mu_q 0.5): ortho_coef, lam, lr_coef (10 runs of 30k updates, eps only)",
+   "script": "scripts/queue/o1_orth.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1848177",
+   "added": "2026-11-02T11:32:44",
+   "submitted": "2026-11-02T11:33:24"
+  },
+  {
+   "name": "o2_a",
+   "title": "Orthonormality of the single-task B stage (run), companions of o1: orth10_lam30, orth30_lam30, orth10_lrc1, orth30_lrc1",
+   "script": "scripts/queue/o2_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1848356",
+   "added": "2026-11-02T11:38:20",
+   "submitted": "2026-11-02T11:38:41"
+  },
+  {
+   "name": "o2_b",
+   "title": "Orthonormality of the single-task B stage (run), companions of o1: mb300_noq, mb100_orth10, mb30, mq05_orth10",
+   "script": "scripts/queue/o2_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1848357",
+   "added": "2026-11-02T11:38:20",
+   "submitted": "2026-11-02T11:38:41"
+  },
+  {
+   "name": "o2_c",
+   "title": "Orthonormality of the single-task B stage (run), companions of o1: lam3, lam1, lam10_orth10, lam30_lrc1",
+   "script": "scripts/queue/o2_c.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1848358",
+   "added": "2026-11-02T11:38:20",
+   "submitted": "2026-11-02T11:38:41"
+  },
+  {
+   "name": "o2_d",
+   "title": "Orthonormality of the single-task B stage (run), companions of o1: bs4096, nest8192, bcos0, bs4096_orth10",
+   "script": "scripts/queue/o2_d.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1848359",
+   "added": "2026-11-02T11:38:20",
+   "submitted": "2026-11-02T11:38:41"
+  },
+  {
+   "name": "o3_a",
+   "title": "Orthonormality of the single-task B stage (run): is it mu_q through L_FB? fbobj0, mq01, mq02, mq005",
+   "script": "scripts/queue/o3_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1849596",
+   "added": "2026-11-02T12:07:45",
+   "submitted": "2026-11-02T12:08:07"
+  },
+  {
+   "name": "o3_b",
+   "title": "Orthonormality of the single-task B stage (run): is it mu_q through L_FB? fbobj0_orth10, mq02_orth10, mq01_orth10, ref_rep3",
+   "script": "scripts/queue/o3_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1849597",
+   "added": "2026-11-02T12:07:46",
+   "submitted": "2026-11-02T12:08:07"
+  },
+  {
+   "name": "q1_stream_r1",
+   "title": "Pipeline with ortho_coef 100: 8-task stream (alpha 0.99, mu_b 300, mu_q 0.5), seed 1, eps only",
+   "script": "scripts/queue/q1_stream_r1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1852458",
+   "added": "2026-11-02T13:28:05",
+   "submitted": "2026-11-02T13:28:33"
+  },
+  {
+   "name": "q1_stream_r2",
+   "title": "Pipeline with ortho_coef 100: 8-task stream (alpha 0.99, mu_b 300, mu_q 0.5), seed 2, eps only",
+   "script": "scripts/queue/q1_stream_r2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1852460",
+   "added": "2026-11-02T13:28:05",
+   "submitted": "2026-11-02T13:28:33"
+  },
+  {
+   "name": "q1_single",
+   "title": "Pipeline with ortho_coef 100: single-task B for the 8 tasks (mu_b 300, mu_q 0.5), eps only",
+   "script": "scripts/queue/q1_single.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1852461",
+   "added": "2026-11-02T13:28:05",
+   "submitted": "2026-11-02T13:28:33"
+  },
+  {
+   "name": "m23_c",
+   "title": "Pipeline with ortho_coef 100, F + actor: s1_kick_l_white_p25, s1_jump_any_white_p25, s1_flip_white_p25",
+   "script": "scripts/queue/m23_c.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1854581",
+   "added": "2026-11-02T14:30:22",
+   "submitted": "2026-11-02T14:30:49"
+  },
+  {
+   "name": "m23_d",
+   "title": "Pipeline with ortho_coef 100, F + actor: s1_stand_white_p25, s1_supine_white_p25, s1_split_white_p25, s1_flamingo_r_white_p25",
+   "script": "scripts/queue/m23_d.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1854583",
+   "added": "2026-11-02T14:30:22",
+   "submitted": "2026-11-02T14:30:49"
+  },
+  {
+   "name": "m23_g",
+   "title": "Pipeline with ortho_coef 100, F + actor: s1_joint8, s1_joint8_hardw",
+   "script": "scripts/queue/m23_g.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1854585",
+   "added": "2026-11-02T14:30:22",
+   "submitted": "2026-11-02T14:30:49"
+  },
+  {
+   "name": "m23_a",
+   "title": "Pipeline with ortho_coef 100, F + actor: s1_run_white_p25, s2_run_white_p25, s1_run_p1",
+   "script": "scripts/queue/m23_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1855170",
+   "added": "2026-11-02T14:40:23",
+   "submitted": "2026-11-02T14:40:44"
+  },
+  {
+   "name": "m23_b",
+   "title": "Pipeline with ortho_coef 100, F + actor: s1_run_uni_p25, s1_run_white_p50, s2_run_p1",
+   "script": "scripts/queue/m23_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1855172",
+   "added": "2026-11-02T14:40:23",
+   "submitted": "2026-11-02T14:40:44"
+  },
+  {
+   "name": "m23_e",
+   "title": "Pipeline with ortho_coef 100, F + actor: single_run_p1, single_run_uni_p50, single_run_white_p50",
+   "script": "scripts/queue/m23_e.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1857587",
+   "added": "2026-11-02T15:53:55",
+   "submitted": "2026-11-02T15:54:16"
+  },
+  {
+   "name": "m23_f",
+   "title": "Pipeline with ortho_coef 100, F + actor: single_run_uni_p25, single_kick_uni_p50, single_kick_white_p50",
+   "script": "scripts/queue/m23_f.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1857588",
+   "added": "2026-11-02T15:53:55",
+   "submitted": "2026-11-02T15:54:16"
+  },
+  {
+   "name": "e1_eval",
+   "title": "Zero-shot evaluation of the actor-only fine-tune on run (E1, 100k labels) on the 8 tasks, 20 episodes",
+   "script": "scripts/queue/e1_eval.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1870904",
+   "added": "2026-11-02T22:16:00",
+   "submitted": "2026-11-02T22:16:30"
+  },
+  {
+   "name": "r1_nofb_uni",
+   "title": "Row 4 variant, single-task run from the pretrained model: stage 1 without L_FB, uniform latents (z_task_frac=0), ortho_coef 100, mu_b 300, mu_q 0.5, 30k updates; stage 2 F + actor p=0.25, 300k updates",
+   "script": "scripts/queue/r1_nofb_uni.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1871574",
+   "added": "2026-11-02T22:35:24",
+   "submitted": "2026-11-02T22:35:56"
+  },
+  {
+   "name": "r2_row1",
+   "title": "Main table row 1: actor only (B and F frozen), p = 0.25, from the pretrained model on run, 3 seeds: r2_row1_s1, s2, s3",
+   "script": "scripts/queue/r2_row1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1871662",
+   "added": "2026-11-02T22:38:53",
+   "submitted": "2026-11-02T22:39:40"
+  },
+  {
+   "name": "r2_row2",
+   "title": "Main table row 2: F + actor, B frozen, p = 0.25, from the pretrained model on run, 3 seeds: r2_row2_s1, s2, s3",
+   "script": "scripts/queue/r2_row2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1871672",
+   "added": "2026-11-02T22:38:53",
+   "submitted": "2026-11-02T22:39:40"
+  },
+  {
+   "name": "r2_row3_s1",
+   "title": "Main table row 3 (seed 1): B stage without retention (L_FB off, uniform z, ortho 100, mu_b 0, mu_q 0, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/r2_row3_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1871673",
+   "added": "2026-11-02T22:38:53",
+   "submitted": "2026-11-02T22:39:40"
+  },
+  {
+   "name": "r2_row3_s2",
+   "title": "Main table row 3 (seed 2): B stage without retention (L_FB off, uniform z, ortho 100, mu_b 0, mu_q 0, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/r2_row3_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1871674",
+   "added": "2026-11-02T22:38:54",
+   "submitted": "2026-11-02T22:39:40"
+  },
+  {
+   "name": "r2_row3_s3",
+   "title": "Main table row 3 (seed 3): B stage without retention (L_FB off, uniform z, ortho 100, mu_b 0, mu_q 0, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/r2_row3_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1871675",
+   "added": "2026-11-02T22:38:54",
+   "submitted": "2026-11-02T22:39:40"
+  },
+  {
+   "name": "r2_row4_s2",
+   "title": "Main table row 4 (seed 2): B stage with retention (L_FB off, uniform z, ortho 100, mu_b 300, mu_q 0.5, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/r2_row4_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1871676",
+   "added": "2026-11-02T22:38:54",
+   "submitted": "2026-11-02T22:39:40"
+  },
+  {
+   "name": "r2_row4_s3",
+   "title": "Main table row 4 (seed 3): B stage with retention (L_FB off, uniform z, ortho 100, mu_b 300, mu_q 0.5, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/r2_row4_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1871677",
+   "added": "2026-11-02T22:38:54",
+   "submitted": "2026-11-02T22:39:40"
+  },
+  {
+   "name": "s2_row1_s1",
+   "title": "Stream table row 1 (seed 1): actor only, B and F frozen, 8 tasks in sequence, p = 0.25",
+   "script": "scripts/queue/s2_row1_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1876270",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T00:53:50"
+  },
+  {
+   "name": "s2_row2_s1",
+   "title": "Stream table row 2 (seed 1): F + actor, B frozen, 8 tasks in sequence, p = 0.25",
+   "script": "scripts/queue/s2_row2_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1876271",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T00:53:50"
+  },
+  {
+   "name": "s2_row3_s1",
+   "title": "Stream table row 3 (seed 1): B stream without retention (mu 0 / 0) then F + actor per task, p = 0.25",
+   "script": "scripts/queue/s2_row3_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1876273",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T00:53:50"
+  },
+  {
+   "name": "s2_row4_s1",
+   "title": "Stream table row 4 (seed 1): B stream with retention (mu_b 300, mu_q 0.5) then F + actor per task, p = 0.25",
+   "script": "scripts/queue/s2_row4_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1876274",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T00:53:50"
+  },
+  {
+   "name": "s2_row1_s2",
+   "title": "Stream table row 1 (seed 2): actor only, B and F frozen, 8 tasks in sequence, p = 0.25",
+   "script": "scripts/queue/s2_row1_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1876275",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T00:53:50"
+  },
+  {
+   "name": "s2_row2_s2",
+   "title": "Stream table row 2 (seed 2): F + actor, B frozen, 8 tasks in sequence, p = 0.25",
+   "script": "scripts/queue/s2_row2_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1876276",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T00:53:50"
+  },
+  {
+   "name": "s2_row3_s2",
+   "title": "Stream table row 3 (seed 2): B stream without retention (mu 0 / 0) then F + actor per task, p = 0.25",
+   "script": "scripts/queue/s2_row3_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1876277",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T00:53:50"
+  },
+  {
+   "name": "s2_row4_s2",
+   "title": "Stream table row 4 (seed 2): B stream with retention (mu_b 300, mu_q 0.5) then F + actor per task, p = 0.25",
+   "script": "scripts/queue/s2_row4_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1876278",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T00:53:50"
+  },
+  {
+   "name": "s2_row1_s3",
+   "title": "Stream table row 1 (seed 3): actor only, B and F frozen, 8 tasks in sequence, p = 0.25",
+   "script": "scripts/queue/s2_row1_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1876345",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T00:58:20"
+  },
+  {
+   "name": "s2_row2_s3",
+   "title": "Stream table row 2 (seed 3): F + actor, B frozen, 8 tasks in sequence, p = 0.25",
+   "script": "scripts/queue/s2_row2_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1876482",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T01:06:22"
+  },
+  {
+   "name": "s2_row3_s3",
+   "title": "Stream table row 3 (seed 3): B stream without retention (mu 0 / 0) then F + actor per task, p = 0.25",
+   "script": "scripts/queue/s2_row3_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1878245",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T02:30:14"
+  },
+  {
+   "name": "s2_row4_s3",
+   "title": "Stream table row 4 (seed 3): B stream with retention (mu_b 300, mu_q 0.5) then F + actor per task, p = 0.25",
+   "script": "scripts/queue/s2_row4_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1878399",
+   "added": "2026-11-03T00:53:07",
+   "submitted": "2026-11-03T02:33:27"
+  },
+  {
+   "name": "c3_td3_s1_0",
+   "title": "Cheetah upper bounds: offline TD3 on the true reward, 1M updates, seed 1: vel10Back, vel10, jump (parallel)",
+   "script": "scripts/queue/c3_td3_s1_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1878772",
+   "added": "2026-11-03T01:14:31",
+   "submitted": "2026-11-03T02:47:27"
+  },
+  {
+   "name": "c3_td3_s1_1",
+   "title": "Cheetah upper bounds: offline TD3 on the true reward, 1M updates, seed 1: kick_b, spread (parallel)",
+   "script": "scripts/queue/c3_td3_s1_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1878886",
+   "added": "2026-11-03T01:14:32",
+   "submitted": "2026-11-03T02:53:46"
+  },
+  {
+   "name": "c3_td3_s2_0",
+   "title": "Cheetah upper bounds: offline TD3 on the true reward, 1M updates, seed 2: vel10Back, vel10, jump (parallel)",
+   "script": "scripts/queue/c3_td3_s2_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1879223",
+   "added": "2026-11-03T01:14:32",
+   "submitted": "2026-11-03T03:06:17"
+  },
+  {
+   "name": "c3_td3_s2_1",
+   "title": "Cheetah upper bounds: offline TD3 on the true reward, 1M updates, seed 2: kick_b, spread (parallel)",
+   "script": "scripts/queue/c3_td3_s2_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1879445",
+   "added": "2026-11-03T01:14:32",
+   "submitted": "2026-11-03T03:12:50"
+  },
+  {
+   "name": "cr_row3_s1",
+   "title": "Main table row 3 (seed 1): B stage without retention (L_FB off, uniform z, ortho 100, mu_b 0, mu_q 0, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/cr_row3_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1879983",
+   "added": "2026-11-03T01:14:32",
+   "submitted": "2026-11-03T03:38:04"
+  },
+  {
+   "name": "cr_row3_s2",
+   "title": "Main table row 3 (seed 2): B stage without retention (L_FB off, uniform z, ortho 100, mu_b 0, mu_q 0, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/cr_row3_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1880051",
+   "added": "2026-11-03T01:14:32",
+   "submitted": "2026-11-03T03:40:56"
+  },
+  {
+   "name": "cr_row3_s3",
+   "title": "Main table row 3 (seed 3): B stage without retention (L_FB off, uniform z, ortho 100, mu_b 0, mu_q 0, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/cr_row3_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1880059",
+   "added": "2026-11-03T01:14:32",
+   "submitted": "2026-11-03T03:42:09"
+  },
+  {
+   "name": "cr_row4_s1",
+   "title": "Main table row 4 (seed 1): B stage with retention (L_FB off, uniform z, ortho 100, mu_b 300, mu_q 0.5, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/cr_row4_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1880281",
+   "added": "2026-11-03T01:14:32",
+   "submitted": "2026-11-03T03:51:52"
+  },
+  {
+   "name": "cr_row4_s2",
+   "title": "Main table row 4 (seed 2): B stage with retention (L_FB off, uniform z, ortho 100, mu_b 300, mu_q 0.5, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/cr_row4_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1880376",
+   "added": "2026-11-03T01:14:32",
+   "submitted": "2026-11-03T03:58:11"
+  },
+  {
+   "name": "cr_row4_s3",
+   "title": "Main table row 4 (seed 3): B stage with retention (L_FB off, uniform z, ortho 100, mu_b 300, mu_q 0.5, 30k) then F + actor p = 0.25 (300k)",
+   "script": "scripts/queue/cr_row4_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1880442",
+   "added": "2026-11-03T01:14:32",
+   "submitted": "2026-11-03T04:03:12"
+  },
+  {
+   "name": "c_pre_eval",
+   "title": "Zero-shot evaluation of the pretrained cheetah model on the 6 tasks (row 0 of the cheetah table), 20 episodes",
+   "script": "scripts/queue/c_pre_eval.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1880769",
+   "added": "2026-11-03T04:26:59",
+   "submitted": "2026-11-03T04:27:22"
+  },
+  {
+   "name": "c3_td3_vel10Back",
+   "title": "Cheetah upper bound: offline TD3 on the true reward of vel10Back, 1M updates, seeds 1 and 2 (rerun, the first attempt ran out of memory with 3 runs in parallel)",
+   "script": "scripts/queue/c3_td3_vel10Back.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1880774",
+   "added": "2026-11-03T04:28:18",
+   "submitted": "2026-11-03T04:28:34"
+  },
+  {
+   "name": "c4_l30_b100",
+   "title": "Cheetah hyper-parameters, B stage, eps only: lam 30, mu_b 100, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4_l30_b100.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1884842",
+   "added": "2026-11-03T08:10:38",
+   "submitted": "2026-11-03T08:11:20"
+  },
+  {
+   "name": "c4_l30_b300",
+   "title": "Cheetah hyper-parameters, B stage, eps only: lam 30, mu_b 300, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4_l30_b300.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1884843",
+   "added": "2026-11-03T08:10:38",
+   "submitted": "2026-11-03T08:11:20"
+  },
+  {
+   "name": "c4_l30_b1000",
+   "title": "Cheetah hyper-parameters, B stage, eps only: lam 30, mu_b 1000, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4_l30_b1000.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1884844",
+   "added": "2026-11-03T08:10:38",
+   "submitted": "2026-11-03T08:11:20"
+  },
+  {
+   "name": "c4_l100_b100",
+   "title": "Cheetah hyper-parameters, B stage, eps only: lam 100, mu_b 100, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4_l100_b100.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1884845",
+   "added": "2026-11-03T08:10:38",
+   "submitted": "2026-11-03T08:11:20"
+  },
+  {
+   "name": "c4_l100_b300",
+   "title": "Cheetah hyper-parameters, B stage, eps only: lam 100, mu_b 300, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4_l100_b300.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1884846",
+   "added": "2026-11-03T08:10:38",
+   "submitted": "2026-11-03T08:11:20"
+  },
+  {
+   "name": "c4_l100_b1000",
+   "title": "Cheetah hyper-parameters, B stage, eps only: lam 100, mu_b 1000, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4_l100_b1000.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1884847",
+   "added": "2026-11-03T08:10:38",
+   "submitted": "2026-11-03T08:11:20"
+  },
+  {
+   "name": "c4_l300_b100",
+   "title": "Cheetah hyper-parameters, B stage, eps only: lam 300, mu_b 100, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4_l300_b100.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1884848",
+   "added": "2026-11-03T08:10:38",
+   "submitted": "2026-11-03T08:11:20"
+  },
+  {
+   "name": "c4_l300_b300",
+   "title": "Cheetah hyper-parameters, B stage, eps only: lam 300, mu_b 300, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4_l300_b300.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1884849",
+   "added": "2026-11-03T08:10:38",
+   "submitted": "2026-11-03T08:11:20"
+  },
+  {
+   "name": "c4_l300_b1000",
+   "title": "Cheetah hyper-parameters, B stage, eps only: lam 300, mu_b 1000, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4_l300_b1000.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1884850",
+   "added": "2026-11-03T08:10:38",
+   "submitted": "2026-11-03T08:11:20"
+  },
+  {
+   "name": "c4v_l30_b1000",
+   "title": "Cheetah hyper-parameters, B stage, eps only, V100: lam 30, mu_b 1000, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4v_l30_b1000.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1884934",
+   "added": "2026-11-03T08:15:33",
+   "submitted": "2026-11-03T08:16:08"
+  },
+  {
+   "name": "c4v_l100_b100",
+   "title": "Cheetah hyper-parameters, B stage, eps only, V100: lam 100, mu_b 100, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4v_l100_b100.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1884935",
+   "added": "2026-11-03T08:15:33",
+   "submitted": "2026-11-03T08:16:08"
+  },
+  {
+   "name": "c4v_l100_b300",
+   "title": "Cheetah hyper-parameters, B stage, eps only, V100: lam 100, mu_b 300, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4v_l100_b300.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1884936",
+   "added": "2026-11-03T08:15:33",
+   "submitted": "2026-11-03T08:16:08"
+  },
+  {
+   "name": "c4v_l100_b1000",
+   "title": "Cheetah hyper-parameters, B stage, eps only, V100: lam 100, mu_b 1000, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4v_l100_b1000.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1884937",
+   "added": "2026-11-03T08:15:33",
+   "submitted": "2026-11-03T08:16:08"
+  },
+  {
+   "name": "c4v_l300_b100",
+   "title": "Cheetah hyper-parameters, B stage, eps only, V100: lam 300, mu_b 100, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4v_l300_b100.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1884938",
+   "added": "2026-11-03T08:15:33",
+   "submitted": "2026-11-03T08:16:08"
+  },
+  {
+   "name": "c4v_l300_b300",
+   "title": "Cheetah hyper-parameters, B stage, eps only, V100: lam 300, mu_b 300, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4v_l300_b300.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1884939",
+   "added": "2026-11-03T08:15:33",
+   "submitted": "2026-11-03T08:16:08"
+  },
+  {
+   "name": "c4v_l300_b1000",
+   "title": "Cheetah hyper-parameters, B stage, eps only, V100: lam 300, mu_b 1000, mu_q 0.1 / 0.5 / 2",
+   "script": "scripts/queue/c4v_l300_b1000.sh",
+   "slots": 1,
+   "state": "cancelled",
+   "job_id": "1884940",
+   "added": "2026-11-03T08:15:33",
+   "submitted": "2026-11-03T08:16:08"
+  },
+  {
+   "name": "c5_l300_b100_q0.5_s1",
+   "title": "Cheetah row 4 hyper-parameters, full pipeline: lam 300, mu_b 100, mu_q 0.5, seed 1",
+   "script": "scripts/queue/c5_l300_b100_q0.5_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1885347",
+   "added": "2026-11-03T08:33:46",
+   "submitted": "2026-11-03T08:34:15"
+  },
+  {
+   "name": "c5_l300_b100_q0.5_s2",
+   "title": "Cheetah row 4 hyper-parameters, full pipeline: lam 300, mu_b 100, mu_q 0.5, seed 2",
+   "script": "scripts/queue/c5_l300_b100_q0.5_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1885349",
+   "added": "2026-11-03T08:33:46",
+   "submitted": "2026-11-03T08:34:15"
+  },
+  {
+   "name": "c5_l300_b100_q0.5_s3",
+   "title": "Cheetah row 4 hyper-parameters, full pipeline: lam 300, mu_b 100, mu_q 0.5, seed 3",
+   "script": "scripts/queue/c5_l300_b100_q0.5_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1885351",
+   "added": "2026-11-03T08:33:46",
+   "submitted": "2026-11-03T08:34:15"
+  },
+  {
+   "name": "c5_l300_b100_q2_s1",
+   "title": "Cheetah row 4 hyper-parameters, full pipeline: lam 300, mu_b 100, mu_q 2, seed 1",
+   "script": "scripts/queue/c5_l300_b100_q2_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1885352",
+   "added": "2026-11-03T08:33:46",
+   "submitted": "2026-11-03T08:34:15"
+  },
+  {
+   "name": "c5_l300_b100_q2_s2",
+   "title": "Cheetah row 4 hyper-parameters, full pipeline: lam 300, mu_b 100, mu_q 2, seed 2",
+   "script": "scripts/queue/c5_l300_b100_q2_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1885353",
+   "added": "2026-11-03T08:33:46",
+   "submitted": "2026-11-03T08:34:15"
+  },
+  {
+   "name": "c5_l300_b100_q2_s3",
+   "title": "Cheetah row 4 hyper-parameters, full pipeline: lam 300, mu_b 100, mu_q 2, seed 3",
+   "script": "scripts/queue/c5_l300_b100_q2_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1885354",
+   "added": "2026-11-03T08:33:46",
+   "submitted": "2026-11-03T08:34:15"
+  },
+  {
+   "name": "c5_l100_b100_q0.5_s1",
+   "title": "Cheetah row 4 hyper-parameters, full pipeline: lam 100, mu_b 100, mu_q 0.5, seed 1",
+   "script": "scripts/queue/c5_l100_b100_q0.5_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1885355",
+   "added": "2026-11-03T08:33:46",
+   "submitted": "2026-11-03T08:34:15"
+  },
+  {
+   "name": "c5_l100_b100_q0.5_s2",
+   "title": "Cheetah row 4 hyper-parameters, full pipeline: lam 100, mu_b 100, mu_q 0.5, seed 2",
+   "script": "scripts/queue/c5_l100_b100_q0.5_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1888467",
+   "added": "2026-11-03T08:33:46",
+   "submitted": "2026-11-03T10:13:50"
+  },
+  {
+   "name": "c5_l100_b100_q0.5_s3",
+   "title": "Cheetah row 4 hyper-parameters, full pipeline: lam 100, mu_b 100, mu_q 0.5, seed 3",
+   "script": "scripts/queue/c5_l100_b100_q0.5_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1888469",
+   "added": "2026-11-03T08:33:46",
+   "submitted": "2026-11-03T10:13:50"
+  },
+  {
+   "name": "pre_cheetah",
+   "title": "FB pretraining on cheetah (check of the checkpoint), defaults, 1M updates",
+   "script": "scripts/queue/pre_cheetah.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1888243",
+   "added": "2026-11-03T10:06:04",
+   "submitted": "2026-11-03T10:06:42"
+  },
+  {
+   "name": "ft1_0",
+   "title": "Cheetah finetune vel10 (new pretrained model, B frozen): ft1_fa_p25, ft1_fa_p50",
+   "script": "scripts/queue/ft1_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1892374",
+   "added": "2026-11-03T11:19:45",
+   "submitted": "2026-11-03T11:20:35"
+  },
+  {
+   "name": "ft1_1",
+   "title": "Cheetah finetune vel10 (new pretrained model, B frozen): ft1_fa_p100, ft1_fa_p25_lr3",
+   "script": "scripts/queue/ft1_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1892376",
+   "added": "2026-11-03T11:19:45",
+   "submitted": "2026-11-03T11:20:35"
+  },
+  {
+   "name": "ft1_2",
+   "title": "Cheetah finetune vel10 (new pretrained model, B frozen): ft1_fa_p50_lr3, ft1_fa_p100_lr3",
+   "script": "scripts/queue/ft1_2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1892377",
+   "added": "2026-11-03T11:19:45",
+   "submitted": "2026-11-03T11:20:35"
+  },
+  {
+   "name": "ft1_3",
+   "title": "Cheetah finetune vel10 (new pretrained model, B frozen): ft1_act_p25, ft1_act_p100",
+   "script": "scripts/queue/ft1_3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1892380",
+   "added": "2026-11-03T11:19:45",
+   "submitted": "2026-11-03T11:20:35"
+  },
+  {
+   "name": "ft1_4",
+   "title": "Cheetah finetune vel10 (new pretrained model, B frozen): ft1_fa_p50_sp3, ft1_fa_p50_bc",
+   "script": "scripts/queue/ft1_4.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1892384",
+   "added": "2026-11-03T11:19:45",
+   "submitted": "2026-11-03T11:20:35"
+  },
+  {
+   "name": "ft2_a",
+   "title": "Cheetah finetune vel10 (new pretrained model, B frozen) round 2: ft2_fa_p100_bc1, ft2_fa_p50_bc3, ft2_fa_p50_lr3_bc1, ft2_fa_p100_lr1",
+   "script": "scripts/queue/ft2_a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1894426",
+   "added": "2026-11-03T11:36:22",
+   "submitted": "2026-11-03T11:36:52"
+  },
+  {
+   "name": "ft2_b",
+   "title": "Cheetah finetune vel10 (new pretrained model, B frozen) round 2: ft2_fa_p75, ft2_act_p50, ft2_fa_p50_tau5, ft2_fa_p50_tau20",
+   "script": "scripts/queue/ft2_b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1894429",
+   "added": "2026-11-03T11:36:22",
+   "submitted": "2026-11-03T11:36:52"
+  },
+  {
+   "name": "ft2_c",
+   "title": "Cheetah finetune vel10 (new pretrained model) round 2, B stage + F/actor: ft2_r4_p25, ft2_r4_p50, ft2_r4_p100",
+   "script": "scripts/queue/ft2_c.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1894431",
+   "added": "2026-11-03T11:36:22",
+   "submitted": "2026-11-03T11:36:52"
+  },
+  {
+   "name": "ft2_d",
+   "title": "Cheetah finetune vel10 (new pretrained model) round 2, B stage + F/actor: ft2_r3_p25, ft2_r3_p100",
+   "script": "scripts/queue/ft2_d.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1894433",
+   "added": "2026-11-03T11:36:22",
+   "submitted": "2026-11-03T11:36:52"
+  },
+  {
+   "name": "ft2_e",
+   "title": "Cheetah finetune vel10 (new pretrained model) round 2, B stage + F/actor: ft2_r4_p50_lr3, ft2_r4_p100_bc1",
+   "script": "scripts/queue/ft2_e.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1894436",
+   "added": "2026-11-03T11:36:22",
+   "submitted": "2026-11-03T11:36:52"
+  },
+  {
+   "name": "ft3_0",
+   "title": "Cheetah finetune vel10 with retention, B stage variant lr1 (mu_b 300, mu_q 0.5 unless changed), F/actor p 0.5 and 0.75, bc 0",
+   "script": "scripts/queue/ft3_0.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1897316",
+   "added": "2026-11-03T12:43:05",
+   "submitted": "2026-11-03T12:43:29"
+  },
+  {
+   "name": "ft3_1",
+   "title": "Cheetah finetune vel10 with retention, B stage variant lr03 (mu_b 300, mu_q 0.5 unless changed), F/actor p 0.5 and 0.75, bc 0",
+   "script": "scripts/queue/ft3_1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1897317",
+   "added": "2026-11-03T12:43:05",
+   "submitted": "2026-11-03T12:43:29"
+  },
+  {
+   "name": "ft3_2",
+   "title": "Cheetah finetune vel10 with retention, B stage variant st10k (mu_b 300, mu_q 0.5 unless changed), F/actor p 0.5 and 0.75, bc 0",
+   "script": "scripts/queue/ft3_2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1897318",
+   "added": "2026-11-03T12:43:05",
+   "submitted": "2026-11-03T12:43:29"
+  },
+  {
+   "name": "ft3_3",
+   "title": "Cheetah finetune vel10 with retention, B stage variant st3k (mu_b 300, mu_q 0.5 unless changed), F/actor p 0.5 and 0.75, bc 0",
+   "script": "scripts/queue/ft3_3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1897319",
+   "added": "2026-11-03T12:43:05",
+   "submitted": "2026-11-03T12:43:29"
+  },
+  {
+   "name": "ft3_4",
+   "title": "Cheetah finetune vel10 with retention, B stage variant mb1000q2 (mu_b 300, mu_q 0.5 unless changed), F/actor p 0.5 and 0.75, bc 0",
+   "script": "scripts/queue/ft3_4.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1897320",
+   "added": "2026-11-03T12:43:05",
+   "submitted": "2026-11-03T12:43:29"
+  },
+  {
+   "name": "ft3_5",
+   "title": "Cheetah finetune vel10 with retention, B stage variant lam30 (mu_b 300, mu_q 0.5 unless changed), F/actor p 0.5 and 0.75, bc 0",
+   "script": "scripts/queue/ft3_5.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1897321",
+   "added": "2026-11-03T12:43:05",
+   "submitted": "2026-11-03T12:43:29"
+  },
+  {
+   "name": "ft3_6",
+   "title": "Cheetah finetune vel10 with retention, B stage variant lam300 (mu_b 300, mu_q 0.5 unless changed), F/actor p 0.5 and 0.75, bc 0",
+   "script": "scripts/queue/ft3_6.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1897322",
+   "added": "2026-11-03T12:43:05",
+   "submitted": "2026-11-03T12:43:29"
+  },
+  {
+   "name": "ft3_7",
+   "title": "Cheetah finetune vel10 with retention, B stage variant weak (mu_b 300, mu_q 0.5 unless changed), F/actor p 0.5 and 0.75, bc 0",
+   "script": "scripts/queue/ft3_7.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1897323",
+   "added": "2026-11-03T12:43:05",
+   "submitted": "2026-11-03T12:43:29"
+  },
+  {
+   "name": "ft4_lr03_p75_s1",
+   "title": "Cheetah finetune vel10 with retention, 3 seeds: B stage lr03, F/actor p 0.75, seed 1",
+   "script": "scripts/queue/ft4_lr03_p75_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1899510",
+   "added": "2026-11-03T13:31:47",
+   "submitted": "2026-11-03T13:32:04"
+  },
+  {
+   "name": "ft4_lr03_p75_s2",
+   "title": "Cheetah finetune vel10 with retention, 3 seeds: B stage lr03, F/actor p 0.75, seed 2",
+   "script": "scripts/queue/ft4_lr03_p75_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1899511",
+   "added": "2026-11-03T13:31:47",
+   "submitted": "2026-11-03T13:32:04"
+  },
+  {
+   "name": "ft4_lr03_p75_s3",
+   "title": "Cheetah finetune vel10 with retention, 3 seeds: B stage lr03, F/actor p 0.75, seed 3",
+   "script": "scripts/queue/ft4_lr03_p75_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1899512",
+   "added": "2026-11-03T13:31:47",
+   "submitted": "2026-11-03T13:32:04"
+  },
+  {
+   "name": "ft4_weak_p75_s1",
+   "title": "Cheetah finetune vel10 with retention, 3 seeds: B stage weak, F/actor p 0.75, seed 1",
+   "script": "scripts/queue/ft4_weak_p75_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1899513",
+   "added": "2026-11-03T13:31:47",
+   "submitted": "2026-11-03T13:32:04"
+  },
+  {
+   "name": "ft4_weak_p75_s2",
+   "title": "Cheetah finetune vel10 with retention, 3 seeds: B stage weak, F/actor p 0.75, seed 2",
+   "script": "scripts/queue/ft4_weak_p75_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1899514",
+   "added": "2026-11-03T13:31:47",
+   "submitted": "2026-11-03T13:32:04"
+  },
+  {
+   "name": "ft4_weak_p75_s3",
+   "title": "Cheetah finetune vel10 with retention, 3 seeds: B stage weak, F/actor p 0.75, seed 3",
+   "script": "scripts/queue/ft4_weak_p75_s3.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1899515",
+   "added": "2026-11-03T13:31:47",
+   "submitted": "2026-11-03T13:32:04"
+  },
+  {
+   "name": "ft4_lr01_p75_s1",
+   "title": "Cheetah finetune vel10 with retention: B stage lr01, F/actor p 0.75",
+   "script": "scripts/queue/ft4_lr01_p75_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1899516",
+   "added": "2026-11-03T13:31:47",
+   "submitted": "2026-11-03T13:32:04"
+  },
+  {
+   "name": "ft4_lr03weak_p75_s1",
+   "title": "Cheetah finetune vel10 with retention: B stage lr03weak, F/actor p 0.75",
+   "script": "scripts/queue/ft4_lr03weak_p75_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1899517",
+   "added": "2026-11-03T13:31:47",
+   "submitted": "2026-11-03T13:32:04"
+  },
+  {
+   "name": "ft4_lr03st10k_p75_s1",
+   "title": "Cheetah finetune vel10 with retention: B stage lr03st10k, F/actor p 0.75",
+   "script": "scripts/queue/ft4_lr03st10k_p75_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1899518",
+   "added": "2026-11-03T13:31:47",
+   "submitted": "2026-11-03T13:32:04"
+  },
+  {
+   "name": "ft4_lr03_p1_s1",
+   "title": "Cheetah finetune vel10 with retention: B stage lr03, F/actor p 1",
+   "script": "scripts/queue/ft4_lr03_p1_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1899519",
+   "added": "2026-11-03T13:31:47",
+   "submitted": "2026-11-03T13:32:04"
+  },
+  {
+   "name": "ev20_vel10",
+   "title": "Re-evaluation on 20 episodes of vel10: pre2, ft1_fa_p100, ft2_r4_p100, ft2_fa_p75, ft2_r4_p50",
+   "script": "scripts/queue/ev20_vel10.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1901210",
+   "added": "2026-11-03T13:52:56",
+   "submitted": "2026-11-03T13:53:14"
+  },
+  {
+   "name": "ft5_s1a",
+   "title": "Cheetah finetune vel10 p sweep with retention (row 4 B stage, seed 101): p = 0.1, 0.25, 0.5",
+   "script": "scripts/queue/ft5_s1a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1901797",
+   "added": "2026-11-03T14:03:39",
+   "submitted": "2026-11-03T14:04:13"
+  },
+  {
+   "name": "ft5_s1b",
+   "title": "Cheetah finetune vel10 p sweep with retention (row 4 B stage, seed 101): p = 0.75, 0.9, 1",
+   "script": "scripts/queue/ft5_s1b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1901798",
+   "added": "2026-11-03T14:03:39",
+   "submitted": "2026-11-03T14:04:13"
+  },
+  {
+   "name": "ft5_s2a",
+   "title": "Cheetah finetune vel10 p sweep with retention (row 4 B stage, seed 102): p = 0.1, 0.25, 0.5",
+   "script": "scripts/queue/ft5_s2a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1901799",
+   "added": "2026-11-03T14:03:39",
+   "submitted": "2026-11-03T14:04:13"
+  },
+  {
+   "name": "ft5_s2b",
+   "title": "Cheetah finetune vel10 p sweep with retention (row 4 B stage, seed 102): p = 0.75, 0.9, 1",
+   "script": "scripts/queue/ft5_s2b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1901800",
+   "added": "2026-11-03T14:03:39",
+   "submitted": "2026-11-03T14:04:13"
+  },
+  {
+   "name": "ft5_s3a",
+   "title": "Cheetah finetune vel10 p sweep with retention (row 4 B stage, seed 103): p = 0.1, 0.25, 0.5",
+   "script": "scripts/queue/ft5_s3a.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1901801",
+   "added": "2026-11-03T14:03:39",
+   "submitted": "2026-11-03T14:04:13"
+  },
+  {
+   "name": "ft5_s3b",
+   "title": "Cheetah finetune vel10 p sweep with retention (row 4 B stage, seed 103): p = 0.75, 0.9, 1",
+   "script": "scripts/queue/ft5_s3b.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1901802",
+   "added": "2026-11-03T14:03:39",
+   "submitted": "2026-11-03T14:04:13"
+  },
+  {
+   "name": "td3_cross_eval",
+   "title": "Walker TD3 optimal policies evaluated on every task (cross matrix, 20 episodes)",
+   "script": "scripts/queue/td3_cross_eval.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "1908976",
+   "added": "2026-11-03T16:26:55",
+   "submitted": "2026-11-03T16:27:38"
+  },
+  {
+   "name": "rep1_A_s1",
+   "title": "Reproduction A (seed 1): fb_onetask.py, run, B stage mu_b 300 mu_q 0, then F + actor p 0.25 (300k)",
+   "script": "scripts/queue/rep1_A_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "144917",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:11:24"
+  },
+  {
+   "name": "rep1_B_s1",
+   "title": "Reproduction B (seed 1): fb_onetask.py, jump_any, B stage mu_b 300 mu_q 0, then F + actor p 0.5 (200k)",
+   "script": "scripts/queue/rep1_B_s1.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "144918",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:11:24"
+  },
+  {
+   "name": "rep1_A_s2",
+   "title": "Reproduction A (seed 2): fb_onetask.py, run, B stage mu_b 300 mu_q 0, then F + actor p 0.25 (300k)",
+   "script": "scripts/queue/rep1_A_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "144919",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:11:24"
+  },
+  {
+   "name": "rep1_B_s2",
+   "title": "Reproduction B (seed 2): fb_onetask.py, jump_any, B stage mu_b 300 mu_q 0, then F + actor p 0.5 (200k)",
+   "script": "scripts/queue/rep1_B_s2.sh",
+   "slots": 1,
+   "state": "done",
+   "job_id": "144920",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:11:24"
+  },
+  {
+   "name": "rep1_A_s3",
+   "title": "Reproduction A (seed 3): fb_onetask.py, run, B stage mu_b 300 mu_q 0, then F + actor p 0.25 (300k)",
+   "script": "scripts/queue/rep1_A_s3.sh",
+   "slots": 1,
+   "state": "running",
+   "job_id": "144921",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:11:24"
+  },
+  {
+   "name": "rep1_B_s3",
+   "title": "Reproduction B (seed 3): fb_onetask.py, jump_any, B stage mu_b 300 mu_q 0, then F + actor p 0.5 (200k)",
+   "script": "scripts/queue/rep1_B_s3.sh",
+   "slots": 1,
+   "state": "submitted",
+   "job_id": "144922",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:11:24"
+  },
+  {
+   "name": "rep1_C_s1",
+   "title": "Reproduction C (seed 1): as A with mu_q 0.5 in the B stage (as r2_row4)",
+   "script": "scripts/queue/rep1_C_s1.sh",
+   "slots": 1,
+   "state": "submitted",
+   "job_id": "144923",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:11:24"
+  },
+  {
+   "name": "rep1_C_s2",
+   "title": "Reproduction C (seed 2): as A with mu_q 0.5 in the B stage (as r2_row4)",
+   "script": "scripts/queue/rep1_C_s2.sh",
+   "slots": 1,
+   "state": "submitted",
+   "job_id": "144924",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:11:24"
+  },
+  {
+   "name": "rep1_C_s3",
+   "title": "Reproduction C (seed 3): as A with mu_q 0.5 in the B stage (as r2_row4)",
+   "script": "scripts/queue/rep1_C_s3.sh",
+   "slots": 1,
+   "state": "submitted",
+   "job_id": "144925",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:11:24"
+  },
+  {
+   "name": "rep1_D_s1",
+   "title": "Reproduction D (seed 1): run, F + actor p 0.25 (300k) from the pretrained B, no B stage",
+   "script": "scripts/queue/rep1_D_s1.sh",
+   "slots": 1,
+   "state": "submitted",
+   "job_id": "144926",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:11:24"
+  },
+  {
+   "name": "rep1_D_s2",
+   "title": "Reproduction D (seed 2): run, F + actor p 0.25 (300k) from the pretrained B, no B stage",
+   "script": "scripts/queue/rep1_D_s2.sh",
+   "slots": 1,
+   "state": "submitted",
+   "job_id": "146888",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:52:13"
+  },
+  {
+   "name": "rep1_D_s3",
+   "title": "Reproduction D (seed 3): run, F + actor p 0.25 (300k) from the pretrained B, no B stage",
+   "script": "scripts/queue/rep1_D_s3.sh",
+   "slots": 1,
+   "state": "submitted",
+   "job_id": "146889",
+   "added": "2026-11-13T14:10:22",
+   "submitted": "2026-11-13T14:52:13"
+  }
+ ]
+}

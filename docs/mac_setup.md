@@ -14,6 +14,7 @@ git clone git@github.com:TheSun00000/offline-QD.git offline_qd   # also holds da
 git clone git@github.com:TheSun00000/IQL-FB.git
 git clone git@github.com:TheSun00000/FB-QD.git
 git clone git@github.com:TheSun00000/jepa_fb.git fb_jepa
+git clone git@github.com:TheSun00000/jepa_fb_2.git jepa        # JEPA notes only (paper PDFs not in git)
 mkdir -p url_benchmark && cp FB-QD/walker2d_modified.xml url_benchmark/   # some scripts hardcode .../url_benchmark/walker2d_modified.xml (same file as FB-QD's)
 ```
 Background timers that are active on the Linux laptop (2026-12-03): `clfb-queue`, `clfb-hpc-status`, `fb-jepa-queue`, `oqd-hpc-sync`.

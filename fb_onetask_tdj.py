@@ -194,7 +194,7 @@ class Method:
     lam: float = 100.0
     mu_b: float = 300.0
     mu_q: float = 0.0
-    ortho_coef: float = 1.0
+    ortho_coef: float = float('nan')   # stage 1: REQUIRED flag (1 = pretraining value; 200 = fb_onetask's balance vs lam / mu_b)
     multi_task_frac: float = 0.5
     lr: float = 1e-4
     lr_coef: float = 1.0
@@ -239,6 +239,7 @@ def main():
                      ('lr', float), ('lr_coef', float)):
         if key in kwargs:
             method = dataclasses.replace(method, **{key: typ(kwargs[key])})
+    assert STAGE != 1 or 'ortho_coef' in kwargs, 'stage 1: give ortho_coef= explicitly (1 = pretraining, 200 = fb_onetask balance)'
     if STAGE == 1 and bool(int(kwargs.get('b_cosine', 1))):
         method = dataclasses.replace(method, b_decay_steps=STEPS)
 
@@ -317,6 +318,7 @@ def main():
             assert all(jax.tree_util.tree_leaves(same)), f'checkpoint mismatch in {k}'
             assert (jax.tree_util.tree_structure(TEMPLATE[k]) == jax.tree_util.tree_structure(r)), f'checkpoint structure in {k}'
             return r
+        assert 'W' not in ck, f'{path} is a stage-2 checkpoint (adapter W): not loadable as a plain FB'
         params = {k: restore(k, ck['params'][k]) for k in ('left', 'f', 'b', 'actor')}
         target = {k: restore(k, ck['target'][k]) for k in ('left', 'f', 'b')}
         return params, target
@@ -418,8 +420,10 @@ def main():
         eval_logger.log(row)
         print(f'[{tag}] step {step}: mean {row["mean_all"]:.1f} ({row["time"]:.0f}s)')
 
-    def save(ts, path, latents=None, m2s=None):
+    def save(ts, path, latents=None, m2s=None, W=None):
         state = serialization.to_state_dict(jax.device_get({'params': ts.params, 'target': ts.target}))
+        if W is not None:   # stage 2: L, F and the actor live in adapter coordinates; pi'(s,z) = pi(L(s), sphere(W z))
+            state.update(W=np.asarray(W), checkpoint=CHECKPOINT, b_checkpoint=B_CHECKPOINT)
         if latents is not None:
             state.update(latents=np.asarray(jnp.stack(latents)), m2s=np.asarray(m2s, dtype=np.float64), tasks=[TASK])
         with open(path, 'wb') as f:
@@ -638,13 +642,13 @@ def main():
     target = {'left': pre_target['left'], 'f': pre_target['f'], 'b': B1}
     ts = make_state(params, target, jax.random.PRNGKey(SEED))
     sigma_inv = sigma_inv_of(B1)
-    lab_obs, lab_r, m2 = labeled_set(seed_offset=TASK_IDX)
+    lab_obs, lab_r, m2 = labeled_set(seed_offset=2)
     z_run = jnp.mean(lab_r[:, None] * b_apply(B1, lab_obs), axis=0)
     sd = StageData(old=None, sigma_inv=sigma_inv, lab_obs=lab_obs, lab_r=lab_r, w_fit=jnp.zeros(Z_DIM), z_task=sphere(z_run), W=W)
     if EVAL_BASELINE:
         run_eval(ts.params, W, 0, 'baseline')
     ts = train(ts, sd, lambda t, step: run_eval(t.params, W, step, 'mid'))
-    save(ts, f'{MODEL_DIR}/fb_multi.pickle')
+    save(ts, f'{MODEL_DIR}/fb_multi.pickle', W=W)
     run_eval(ts.params, W, STEPS, 'end')
 
 

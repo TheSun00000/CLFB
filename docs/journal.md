@@ -95,3 +95,11 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 
 ## 2026-12-03 (travel: Mac setup)
 - User travels with the Mac. Everything tracked was already on GitHub (main and worktree-z-drift). Added `docs/mac_setup.md` (clone path must contain `nazim`, SSH copied by hand, data not in git, queue ownership, launchd), `tools/launchd/` (equivalents of the systemd timers), `travel/` (copy of `queue/experiments.json` and of Claude's auto-memory, 2026-12-03). `tools/sync_from_hpc.sh` falls back to `--stats` when rsync lacks `--info` (macOS). No cluster action.
+
+## 2026-12-16 (Mac, remote): one-task matrix on walker and cheetah, quadruped
+- Reproduction round 1 of fb_onetask.py (jobs 144917-146889) analysed: matches the old code (run 429 +- 6 vs 426; jump_any 375 +- 3 vs ~365); mu_q 0.5 = mu_q 0; without the B stage run ends at 323 (< pretrained 345). Split drops 947 -> ~680 in every run arm, ours included.
+- Plan docs/onetask_plan.md: every study task as the new task, 4 arms (naive p=1 / frand p=0.5 / bnoret mu_b 0 / ours mu_b 300), 3 seeds, 10 episodes. tools/queue_onetask.py, tools/onetask_report.py (hpc/onetask/report.md).
+- Queue: overflow to qos_gpu_a100-t3 beyond the 10 dev jobs (user), arch/a100 in the header. Mac drives the queue now; a submit loop runs in the Claude session.
+- Controls (pretrained, inferred vs random latent, 20 ep): walker latent-driven = stand, run, flip, supine, split, flamingo_r (jump_any, kick_l are not); cheetah = vel10Back, vel10, flip (jump, kick_b, spread are not).
+- Quadruped: FB pretraining (job 1993644, logs/2026-12-16_02-49-43_FBpretrain-quadruped); tools/quadruped_design.py (job 1993783): the built-ins are nearly the same signal (|corr| stand-jump 0.97, stand-run 0.86); provisional study list stand, walk, side_l, on_side, high, up_vel (|corr| <= 0.43), in fb_onetask.py. To confirm with the user.
+- Incident: a push of fb_onetask.py with a NameError (quadruped list before its reward function) crashed 4 jobs that started python during those minutes (1993653, 1993657, 1993658, 1994090); fixed (329d6df), import tested on the cluster, the 4 entries requeued. Lesson: running jobs read the script when each python command starts, so test the import on the cluster before pushing a change to a script that queued jobs use.

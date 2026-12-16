@@ -102,3 +102,13 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 ## 2026-12-16: one-task matrix on several environments
 - Decision (user): focus on the one-task question (pretrained FB + one new task: do the other tasks drop?), extend beyond walker, produce results to start writing the paper. Plan: docs/onetask_plan.md (4 arms naive / frand / bnoret / ours, every study task as the new task, walker and cheetah, quadruped pretraining).
 - Compute (user): A100 dev for up to 10 jobs, beyond that the non-dev A100 QoS (qos_gpu_a100-t3); never H100. Job header now loads arch/a100 (was arch/h100; the jobs ran on the A100 partition gpu_p5 anyway).
+
+## 2026-12-16 (night): pretraining from LLM-FB
+- Decision (user): from now on, FB pretraining uses the same script and configuration as LLM-FB ("more stable"). The previous pretrained models
+  (fb_pretrain.py: walker 2026-10-29, cheetah pre2, quadruped 2026-12-16_03-30-12 and the pre_o100_* runs) are no longer the base models.
+- Which script is to be confirmed: LLM-FB's paper FB is fb_tdj.py (TD-JEPA's FB config: left encoder L, new F / B / actor networks, F mean
+  of 2 members, no Q loss, discount 0.98, tau 0.001, 2M updates, first 5000 RND episodes; walker 654 +- 10, cheetah 533, quadruped 536,
+  quadruped actions aligned); the older one is fb_jax.py big arch (walker 601 +- 41, same networks as CLFB, quadruped actions misaligned).
+- Consequence: fb_onetask.py (B stage, adapter, R^B, L_rec, F + actor stage) is written for fb_pretrain.py's networks and loads its pickles;
+  with fb_tdj.py it must be ported to the new networks (encoder L in front of F and the actor, B architecture, F members averaged) and to
+  its conventions (reward on the next state at z inference, aux[i] describes obs[i+1]). Not started.

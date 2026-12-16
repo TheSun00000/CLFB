@@ -30,6 +30,11 @@ Context: docs/onetask_plan.md (Status), docs/journal.md (2026-12-16 entries). Re
    actions (only the cancelled quadruped runs). New numbers are not directly comparable with the tracker and the old tables. Rerun what
    goes in the paper, or keep the old tables with a note?
 
+7. **Pretraining from LLM-FB (your decision, recorded in docs/decisions.md).** Which script: `fb_tdj.py` (the paper's FB, TD-JEPA config,
+   the stable one: walker 654 +- 10) or `fb_jax.py` big arch (same networks as CLFB, walker 601 +- 41)? With fb_tdj.py, fb_onetask.py has to be
+   ported to its networks (encoder L, B and F shapes, F members averaged, no Q loss): a sizeable change, to plan with you. The reconstruction
+   results so far are on fb_pretrain.py models and would have to be redone on the new ones.
+
 Also for your attention (no decision needed):
 - LLM-FB uses the same misaligned quadruped actions (fb_jax.py, fb_llm.py, `action[i]`): its quadruped results are affected.
   The fix and the checks are in CLFB (tools/check_alignment.py, check_replay.py, check_loader.py; fb_onetask.py / fb_pretrain.py loaders).

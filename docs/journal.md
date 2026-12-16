@@ -115,3 +115,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - Checkpoints copied to `saved_models/tdj/{walker,cheetah}_s{1,2,3}.pickle` on WORK (FBTDJ-*-tdj runs of 2026-12-11, 2M updates; walker 661/642/658, cheetah 507/509/584 at seeds 1/2/3). `tools/check_tdj_ckpt.py` on the login node: trees and shapes match exactly.
 - Subagent review: stage 0 GO; fixed before stage 1/2: save W in fb_multi.pickle, ortho_coef must be given explicitly in stage 1 (see open question 8), fixed stage-2 labeled-set offset. Reviewer's point on selection: stage 1 only helps tasks the pretrained B encodes badly (low corr); a task that B encodes but the policy fails is an F/actor problem.
 - Submitted stage-0 evals tdj_eval_{walker,cheetah}_s{1,2,3} (V100 dev, jobs 2004378-2004384).
+- Stage-0 results (hpc/tdj/, 3 seeds = 3 checkpoints, 10 episodes): the port reproduces LLM-FB (walker 641 vs 654 there, cheetah 540 vs 533; extra tasks within noise, e.g. walker crawl 294 vs 303, cheetah stand_front 931 vs 931).
+  Proposed new tasks (low return, low corr = badly encoded by the pretrained B, max |reward corr| with the 5 standard tasks small):
+  walker one_leg_balance (291, corr 0.37, LLM-FB reaches 491), crawl (294, 0.41, LLM-FB 477), kick_l (134, 0.16; no reference for what is achievable);
+  cheetah kick_b (186, 0.06), jump (203, 0.39), crawl (179, 0.30) (no reference for what is achievable on any of the three).

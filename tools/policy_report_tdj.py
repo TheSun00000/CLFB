@@ -14,7 +14,7 @@ REMOTE = 'jz:/lustre/fswork/projects/rech/vcj/uyo96iu/CLFB/'
 SSH = 'ssh -o BatchMode=yes -o ConnectTimeout=15'
 OUT = os.path.join(ROOT, 'hpc', 'policy')
 PAT = re.compile(r'pt_(walker|cheetah)_([a-z0-9]+)_(.+)_s(\d+)\.sh_(\d+)\.out$')
-ROWS = ['pre', 'noret', 'ours1k', 'ours1ken', 'ours1kfren']
+ROWS = ['pre', 'prer', 'noret', 'ours1k', 'ours1ken', 'ours1kenr', 'ours1kenr0', 'ours1kfren', 'ours1kfrenr']
 LF = re.compile(r'LOGS_FOLDER\s*:\s*\./logs/(\S+)')
 
 

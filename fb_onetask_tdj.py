@@ -246,6 +246,11 @@ def main():
     BENCH = str(kwargs.get('bench', 'all' if STAGE == 0 else 'study'))
     assert BENCH in ('all', 'study')
     N_EPISODES = int(kwargs.get('n_episodes', 5000))
+    # stage 2: ridge rho on Sigma_1 in the adapter W = E[B0 B1^T] (Sigma_1 + rho I)^-1 and in the implicit reward B1^T (Sigma_1 + rho I)^-1 z.
+    # 'none' (default) = no ridge; 'auto' = rho = smallest eigenvalue of the pretrained Sigma_0 (the new B is never inverted more sharply than
+    # the pretrained one; 2026-12-17: a B stage that leaves a zero-variance direction gave W a singular value of 131 and a collapsed policy);
+    # a number = that rho.
+    S2_RIDGE = str(kwargs.get('s2_ridge', 'none'))
 
     method = Method(stage=STAGE)
     for key, typ in (('lam', float), ('mu_b', float), ('ortho_coef', float), ('multi_task_frac', float),
@@ -631,8 +636,15 @@ def main():
     B0a = np.asarray(big_b(B0, obs_ad), dtype=np.float64)
     B1a = np.asarray(big_b(B1, obs_ad), dtype=np.float64)
     n_ad = B0a.shape[0]
-    W_np = (B0a.T @ B1a / n_ad) @ np.linalg.inv(B1a.T @ B1a / n_ad)
+    S1_np = B1a.T @ B1a / n_ad
+    ev0, ev1 = np.linalg.eigvalsh(B0a.T @ B0a / n_ad), np.linalg.eigvalsh(S1_np)
+    rho = 0.0 if S2_RIDGE == 'none' else float(ev0[0]) if S2_RIDGE == 'auto' else float(S2_RIDGE)
+    W_np = (B0a.T @ B1a / n_ad) @ np.linalg.inv(S1_np + rho * np.eye(Z_DIM))
     sv = np.linalg.svd(W_np, compute_uv=False)
+    msg0 = (f'Sigma_0 eig {ev0[0]:.4f}..{ev0[-1]:.3f}; Sigma_1 eig {ev1[0]:.4f}..{ev1[-1]:.3f}; s2_ridge={S2_RIDGE} -> rho {rho:.4f}')
+    print(msg0)
+    with open(f'{LOGS_FOLDER}/info.txt', 'a') as file:
+        file.write(msg0 + '\n')
     msg = (f'adapter: W = E[B0 B1^T] Sigma1^-1 on {n_ad} states; singular values min {sv.min():.4f} median {np.median(sv):.4f} '
            f'max {sv.max():.4f}; relative residual {np.linalg.norm(B0a - B1a @ W_np.T) / np.linalg.norm(B0a):.4f}; '
            f'L, F, actor <- {CHECKPOINT}, B <- {B_CHECKPOINT or CHECKPOINT}')
@@ -643,7 +655,7 @@ def main():
     params = {**pre_params, 'b': B1}
     target = {'left': pre_target['left'], 'f': pre_target['f'], 'b': B1}
     ts = make_state(params, target, jax.random.PRNGKey(SEED))
-    sigma_inv = sigma_inv_of(B1)
+    sigma_inv = sigma_inv_of(B1) if S2_RIDGE == 'none' else jnp.asarray(np.linalg.inv(S1_np + rho * np.eye(Z_DIM)), dtype=jnp.float32)
     lab_obs, lab_r, m2 = labeled_set(seed_offset=2)
     z_run = jnp.mean(lab_r[:, None] * b_apply(B1, lab_obs), axis=0)
     sd = StageData(old=None, sigma_inv=sigma_inv, lab_obs=lab_obs, lab_r=lab_r, w_fit=jnp.zeros(Z_DIM), z_task=sphere(z_run), W=W)

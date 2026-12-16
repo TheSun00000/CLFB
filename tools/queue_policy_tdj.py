@@ -22,17 +22,20 @@ if __name__ == '__main__':
     ap.add_argument('--only', default='')
     ap.add_argument('--ortho', default='1')
     ap.add_argument('--time', default='0:45:00')
+    ap.add_argument('--ridge', default='', help="s2_ridge value (auto | number); run name gets the suffix 'r'")
     a = ap.parse_args()
     names = {e['name'] for e in json.load(open(QF))['entries']} if os.path.exists(QF) else set()
     for k in [int(s) for s in a.seeds.split(',')]:
         pre = f'saved_models/tdj/{a.env}_s{k}.pickle'
         for task in (a.only.split(',') if a.only else NEW_TASKS[a.env]):
             for row in a.rows.split(','):
-                name = f'pt_{a.env}_{row}_{task}_s{k}'
+                suf = '' if not a.ridge else 'r' if a.ridge == 'auto' else 'r' + a.ridge.replace('.', 'p')
+                name = f'pt_{a.env}_{row}{suf}_{task}_s{k}'
                 if name in names:
                     continue
                 bck = '' if row == 'pre' else f' b_checkpoint=models/rt/{a.env}_o{a.ortho}/{row}_{task}_s{k}/fb_stage_1_{task}.pickle'
                 cmd = (f'python fb_onetask_tdj.py stage=2 env_name={a.env} checkpoint={pre}{bck} tasks={task} multi_task_frac=0.25 '
-                       f'steps_per_stage=200000 num_evals=5 seed={k} model_dir=models/pt/{a.env}/{row}_{task}_s{k}')
+                       f'steps_per_stage=200000 num_evals=5 seed={k} model_dir=models/pt/{a.env}/{row}{suf}_{task}_s{k}'
+                       + (f' s2_ridge={a.ridge}' if a.ridge else ''))
                 subprocess.run([sys.executable, Q, 'add', name, '--time', a.time, '--title',
                                 f'Policy (stage 2, tdj), {a.env}, new task {task}, B = {row}, seed {k}', '--cmd', cmd], check=True)

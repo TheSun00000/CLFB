@@ -9,6 +9,9 @@ Arms (lr_coef 3; stage 1 is B-only):
   noret   lam 100, mu_b 0          ours    lam 100, mu_b 300
   drift   lam 0,   mu_b 0  (control, once per seed: the stage without new task and without retention)
   retain  lam 0,   mu_b 300 (control, once per seed)
+  ours1k / ours3k / ours10k   lam 100, mu_b 1000 / 3000 / 10000 (2026-12-16 night: R^B ends ~0.015 while the protected tasks lose
+          20-45% of their explained energy, tools/rb_diag.py; does a stronger retention weight close it?)
+ortho_coef 0 is allowed (user, 2026-12-16 night: "try with orth_coef = 0").
 ortho_coef in {1, 200} (user, 2026-12-16): 1 = pretraining value; 200 = fb_onetask's balance against lam / mu_b (fb_tdj's ortho loss is half
 of fb_onetask's). Run name rt_<env>_o<ortho>_<arm>_<task>_s<k>.
 Usage: python tools/queue_recon_tdj.py ENV [--seeds 1] [--orthos 1,200] [--arms noret,ours,drift,retain] [--only TASK,...]
@@ -16,9 +19,10 @@ Usage: python tools/queue_recon_tdj.py ENV [--seeds 1] [--orthos 1,200] [--arms 
 import argparse, json, os, subprocess, sys
 Q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'queue.py')
 QF = os.path.join(os.path.dirname(Q), '..', 'queue', 'experiments.json')
-NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl']}   # = fb_onetask_tdj.NEW_TASKS
-LAM = {'noret': 100, 'ours': 100, 'drift': 0, 'retain': 0}
-MU_B = {'noret': 0, 'ours': 300, 'drift': 0, 'retain': 300}
+NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl'],
+             'quadruped': []}   # = fb_onetask_tdj.NEW_TASKS (quadruped: chosen from the stage-0 eps, pass --only)
+LAM = {'noret': 100, 'ours': 100, 'ours1k': 100, 'ours3k': 100, 'ours10k': 100, 'drift': 0, 'retain': 0}
+MU_B = {'noret': 0, 'ours': 300, 'ours1k': 1000, 'ours3k': 3000, 'ours10k': 10000, 'drift': 0, 'retain': 300}
 CONTROLS = ('drift', 'retain')
 
 if __name__ == '__main__':
@@ -35,7 +39,7 @@ if __name__ == '__main__':
         for o in a.orthos.split(','):
             for task in (a.only.split(',') if a.only else NEW_TASKS[a.env]):
                 for arm in a.arms.split(','):
-                    if arm in CONTROLS and task != NEW_TASKS[a.env][0]:
+                    if arm in CONTROLS and task != (a.only.split(',') if a.only else NEW_TASKS[a.env])[0]:
                         continue    # lam 0: the task does not matter (the labelled set is unused), one run per (seed, ortho)
                     name = f'rt_{a.env}_o{o}_{arm}_{task}_s{k}'
                     if name in names:

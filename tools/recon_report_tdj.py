@@ -12,7 +12,12 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 REMOTE = 'jz:/lustre/fswork/projects/rech/vcj/uyo96iu/CLFB/'
 SSH = 'ssh -o BatchMode=yes -o ConnectTimeout=15'
 OUT = os.path.join(ROOT, 'hpc', 'recon')
-PAT = re.compile(r'rt_(walker|cheetah)_o(\d+)_(noret|ours|drift|retain)_(.+)_s(\d+)\.sh_(\d+)\.out$')
+PAT = re.compile(r'rt_(walker|cheetah|quadruped)_o(\d+)_([a-z0-9]+)_(.+)_s(\d+)\.sh_(\d+)\.out$')
+ARMS = ['drift', 'retain', 'noret', 'ours', 'ours1k', 'ours3k', 'ours10k']
+
+
+def arm_key(a):
+    return ARMS.index(a) if a in ARMS else len(ARMS)
 
 
 def fetch():
@@ -63,7 +68,7 @@ def main():
     lines = ['# Reconstruction on the tdj checkpoints (rt_)', '',
              'eps = fraction of reward energy not explained by B (held-out states, z re-inferred with the current B). '
              'Protected = other tasks with baseline eps < 0.7. share = (eps_end - eps_0) / (1 - eps_0). Means over seeds (n in brackets).', '']
-    for env in ('walker', 'cheetah'):
+    for env in ('walker', 'cheetah', 'quadruped'):
         for o in sorted({k[1] for k in R if k[0] == env}):
             sub = {k: v for k, v in R.items() if k[0] == env and k[1] == o}
             if not sub:
@@ -74,7 +79,7 @@ def main():
             groups = {}
             for (e, _, arm, task, seed), (r0, r1) in sub.items():
                 groups.setdefault((task, arm), []).append((seed, r0, r1))
-            for (task, arm) in sorted(groups, key=lambda x: (x[0], ['drift', 'retain', 'noret', 'ours'].index(x[1]))):
+            for (task, arm) in sorted(groups, key=lambda x: (x[0], arm_key(x[1]))):
                 g = groups[(task, arm)]
                 ctrl = arm in ('drift', 'retain')
                 prot = [l for l in labels if (ctrl or l != task) and float(g[0][1][l + '_eps']) < 0.7]
@@ -89,7 +94,7 @@ def main():
                 newt = '—' if ctrl else f"{st.mean(float(r0[task + '_eps']) for _, r0, _ in g):.3f} -> {st.mean(float(r1[task + '_eps']) for _, _, r1 in g):.3f}"
                 lines.append(f"| {'(control)' if ctrl else task} | {arm} | {len(g)} | {newt} | {ms(d)} | {ms(sh)} | {w[1]:+.3f} ({w[0]}) | {ms(dc)} |")
             lines += ['', f'Per task, change of eps (end - start), mean over seeds; baseline eps in the header. Columns = runs.', '']
-            cols = sorted(groups, key=lambda x: (x[0], ['drift', 'retain', 'noret', 'ours'].index(x[1])))
+            cols = sorted(groups, key=lambda x: (x[0], arm_key(x[1])))
             lines.append('| task (eps 0) | ' + ' | '.join(('ctrl ' if a in ('drift', 'retain') else t + ' ') + a for t, a in cols) + ' |')
             lines.append('|---' * (len(cols) + 1) + '|')
             any_r0 = next(iter(sub.values()))[0]

@@ -24,7 +24,7 @@ Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
                 the 1000 steps (as fb_tdj.py, so the numbers compare to LLM-FB's).
 Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tasks.py). aux[i] describes obs[i] (fb_onetask.load_dataset).
 
-Flags: stage env_name(walker|cheetah) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
+Flags: stage env_name(walker|cheetah|quadruped; quadruped: no rollouts yet) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
 lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
 eval_rollouts bench(all|study) n_episodes.
 Logs: ./logs/<time>_TDJonetask-<env>-<task|eval>-s<stage>/ {eval_log.csv, training_log.csv, info.txt, task_corr.csv (stage 0)}.
@@ -74,6 +74,7 @@ TRAIN_METRICS = ['q_loss', 'orth_loss', 'orth_loss_diag', 'orth_loss_offdiag', '
 BENCHMARKS = {
     'walker': ot.BENCHMARKS['walker'] + [(walker_llmfb_reward, n, n) for n in WALKER_NEW + WALKER_NEW2],
     'cheetah': ot.BENCHMARKS['cheetah'] + [(cheetah_llmfb_reward, n, n) for n in CHEETAH_NEW],
+    'quadruped': ot.BENCHMARKS['quadruped'],   # CLFB's 9 tasks (LLM-FB's extra quadruped tasks need toe forward kinematics: not copied)
 }
 # New tasks (user, 2026-12-16): each one is fine-tuned on in turn; every other task of the env is measured for forgetting. run (cheetah: vel10)
 # is a task the pretrained model already does: the question there is whether it improves (user: "not only learn new tasks, but also see
@@ -83,6 +84,7 @@ NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah':
 STUDY_LISTS = {
     'walker': ['stand', 'walk', 'vel8', 'run', 'flip', 'supine', 'jump_any', 'kick_l', 'split', 'flamingo_r'] + WALKER_NEW + WALKER_NEW2,
     'cheetah': ['vel10Back', 'vel2Back', 'vel2', 'vel10', 'flip', 'jump', 'kick_b', 'spread'] + CHEETAH_NEW,
+    'quadruped': ['stand', 'walk', 'run', 'jump', 'walk_back', 'side_l', 'on_side', 'high', 'up_vel'],
 }
 
 
@@ -234,6 +236,7 @@ def main():
     EVAL_BASELINE = bool(int(kwargs.get('eval_baseline', 1)))
     EVAL_ROLLOUTS = bool(int(kwargs.get('eval_rollouts', 0 if STAGE == 1 else 1)))
     assert not (STAGE == 1 and EVAL_ROLLOUTS), 'stage 1 trains B only: rollouts would mix the new B with the pretrained F / actor'
+    assert not (ENV_NAME == 'quadruped' and EVAL_ROLLOUTS), 'quadruped: rollouts not ported yet (eval_rollouts=0)'
     assert 'mu_q' not in kwargs, 'mu_q removed (stage 1 is B-only, 2026-12-16)'
     BENCH = str(kwargs.get('bench', 'all' if STAGE == 0 else 'study'))
     assert BENCH in ('all', 'study')

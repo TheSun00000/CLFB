@@ -15,6 +15,7 @@ Usage: python tools/rb_diag.py env_name=cheetah ortho=1 seed=1 [n=50000]. Writes
 import glob, os, pickle, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
+import scipy.linalg
 import jax, jax.numpy as jnp
 from flax import serialization
 import fb_onetask_tdj as t
@@ -81,6 +82,17 @@ for p in paths:
             f'R^B(z=B_old(s)) {rb(zb, M):.4f} | mean rho over tasks with e>0.3 {np.mean(rho[prot]):.4f} | '
             f'Sigma_new eig {ev1[0]:.3f}..{ev1[-1]:.3f}',
             '   ' + '  '.join(f'{l}:{rho[i]:.2f}/{E[i] * rho[i]:+.2f}' for i, l in enumerate(labels)) + '   (rho_k / predicted d eps)']
+    # Which directions are lost? Generalized eigenvectors M v = mu Sigma_old^-1 v (v^T Sigma_old^-1 v = 1): mu = fraction of the energy along v
+    # that B_new loses. c = V^T Sigma_old^-1 z gives the energy of z per direction. Is the new task's own z inside the lost directions?
+    mu, V = scipy.linalg.eigh(M, S0i)
+    mu, V = mu[::-1], V[:, ::-1]
+    C = (Z @ S0i @ V) ** 2 / E[:, None]                          # share of task k's energy on lost direction j
+    nt = [i for i, l in enumerate(labels) if f'_{l}_s' in run]
+    if nt:
+        a_k = (Z @ S0i @ Z[nt[0]]) ** 2 / (E * E[nt[0]])           # alignment of task k with the new task (in the old span)
+        out.append(f'   lost directions mu top5 {np.round(mu[:5], 3).tolist()} (sum mu {mu.sum():.2f}); new task {labels[nt[0]]}: share of its z in the '
+                   f'top-3 lost {C[nt[0], :3].sum():.2f}; protected: share in top-3 {np.mean(C[prot, :3].sum(1)):.2f}, '
+                   f'corr(rho_k, alignment with new task) {np.corrcoef(rho[prot], a_k[prot])[0, 1]:+.2f}')
 txt = '\n'.join(out)
 print(txt)
 os.makedirs('logs', exist_ok=True)

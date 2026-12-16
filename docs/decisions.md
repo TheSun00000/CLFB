@@ -118,3 +118,8 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
   other evaluated tasks are the protected ones.
 - run was added by the user: it is the most obvious task, and the study must show not only learning new tasks but also improving tasks
   the pretrained model already does (walker run 388, cheetah vel10 257 zero-shot, both well encoded by B: corr ~0.7).
+
+## 2026-12-16: stage 1 is B-only (fb_onetask_tdj.py)
+- Decision (user): stage 1 updates B only, with ortho_coef * orth(B) + lam * L_rec (new reward) + mu_b * R^B (retention). The Q loss, the F / L update, the actor step and mu_q (R^Q) are removed from stage 1.
+- Why: the Q loss used a stop-gradient B (no gradient into B), mu_q was 0, and stage 2 restarts L, F and the actor from the pretrained checkpoint, so stage-1 F / actor training was discarded. It was inherited from fb_continual.py (one joint stage) and from the time mu_q = 0.5 trained F in stage 1. B's gradient is unchanged, so the rt_ seed-1 reconstruction results stay valid (only the random draws differ).
+- Stage 1 no longer runs rollouts (eval_rollouts=0 enforced).

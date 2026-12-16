@@ -5,8 +5,9 @@ fixed hyper-parameters are those of fb_tdj.py, so that the pretrained checkpoint
 
   stage=0  eval only: zero-shot returns and reward reconstruction (eps, corr) of every task of the env under checkpoint=, plus the
            correlation matrix of the task rewards on dataset states (task_corr.csv). Used to choose the new tasks.
-  stage=1  B stage:  Q loss (implicit reward B(s')^T Sigma^-1 z, Sigma on the batch) + ortho_coef * orth(B) + lam * L_rec + mu_b * R^B
-                     + mu_q * R^Q, on L, F and B (L_FB off), actor (TD3) with the same z. Writes <model_dir>/fb_stage_1_<task>.pickle.
+  stage=1  B stage, B ONLY: ortho_coef * orth(B) + lam * L_rec + mu_b * R^B. L, F and the actor are not trained (stage 2 restarts from the
+           pretrained ones; 2026-12-16, user decision: the Q loss used a stop-gradient B, so it never moved B, and mu_q / R^Q is removed).
+           No rollouts (eval_rollouts=0): the policy is not trained here. Writes <model_dir>/fb_stage_1_<task>.pickle.
   stage=2  F + actor stage: B frozen (= B of b_checkpoint, else the pretrained B), L, F and the actor are the pretrained nets seen through
            the adapter W = E[B0 B1^T] Sigma_1^-1: pi'(s,z) = pi(L(s), sphere(W z)), F'(s,a,z) = W^T F(L(s), a, sphere(W z)).
            z = the task latent with probability multi_task_frac, else uniform on the sphere. Writes <model_dir>/fb_multi.pickle.
@@ -24,7 +25,7 @@ Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
 Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tasks.py). aux[i] describes obs[i] (fb_onetask.load_dataset).
 
 Flags: stage env_name(walker|cheetah) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
-lam mu_b mu_q ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
+lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
 eval_rollouts bench(all|study) n_episodes.
 Logs: ./logs/<time>_TDJonetask-<env>-<task|eval>-s<stage>/ {eval_log.csv, training_log.csv, info.txt, task_corr.csv (stage 0)}.
 """
@@ -196,7 +197,6 @@ class Method:
     stage: int
     lam: float = 100.0
     mu_b: float = 300.0
-    mu_q: float = 0.0
     ortho_coef: float = float('nan')   # stage 1: REQUIRED flag (1 = pretraining value; 200 = fb_onetask's balance vs lam / mu_b)
     multi_task_frac: float = 0.5
     lr: float = 1e-4
@@ -232,13 +232,15 @@ def main():
     EVAL_DENSE_UNTIL = int(kwargs.get('eval_dense_until', 0 if STAGE == 1 else 50))
     EVAL_LATE_EVERY = int(kwargs.get('eval_late_every', 20))
     EVAL_BASELINE = bool(int(kwargs.get('eval_baseline', 1)))
-    EVAL_ROLLOUTS = bool(int(kwargs.get('eval_rollouts', 1)))
+    EVAL_ROLLOUTS = bool(int(kwargs.get('eval_rollouts', 0 if STAGE == 1 else 1)))
+    assert not (STAGE == 1 and EVAL_ROLLOUTS), 'stage 1 trains B only: rollouts would mix the new B with the pretrained F / actor'
+    assert 'mu_q' not in kwargs, 'mu_q removed (stage 1 is B-only, 2026-12-16)'
     BENCH = str(kwargs.get('bench', 'all' if STAGE == 0 else 'study'))
     assert BENCH in ('all', 'study')
     N_EPISODES = int(kwargs.get('n_episodes', 5000))
 
     method = Method(stage=STAGE)
-    for key, typ in (('lam', float), ('mu_b', float), ('mu_q', float), ('ortho_coef', float), ('multi_task_frac', float),
+    for key, typ in (('lam', float), ('mu_b', float), ('ortho_coef', float), ('multi_task_frac', float),
                      ('lr', float), ('lr_coef', float)):
         if key in kwargs:
             method = dataclasses.replace(method, **{key: typ(kwargs[key])})
@@ -493,30 +495,19 @@ def main():
         return ts.replace(params=params, target=target, opt_state={'f': os_f, 'b': os_b, 'actor': os_a}, key=key, steps=ts.steps + 1)
 
     def update_stage1(ts, rb, sd):
+        """B only: ortho_coef * orth(B(next_obs)) + lam * L_rec + mu_b * R^B. L, F, the actor and their targets are left unchanged."""
         m, d = method, Z_DIM
-        key, kb, kz, kp, km, kn, ka, kest, kret, krec = jax.random.split(ts.key, 10)
-        obs, action, next_obs = sample_batch(rb, kb)
+        key, kb, kest, kret, krec = jax.random.split(ts.key, 5)
+        _, _, next_obs = sample_batch(rb, kb)
         p = ts.params
         metrics = {k: jnp.full((), jnp.nan, jnp.float32) for k in TRAIN_METRICS}
         obs_est = rb.obs[rb.sample_indices(kest, N_EST)]
-        z = sphere(jax.random.normal(kz, (BS, d)))
-        goals = jax.lax.stop_gradient(B(p['b'], next_obs[jax.random.permutation(kp, BS)]))
-        z = jnp.where(jax.random.uniform(km, (BS, 1)) < GOAL_RATIO, goals, z)
-        z_ret = jax.lax.stop_gradient(sphere(jax.random.normal(kret, (BS, d))))
-        next_h = L(ts.target['left'], next_obs)
-        next_a = jax.lax.stop_gradient(truncated_normal(actor_apply(p['actor'], next_h, z), kn))
-        next_Q = jax.lax.stop_gradient((Fs(ts.target['f'], next_h, z, next_a) * z).sum(-1).mean(0))
+        z_ret = sphere(jax.random.normal(kret, (BS, d)))
 
-        def loss_fn(fp, bp):
-            h = L(fp['left'], obs)
-            Fm = Fs(fp['f'], h, z, action)
+        def loss_fn(bp):
             Bn = B(bp, next_obs)
-            B_sg = jax.lax.stop_gradient(Bn)
-            implicit_r = ((B_sg @ jnp.linalg.inv(B_sg.T @ B_sg / BS)) * z).sum(-1)
-            target_Q = jax.lax.stop_gradient(implicit_r + DISCOUNT * next_Q)
-            q_loss = (((Fm * z).sum(-1) - target_Q) ** 2).mean(-1).sum(0)       # sum over the members (fb_onetask: sum over 2 heads)
-            total = q_loss
-            mt = {'q_loss': q_loss, 'next_Q': next_Q.mean(), 'q_reward': implicit_r.mean()}
+            total = jnp.zeros(())
+            mt = {}
             if m.ortho_coef > 0:   # fb_tdj.py's orthonormality loss on B(next_obs)
                 Cov = Bn @ Bn.T
                 o_off = 0.5 * ((Cov * OFF_DIAG) ** 2).sum() / N_OFF
@@ -528,39 +519,28 @@ def main():
                 l_rec = jnp.mean((sd.lab_r[i] - B(bp, sd.lab_obs[i]) @ sd.w_fit) ** 2)
                 total = total + m.lam * l_rec
                 mt['new_reward_unexplained_fraction_training'] = l_rec
-            if m.mu_b > 0 or m.mu_q > 0:
+            if m.mu_b > 0:
                 B_new = B(bp, obs_est)
                 B_old = jax.lax.stop_gradient(B(sd.old['b'], obs_est))
                 sig_inv = jnp.linalg.inv(B_old.T @ B_old / N_EST + RIDGE * jnp.eye(d))
-                _, T, M = old_family_matrices(B_new, B_old, sig_inv, RIDGE)
-                if m.mu_b > 0:
-                    r_b = retention_basis_loss(z_ret, M, sig_inv)
-                    total = total + m.mu_b * r_b
-                    mt['old_rewards_lost_fraction'] = r_b
-                if m.mu_q > 0:
-                    z_new = jax.lax.stop_gradient(z_ret @ T.T)
-                    nQ = (Fs(fp['f'], h, sphere(z_new), action) * z_new).sum(-1)
-                    oQ = jax.lax.stop_gradient((Fs(sd.old['f'], L(sd.old['left'], obs), z_ret, action) * z_ret).sum(-1))
-                    r_q = jnp.mean((nQ - oQ) ** 2)
-                    total = total + m.mu_q * r_q
-                    mt['old_rewards_value_change'] = r_q
+                _, _, M = old_family_matrices(B_new, B_old, sig_inv, RIDGE)
+                r_b = retention_basis_loss(z_ret, M, sig_inv)
+                total = total + m.mu_b * r_b
+                mt['old_rewards_lost_fraction'] = r_b
+            B_sg = jax.lax.stop_gradient(Bn)
             eye_diff = B_sg.T @ B_sg / BS - jnp.eye(d)
             eigs = jnp.linalg.eigvalsh(B_sg.T @ B_sg / BS)
-            mt.update({'F1': Fm[0].mean(), 'B_norm': jnp.linalg.norm(B_sg, axis=-1).mean(), 'z_norm': jnp.linalg.norm(z, axis=-1).mean(),
-                       'orth_l2': jnp.linalg.norm(eye_diff) / math.sqrt(d), 'b_cov_eig_min': eigs[0], 'b_cov_eig_max': eigs[-1],
-                       'total_loss': total})
+            mt.update({'B_norm': jnp.linalg.norm(B_sg, axis=-1).mean(), 'orth_l2': jnp.linalg.norm(eye_diff) / math.sqrt(d),
+                       'b_cov_eig_min': eigs[0], 'b_cov_eig_max': eigs[-1], 'total_loss': total})
             return total, mt
 
-        fparams = {k: p[k] for k in ('left', 'f')}
-        (_, mt), (g_f, g_b) = jax.value_and_grad(loss_fn, argnums=(0, 1), has_aux=True)(fparams, p['b'])
-        up_f, os_f = opt['f'].update(g_f, ts.opt_state['f'], fparams)
-        fparams = optax.apply_updates(fparams, up_f)
+        (_, mt), g_b = jax.value_and_grad(loss_fn, has_aux=True)(p['b'])
         up_b, os_b = opt['b'].update(g_b, ts.opt_state['b'], p['b'])
         bparams = optax.apply_updates(p['b'], up_b)
-        actor_p, os_a, am = actor_step(ts, fparams, obs, z, jnp.eye(d), ka)
         metrics.update(mt)
-        metrics.update(am)
-        return finish(ts, {**fparams, 'b': bparams, 'actor': actor_p}, os_f, os_b, os_a, key), metrics
+        target = {**ts.target, 'b': jax.tree_util.tree_map(lambda x, y: TAU * x + (1 - TAU) * y, bparams, ts.target['b'])}
+        return ts.replace(params={**p, 'b': bparams}, target=target, opt_state={**ts.opt_state, 'b': os_b}, key=key,
+                          steps=ts.steps + 1), metrics
 
     def update_stage2(ts, rb, sd):
         m, d = method, Z_DIM

@@ -5,7 +5,7 @@ One job = the B stage (30k updates, eval_rollouts=0: no episodes, only <label>_e
 New tasks = fb_onetask_tdj.NEW_TASKS (walker run, one_leg_balance, crawl, kick_l; cheetah vel10, kick_b, jump, crawl).
 Seed k uses the pretrained checkpoint of seed k (saved_models/tdj/<env>_s<k>.pickle), and the same seed for the labelled set and
 evaluation draws: within (seed, ortho) every arm starts from the same model and is paired.
-Arms (mu_q 0, lr_coef 3):
+Arms (lr_coef 3; stage 1 is B-only):
   noret   lam 100, mu_b 0          ours    lam 100, mu_b 300
   drift   lam 0,   mu_b 0  (control, once per seed: the stage without new task and without retention)
   retain  lam 0,   mu_b 300 (control, once per seed)
@@ -41,7 +41,7 @@ if __name__ == '__main__':
                     if name in names:
                         continue
                     cmd = (f'python fb_onetask_tdj.py stage=1 env_name={a.env} checkpoint={pre} tasks={task} lam={LAM[arm]} mu_b={MU_B[arm]} '
-                           f'mu_q=0 ortho_coef={o} lr_coef=3 eval_rollouts=0 seed={k} model_dir=models/rt/{a.env}_o{o}/{arm}_{task}_s{k}')
+                           f'ortho_coef={o} lr_coef=3 eval_rollouts=0 seed={k} model_dir=models/rt/{a.env}_o{o}/{arm}_{task}_s{k}')
                     subprocess.run([sys.executable, Q, 'add', name, '--time', '0:10:00', '--title',
                                     f'Reconstruction (tdj), {a.env}, ortho {o}, new task {task}, {arm} (lam {LAM[arm]}, mu_b {MU_B[arm]}), seed {k}',
                                     '--cmd', cmd], check=True)

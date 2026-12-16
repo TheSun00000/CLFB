@@ -125,3 +125,10 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Analysis fixed BEFORE the results (reviewer): protected tasks = tasks other than the new one with baseline eps < 0.7 (saturated ones
   like lie_down, squat, crawl cannot get worse); report per task the change of eps, (eps_end - eps_0) / (1 - eps_0), and rew_corr.
   Forgetting due to the new task = noret - drift; protection = ours - noret; retain - drift = effect of mu_b alone.
+- rt_ seed 1 results (hpc/recon/report_rt.md, tools/recon_report_tdj.py; 40 runs, <= 6.5 min each). Mean eps change on protected tasks (baseline eps < 0.7):
+  drift control (lam 0, mu_b 0) +0.47 walker / +0.32 cheetah at BOTH ortho 1 and 200 (B moves only under the ortho loss in stage 1; Adam ~ scale-free):
+  the orthonormality loss without L_FB erases most of what B encodes. retain (lam 0, mu_b 300): +0.01 at ortho 1, +0.17 / +0.28 at ortho 200.
+  ortho 1, ours vs noret: walker crawl +0.10 vs +0.16, kick_l +0.14 vs +0.22, one_leg_balance +0.14 vs +0.28; cheetah jump +0.13 vs +0.11,
+  kick_b +0.14 vs +0.15, crawl +0.05 vs -0.02. New tasks are learned in every arm (eps 0.55-0.89 -> 0.01-0.30).
+  ortho 200 is worse everywhere (ours +0.19..+0.28). run as new task IMPROVES the walker locomotion tasks (stand / walk / vel8 / flip eps -0.14..-0.24);
+  cheetah vel10 at ortho 1: noret -0.09, ours +0.05.

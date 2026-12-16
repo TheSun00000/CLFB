@@ -23,6 +23,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 QFILE = os.path.join(ROOT, 'queue', 'experiments.json')
 HOST, REMOTE = 'jz', '/lustre/fswork/projects/rech/vcj/uyo96iu/CLFB'
 LIMIT = 10
+T3_LIMIT = 30          # A100 jobs beyond the 10 of the dev QoS go to qos_gpu_a100-t3 (user, 2026-12-16), at most this many at once
+T3_QOS = 'qos_gpu_a100-t3'
 HEADER = """#!/bin/bash
 #SBATCH --output=.slurm_logs/%x_%j.out
 #SBATCH --error=.slurm_logs/%x_%j.err
@@ -36,7 +38,7 @@ HEADER = """#!/bin/bash
 #SBATCH --qos=qos_gpu_a100-dev
 
 module purge
-module load arch/h100
+module load arch/a100
 module load pytorch-gpu/py3/2.4.0
 module unload cudnn
 module load cudnn/9.8.0.87-cuda
@@ -104,11 +106,12 @@ def cluster_jobs():
 
 
 def cluster_counts():
-    """Submitted jobs per dev partition ('v100' = qos_gpu-dev, 'a100' = the others): the 10-job limit is per QoS."""
+    """Submitted jobs per QoS: 'v100' = qos_gpu-dev, 'a100t3' = qos_gpu_a100-t3, 'a100' = the others (A100 dev). The 10-job limit is per dev QoS."""
     out = ssh('squeue -u "$USER" -h -r -o "%q"').strip().splitlines()
-    c = {'a100': 0, 'v100': 0}
+    c = {'a100': 0, 'v100': 0, 'a100t3': 0}
     for q in out:
-        c['v100' if q.strip() == 'qos_gpu-dev' else 'a100'] += 1
+        q = q.strip()
+        c['v100' if q == 'qos_gpu-dev' else 'a100t3' if q == T3_QOS else 'a100'] += 1
     return c
 
 
@@ -180,13 +183,14 @@ def submit(a):
     queued = [e for e in q['entries'] if e['state'] == 'queued']
     n, _ = cluster_jobs()
     counts = cluster_counts()
-    gfree = {g: q.get('limit', LIMIT) - counts[g] for g in counts}
+    gfree = {g: q.get('limit', LIMIT) - counts[g] for g in ('a100', 'v100')}
+    gfree['a100t3'] = T3_LIMIT - counts['a100t3']
     free = max(gfree.values())
-    print('%d jobs (a100 %d, v100 %d, %d free each), %d queued' % (n, counts['a100'], counts['v100'], q.get('limit', LIMIT), len(queued)))
+    print('%d jobs (a100 dev %d, a100 t3 %d, v100 %d), %d queued' % (n, counts['a100'], counts['a100t3'], counts['v100'], len(queued)))
     if free <= 0 or not queued:
         return
     # the cluster needs the scripts: they must be committed and pushed
-    dirty = git('status', '--porcelain', 'scripts/queue', 'tools', 'fb_continual_temp.py', 'offline_rl_approx.py')
+    dirty = git('status', '--porcelain', 'scripts/queue', 'tools', 'fb_continual_temp.py', 'offline_rl_approx.py', 'fb_onetask.py', 'fb_pretrain.py', '_utils')
     subprocess.run(['git', 'fetch', '-q'], cwd=ROOT)
     unpushed = git('rev-list', '--count', 'origin/main..HEAD')
     if dirty or unpushed not in ('0', ''):
@@ -197,14 +201,19 @@ def submit(a):
         if e['slots'] <= gfree[g]:
             todo.append(e)
             gfree[g] -= e['slots']
+            e['_qos'] = ''
+        elif g == 'a100' and e['slots'] <= gfree['a100t3']:     # dev full: overflow to the non-dev A100 QoS (time limit 20 h)
+            todo.append(e)
+            gfree['a100t3'] -= e['slots']
+            e['_qos'] = T3_QOS
     if a.dry_run:
-        print('would submit:', [e['name'] for e in todo])
+        print('would submit:', [e['name'] + (' (t3)' if e['_qos'] else '') for e in todo])
         return
     if not todo:
         return
     script = 'cd "%s" || exit 1\ngit pull --ff-only -q 2>&1 | tail -2\nmkdir -p .slurm_logs\n' % REMOTE
     for e in todo:
-        script += 'echo "@@%s $(sbatch %s)"\n' % (e['name'], e['script'])
+        script += 'echo "@@%s $(sbatch %s%s)"\n' % (e['name'], ('--qos=%s ' % e['_qos']) if e['_qos'] else '', e['script'])
     out = ssh(script)
     done, bad = [], []
     for line in out.splitlines():
@@ -212,12 +221,14 @@ def submit(a):
         if m:
             for e in q['entries']:
                 if e['name'] == m.group(1):
-                    e.update(state='submitted', job_id=m.group(2), submitted=datetime.now().isoformat(timespec='seconds'))
+                    e.update(state='submitted', job_id=m.group(2), submitted=datetime.now().isoformat(timespec='seconds'), qos=e.get('_qos') or 'dev')
             print('submitted %s -> job %s' % (m.group(1), m.group(2)))
             done.append('%s (%s)' % (m.group(1), m.group(2)))
         elif line.startswith('@@'):
             print('FAILED', line)
             bad.append(line)
+    for e in q['entries']:
+        e.pop('_qos', None)
     save(q)
     if a.notify and (done or bad):
         notify('submitted %d: %s%s' % (len(done), ', '.join(done), ('; %d failed' % len(bad)) if bad else ''))

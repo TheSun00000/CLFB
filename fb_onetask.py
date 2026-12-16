@@ -265,10 +265,10 @@ BENCHMARKS = {
               + [(walker_new_reward, n, n) for n in ('spin_back', 'kick_r', 'lean_a', 'jump', 'knees_bent', 'split', 'kick_l',
                                                      'jump_any', 'supine', 'flamingo_r')],
 }
-BENCHMARKS['quadruped'] = [(quadruped_reward, n, n) for n in ('stand', 'walk', 'run', 'jump')]
+BENCHMARKS['quadruped'] = [(quadruped_reward, n, n) for n in ('stand', 'walk', 'run', 'jump', 'walk_back', 'side_l', 'on_side', 'high', 'up_vel')]
 FINAL_LISTS = {'walker': ['stand', 'run', 'flip', 'supine', 'jump_any', 'kick_l', 'split', 'flamingo_r'],
                'cheetah': ['vel10Back', 'vel10', 'flip', 'jump', 'kick_b', 'spread'],
-               'quadruped': ['stand', 'walk', 'run', 'jump']}          # provisional: built-ins only, study list pending (tools/quadruped_design.py)
+               'quadruped': ['stand', 'walk', 'side_l', 'on_side', 'high', 'up_vel']}   # provisional (2026-12-16, tools/quadruped_design.py), to confirm with the user
 
 
 # ── Offline data ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -307,6 +307,17 @@ def quadruped_reward(aux, param):        # aux = [torso_velocity(3), torso_uprig
         return up * tolerance(aux[..., 0], 5.0, INF, 5.0, 'linear', 0.5)
     if param == 'jump':
         return up * tolerance(aux[..., 4], 1.0, INF, 1.0, 'linear', 0.5)
+    # study tasks (tools/quadruped_design.py, 2026-12-16: |corr| <= 0.43 among the six of the study list; thresholds from dataset percentiles)
+    if param == 'walk_back':      # upright, backward speed >= 0.5
+        return up * tolerance(-aux[..., 0], 0.5, INF, 0.5, 'linear', 0.5)
+    if param == 'side_l':         # upright, sideways speed >= 0.5
+        return up * tolerance(aux[..., 1], 0.5, INF, 0.5, 'linear', 0.5)
+    if param == 'on_side':        # torso on its side: |upright| <= 0.2
+        return tolerance(jnp.abs(aux[..., 3]), -INF, 0.2, 0.4)
+    if param == 'high':           # centre of mass >= 1.067 (90th percentile of the data; median 0.753)
+        return tolerance(aux[..., 4], 1.067, INF, 0.314)
+    if param == 'up_vel':         # upward torso speed >= 1
+        return tolerance(aux[..., 2], 1.0, INF, 1.0)
     raise NotImplementedError(param)
 
 

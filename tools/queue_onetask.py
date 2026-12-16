@@ -10,15 +10,17 @@ Four arms, each adds one part of the method (fb_onetask.py, defaults otherwise: 
 3 seeds (random, in info.txt), 10 episodes per task and evaluation. Step 0 of naive / frand is the pretrained model.
 Controls (V100, eval only, 20 episodes): the pretrained model with the inferred task latent and with random latents (eval_z=random).
 
-Usage: python tools/queue_onetask.py walker|cheetah|controls [--only TASK,...] [--seeds 1,2,3]
+Usage: python tools/queue_onetask.py walker|cheetah|quadruped|controls [--only TASK,...] [--seeds 1,2,3]
 Runs in models/ot/<env>/<arm>_<task>_s<k>[_ft].
 """
 import argparse, os, subprocess, sys
 Q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'queue.py')
 PRE = {'walker': 'models/2026-10-29_14-44-51_FBpretrain-walker/fb_agent_latest.pickle',
-       'cheetah': 'saved_models/fb_agent_cheetah_pre2.pickle'}
+       'cheetah': 'saved_models/fb_agent_cheetah_pre2.pickle',
+       'quadruped': 'models/2026-12-16_02-49-43_FBpretrain-quadruped/fb_agent_latest.pickle'}     # job 1993644
 TASKS = {'walker': ['stand', 'run', 'flip', 'supine', 'jump_any', 'kick_l', 'split', 'flamingo_r'],
-         'cheetah': ['vel10Back', 'vel10', 'flip', 'jump', 'kick_b', 'spread']}
+         'cheetah': ['vel10Back', 'vel10', 'flip', 'jump', 'kick_b', 'spread'],
+         'quadruped': ['stand', 'walk', 'side_l', 'on_side', 'high', 'up_vel']}
 ARMS = ['naive', 'frand', 'bnoret', 'ours']
 COMMON = 'num_evals=10'
 
@@ -49,7 +51,7 @@ def add(name, title, cs, time='1:55:00', gpu=None):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=['walker', 'cheetah', 'controls'])
+    ap.add_argument('what', choices=['walker', 'cheetah', 'quadruped', 'controls'])
     ap.add_argument('--only', default='')
     ap.add_argument('--seeds', default='1,2,3')
     ap.add_argument('--arms', default=','.join(ARMS))

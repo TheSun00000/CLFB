@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Reward reconstruction only, on the LLM-FB fb_tdj checkpoints (fb_onetask_tdj.py stage=1, 2026-12-16). Same design as
+tools/queue_recon.py (rp_), prefix rt_:
+One job = the B stage (30k updates, eval_rollouts=0: no episodes, only <label>_eps / _rew_corr of every study task at step 0 and at the end).
+New tasks = fb_onetask_tdj.NEW_TASKS (walker run, one_leg_balance, crawl, kick_l; cheetah vel10, kick_b, jump, crawl).
+Seed k uses the pretrained checkpoint of seed k (saved_models/tdj/<env>_s<k>.pickle), and the same seed for the labelled set and
+evaluation draws: within (seed, ortho) every arm starts from the same model and is paired.
+Arms (mu_q 0, lr_coef 3):
+  noret   lam 100, mu_b 0          ours    lam 100, mu_b 300
+  drift   lam 0,   mu_b 0  (control, once per seed: the stage without new task and without retention)
+  retain  lam 0,   mu_b 300 (control, once per seed)
+ortho_coef in {1, 200} (user, 2026-12-16): 1 = pretraining value; 200 = fb_onetask's balance against lam / mu_b (fb_tdj's ortho loss is half
+of fb_onetask's). Run name rt_<env>_o<ortho>_<arm>_<task>_s<k>.
+Usage: python tools/queue_recon_tdj.py ENV [--seeds 1] [--orthos 1,200] [--arms noret,ours,drift,retain] [--only TASK,...]
+"""
+import argparse, json, os, subprocess, sys
+Q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'queue.py')
+QF = os.path.join(os.path.dirname(Q), '..', 'queue', 'experiments.json')
+NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl']}   # = fb_onetask_tdj.NEW_TASKS
+LAM = {'noret': 100, 'ours': 100, 'drift': 0, 'retain': 0}
+MU_B = {'noret': 0, 'ours': 300, 'drift': 0, 'retain': 300}
+CONTROLS = ('drift', 'retain')
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('env', choices=list(NEW_TASKS))
+    ap.add_argument('--only', default='')
+    ap.add_argument('--seeds', default='1')
+    ap.add_argument('--orthos', default='1,200')
+    ap.add_argument('--arms', default='noret,ours,drift,retain')
+    a = ap.parse_args()
+    names = {e['name'] for e in json.load(open(QF))['entries']} if os.path.exists(QF) else set()
+    for k in [int(s) for s in a.seeds.split(',')]:
+        pre = f'saved_models/tdj/{a.env}_s{k}.pickle'
+        for o in a.orthos.split(','):
+            for task in (a.only.split(',') if a.only else NEW_TASKS[a.env]):
+                for arm in a.arms.split(','):
+                    if arm in CONTROLS and task != NEW_TASKS[a.env][0]:
+                        continue    # lam 0: the task does not matter (the labelled set is unused), one run per (seed, ortho)
+                    name = f'rt_{a.env}_o{o}_{arm}_{task}_s{k}'
+                    if name in names:
+                        continue
+                    cmd = (f'python fb_onetask_tdj.py stage=1 env_name={a.env} checkpoint={pre} tasks={task} lam={LAM[arm]} mu_b={MU_B[arm]} '
+                           f'mu_q=0 ortho_coef={o} lr_coef=3 eval_rollouts=0 seed={k} model_dir=models/rt/{a.env}_o{o}/{arm}_{task}_s{k}')
+                    subprocess.run([sys.executable, Q, 'add', name, '--time', '1:00:00', '--title',
+                                    f'Reconstruction (tdj), {a.env}, ortho {o}, new task {task}, {arm} (lam {LAM[arm]}, mu_b {MU_B[arm]}), seed {k}',
+                                    '--cmd', cmd], check=True)

@@ -2,6 +2,8 @@
 """Checks the state alignment of fb_onetask.load_dataset (2026-12-16): after the fix aux[i] must describe obs[i] in every env.
 walker: aux height (col 2) = obs[14]; quadruped: aux torso velocity (cols 0:3) = obs[44:47]; cheetah: physics.speed() computed from obs[i]
 (full state except root x) = aux[i, 0]. Also checks the quadruped action shift. Usage (cluster): python tools/check_loader.py"""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import numpy as np
 from dm_control import suite
 import fb_onetask as m

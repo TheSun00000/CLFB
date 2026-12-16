@@ -51,3 +51,13 @@ Also for your attention (no decision needed):
 9. **What makes a good "new task" for the paper.** Stage 1 changes B, so it can only help a task the pretrained B encodes badly (low corr).
    A task B encodes but where the zero-shot policy fails needs only stage 2 (F + actor). I am picking new tasks with low zero-shot return AND
    low corr, achievable per LLM-FB's runs (LLM-FB r1 reaches higher returns on them), and with low reward correlation to the protected tasks.
+
+10. **Adopt the energy-weighted R^B (rb_z=energy) as the method?** (2026-12-17 night, docs/journal.md.) It removes the forgetting in the B stage on
+    cheetah (2 seeds, protected d eps ~0.00 vs +0.12) and halves it on walker and quadruped, without slowing the new task. It changes the latent
+    distribution of R^B (old rewards r = B_old^T w, w ~ N(0, I), instead of z uniform on the sphere): your call. Same question for the free readout
+    in L_rec (rec_readout=free): it alone does nothing, with the energy z it helps crawl (eps .09 vs .22) but may cause the stage-2 divergence below.
+11. **Stage 2 with a B that gained a new direction.** The adapter W cannot map the new direction to the pretrained F's coordinates (min singular
+    value ~0.01); cheetah crawl diverges in stage 2 with ours1kfren (both seeds). Options: ours1ken (fixed readout + energy z) for stage 2; re-fit
+    F from scratch instead of through the adapter; or let stage 2 train without the adapter. Not run.
+12. **Policy vs reconstruction.** noret has the worst reconstruction but often the best new-task returns (kick_l, kick_b, crawl) and similar
+    'others'. Is the reconstruction metric (eps) the right target, or should the B stage be judged by stage-2 returns from now on?

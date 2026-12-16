@@ -74,8 +74,11 @@ BENCHMARKS = {
     'walker': ot.BENCHMARKS['walker'] + [(walker_llmfb_reward, n, n) for n in WALKER_NEW + WALKER_NEW2],
     'cheetah': ot.BENCHMARKS['cheetah'] + [(cheetah_llmfb_reward, n, n) for n in CHEETAH_NEW],
 }
-# The tasks evaluated in stages 1 and 2 (bench=study). PROVISIONAL until the stage-0 evaluation of the LLM-FB checkpoints picks the
-# 3 new tasks per env (docs/onetask_plan.md): the 5 standard tasks + the earlier study tasks + every candidate new task.
+# New tasks (user, 2026-12-16): each one is fine-tuned on in turn; every other task of the env is measured for forgetting. run (cheetah: vel10)
+# is a task the pretrained model already does: the question there is whether it improves (user: "not only learn new tasks, but also see
+# if we can improve current tasks"). The others were picked from the stage-0 evaluation (docs/journal.md 2026-12-16).
+NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl']}
+# The tasks evaluated in stages 1 and 2 (bench=study): the 5 standard tasks, the earlier study tasks and every candidate new task.
 STUDY_LISTS = {
     'walker': ['stand', 'walk', 'vel8', 'run', 'flip', 'supine', 'jump_any', 'kick_l', 'split', 'flamingo_r'] + WALKER_NEW + WALKER_NEW2,
     'cheetah': ['vel10Back', 'vel2Back', 'vel2', 'vel10', 'flip', 'jump', 'kick_b', 'spread'] + CHEETAH_NEW,

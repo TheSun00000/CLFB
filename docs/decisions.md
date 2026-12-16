@@ -112,3 +112,9 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 - Consequence: fb_onetask.py (B stage, adapter, R^B, L_rec, F + actor stage) is written for fb_pretrain.py's networks and loads its pickles;
   with fb_tdj.py it must be ported to the new networks (encoder L in front of F and the actor, B architecture, F members averaged) and to
   its conventions (reward on the next state at z inference, aux[i] describes obs[i+1]). Not started.
+
+## 2026-12-16 (later): new tasks of the one-task study (fb_onetask_tdj.py)
+- walker: run, one_leg_balance, crawl, kick_l; cheetah: vel10 (= run), kick_b, jump, crawl. Each is the new task of its own runs; all
+  other evaluated tasks are the protected ones.
+- run was added by the user: it is the most obvious task, and the study must show not only learning new tasks but also improving tasks
+  the pretrained model already does (walker run 388, cheetah vel10 257 zero-shot, both well encoded by B: corr ~0.7).

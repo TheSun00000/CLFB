@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Policy training (fb_onetask_tdj.py stage=2) on top of the rt_ B stages (tools/queue_recon_tdj.py), prefix pt_ (2026-12-17; user: "once the
+reconstruction is good, run the policy training (stage 2)").
+One job = stage 2 for one new task: B frozen, L / F / actor = the pretrained nets seen through the adapter W, z = the task latent with
+probability multi_task_frac (0.25, decisions.md 2026-11-13), else uniform; 200k updates; returns of every study task (5 episodes) during
+training. Rows (B used by stage 2):
+  pre      the pretrained B (no B stage; W = I): F + actor only
+  <arm>    the B of rt_<env>_o<o>_<arm>_<task>_s<k> (e.g. noret, ours1k, ours1ken, ours1kfren)
+Seed k = pretrained checkpoint of seed k, as the B stage. Run name pt_<env>_<row>_<task>_s<k> (B stage at ortho 1 unless --ortho).
+Usage: python tools/queue_policy_tdj.py ENV --rows pre,noret,ours1k,ours1kfren [--seeds 1] [--only TASK,...] [--ortho 1]
+"""
+import argparse, json, os, subprocess, sys
+Q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'queue.py')
+QF = os.path.join(os.path.dirname(Q), '..', 'queue', 'experiments.json')
+NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl']}   # = fb_onetask_tdj.NEW_TASKS
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('env', choices=list(NEW_TASKS))
+    ap.add_argument('--rows', required=True)
+    ap.add_argument('--seeds', default='1')
+    ap.add_argument('--only', default='')
+    ap.add_argument('--ortho', default='1')
+    ap.add_argument('--time', default='0:45:00')
+    a = ap.parse_args()
+    names = {e['name'] for e in json.load(open(QF))['entries']} if os.path.exists(QF) else set()
+    for k in [int(s) for s in a.seeds.split(',')]:
+        pre = f'saved_models/tdj/{a.env}_s{k}.pickle'
+        for task in (a.only.split(',') if a.only else NEW_TASKS[a.env]):
+            for row in a.rows.split(','):
+                name = f'pt_{a.env}_{row}_{task}_s{k}'
+                if name in names:
+                    continue
+                bck = '' if row == 'pre' else f' b_checkpoint=models/rt/{a.env}_o{a.ortho}/{row}_{task}_s{k}/fb_stage_1_{task}.pickle'
+                cmd = (f'python fb_onetask_tdj.py stage=2 env_name={a.env} checkpoint={pre}{bck} tasks={task} multi_task_frac=0.25 '
+                       f'steps_per_stage=200000 num_evals=5 seed={k} model_dir=models/pt/{a.env}/{row}_{task}_s{k}')
+                subprocess.run([sys.executable, Q, 'add', name, '--time', a.time, '--title',
+                                f'Policy (stage 2, tdj), {a.env}, new task {task}, B = {row}, seed {k}', '--cmd', cmd], check=True)

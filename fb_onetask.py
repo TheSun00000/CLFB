@@ -265,7 +265,6 @@ BENCHMARKS = {
               + [(walker_new_reward, n, n) for n in ('spin_back', 'kick_r', 'lean_a', 'jump', 'knees_bent', 'split', 'kick_l',
                                                      'jump_any', 'supine', 'flamingo_r')],
 }
-BENCHMARKS['quadruped'] = [(quadruped_reward, n, n) for n in ('stand', 'walk', 'run', 'jump', 'walk_back', 'side_l', 'on_side', 'high', 'up_vel')]
 FINAL_LISTS = {'walker': ['stand', 'run', 'flip', 'supine', 'jump_any', 'kick_l', 'split', 'flamingo_r'],
                'cheetah': ['vel10Back', 'vel10', 'flip', 'jump', 'kick_b', 'spread'],
                'quadruped': ['stand', 'walk', 'side_l', 'on_side', 'high', 'up_vel']}   # provisional (2026-12-16, tools/quadruped_design.py), to confirm with the user
@@ -319,6 +318,9 @@ def quadruped_reward(aux, param):        # aux = [torso_velocity(3), torso_uprig
     if param == 'up_vel':         # upward torso speed >= 1
         return tolerance(aux[..., 2], 1.0, INF, 1.0)
     raise NotImplementedError(param)
+
+
+BENCHMARKS['quadruped'] = [(quadruped_reward, n, n) for n in ('stand', 'walk', 'run', 'jump', 'walk_back', 'side_l', 'on_side', 'high', 'up_vel')]
 
 
 def load_dataset(env_name):

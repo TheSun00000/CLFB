@@ -43,3 +43,11 @@ Also for your attention (no decision needed):
   pre_o100_{walker,cheetah,quadruped}. Nothing is queued locally; no submission loop is running. Pull the results with
   `python tools/recon_report.py`.
 - The tracker page was not updated this session.
+
+8. **ortho_coef in fb_onetask_tdj.py stage 1.** fb_tdj's orthonormality loss is half of fb_onetask's, and pretraining used 1. With lam 100 and
+   mu_b 300 unchanged, ortho_coef=1 (pretraining value) weights orthonormality 200x less than in the walker results so far; ortho_coef=200
+   keeps fb_onetask's balance. The script now refuses to run stage 1 without an explicit value. Which one (or both as an arm)?
+
+9. **What makes a good "new task" for the paper.** Stage 1 changes B, so it can only help a task the pretrained B encodes badly (low corr).
+   A task B encodes but where the zero-shot policy fails needs only stage 2 (F + actor). I am picking new tasks with low zero-shot return AND
+   low corr, achievable per LLM-FB's runs (LLM-FB r1 reaches higher returns on them), and with low reward correlation to the protected tasks.

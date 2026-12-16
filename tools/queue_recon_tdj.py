@@ -20,7 +20,7 @@ import argparse, json, os, subprocess, sys
 Q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'queue.py')
 QF = os.path.join(os.path.dirname(Q), '..', 'queue', 'experiments.json')
 NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl'],
-             'quadruped': []}   # = fb_onetask_tdj.NEW_TASKS (quadruped: chosen from the stage-0 eps, pass --only)
+             'quadruped': ['high', 'up_vel', 'walk', 'side_l']}   # = fb_onetask_tdj.NEW_TASKS (quadruped: the 4 worst-encoded tasks at stage 0)
 LAM = {'noret': 100, 'ours': 100, 'ours1k': 100, 'ours3k': 100, 'ours10k': 100, 'drift': 0, 'retain': 0}
 MU_B = {'noret': 0, 'ours': 300, 'ours1k': 1000, 'ours3k': 3000, 'ours10k': 10000, 'drift': 0, 'retain': 300}
 CONTROLS = ('drift', 'retain')

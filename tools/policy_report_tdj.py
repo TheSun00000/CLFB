@@ -90,6 +90,33 @@ def main():
                 f3 = lambda v: ' -> '.join(f'{st.mean(x[i] for x in v):.0f}' for i in range(3))
                 ad = sub[ks[0]][1]
                 lines.append(f"| {task} | {row} | {len(ks)} | {f3(vals['new'])} | {f3(vals['oth'])} | {st.mean(vals['d']):+.0f} | {ad[0]} / {ad[1]} |")
+        # Row summary over the paired runs (task, seed) where every row of the comparison exists (rule: docs/journal.md 2026-12-17)
+        per_run = {}
+        for (e, task, row, seed), (rows, _) in sub.items():
+            pre = sub.get((env, task, 'pre', seed))
+            if pre is None:
+                continue
+            zs = pre[0][0]
+            last = rows[-5:]
+            endv = {l: st.mean(float(r[l + '_mean']) for r in last) for l in labels}
+            oth = [l for l in labels if l != task]
+            per_run[(task, seed, row)] = (endv[task], st.mean(endv[l] for l in oth) - st.mean(float(zs[l + '_mean']) for l in oth))
+        rws = sorted({k[2] for k in per_run}, key=lambda r: ROWS.index(r) if r in ROWS else 99)
+        ref = 'ours1kenr' if 'ours1kenr' in rws else None
+        for group in (['prer', 'noretr', 'ours1kr', 'ours1kenr'], ['pre', 'noret', 'ours1k', 'ours1ken']):
+            g = [r for r in group if r in rws]
+            keys = [(t, sd) for (t, sd, r) in per_run if r == g[0]] if g else []
+            keys = [k for k in dict.fromkeys(keys) if all((k[0], k[1], r) in per_run for r in g)]
+            if len(g) < 2 or not keys:
+                continue
+            lines += ['', f'Summary over {len(keys)} paired runs (task, seed) with all of {g}: mean new-task return, mean change of the others vs '
+                      f'zero-shot, paired wins vs {g[-1]} (others / new).', '', '| row | new task | others change | wins vs ' + g[-1] + ' (others / new) |', '|---|---|---|---|']
+            for r in g:
+                nw = [per_run[(t, sd, r)][0] for t, sd in keys]
+                ot = [per_run[(t, sd, r)][1] for t, sd in keys]
+                wo = sum(per_run[(t, sd, r)][1] > per_run[(t, sd, g[-1])][1] for t, sd in keys)
+                wn = sum(per_run[(t, sd, r)][0] > per_run[(t, sd, g[-1])][0] for t, sd in keys)
+                lines.append(f'| {r} | {st.mean(nw):.0f} | {st.mean(ot):+.0f} | {"—" if r == g[-1] else f"{wo}/{len(keys)} / {wn}/{len(keys)}"} |')
         lines += ['', 'Per task, end (mean of the last 5 evals; mean over seeds). Columns = new task / row.', '']
         cols = list(per_task)
         lines.append('| task | ' + ' | '.join(f'{t} {r}' for t, r in cols) + ' |')

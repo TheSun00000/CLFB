@@ -42,6 +42,6 @@ if __name__ == '__main__':
                         continue
                     cmd = (f'python fb_onetask_tdj.py stage=1 env_name={a.env} checkpoint={pre} tasks={task} lam={LAM[arm]} mu_b={MU_B[arm]} '
                            f'mu_q=0 ortho_coef={o} lr_coef=3 eval_rollouts=0 seed={k} model_dir=models/rt/{a.env}_o{o}/{arm}_{task}_s{k}')
-                    subprocess.run([sys.executable, Q, 'add', name, '--time', '1:00:00', '--title',
+                    subprocess.run([sys.executable, Q, 'add', name, '--time', '0:30:00', '--title',
                                     f'Reconstruction (tdj), {a.env}, ortho {o}, new task {task}, {arm} (lam {LAM[arm]}, mu_b {MU_B[arm]}), seed {k}',
                                     '--cmd', cmd], check=True)

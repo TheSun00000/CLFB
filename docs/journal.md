@@ -119,3 +119,9 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Proposed new tasks (low return, low corr = badly encoded by the pretrained B, max |reward corr| with the 5 standard tasks small):
   walker one_leg_balance (291, corr 0.37, LLM-FB reaches 491), crawl (294, 0.41, LLM-FB 477), kick_l (134, 0.16; no reference for what is achievable);
   cheetah kick_b (186, 0.06), jump (203, 0.39), crawl (179, 0.30) (no reference for what is achievable on any of the three).
+- Reconstruction on the tdj checkpoints (user: ortho 1 and 200, reconstruction before any stage 2): tools/queue_recon_tdj.py, prefix rt_, seed 1 first
+  (40 jobs: 2 envs x 2 ortho x (4 new tasks x {noret, ours} + {drift, retain})). Subagent review: GO. Smoke test rt_smoke_walker (job 2006057,
+  2k updates): 4.8 s / 1000 updates, step-0 eps = stage 0, B covariance eigenvalues 0.58-1.52, no NaN.
+  Analysis fixed BEFORE the results (reviewer): protected tasks = tasks other than the new one with baseline eps < 0.7 (saturated ones
+  like lie_down, squat, crawl cannot get worse); report per task the change of eps, (eps_end - eps_0) / (1 - eps_0), and rew_corr.
+  Forgetting due to the new task = noret - drift; protection = ours - noret; retain - drift = effect of mu_b alone.

@@ -21,7 +21,7 @@ Q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'queue.py')
 QF = os.path.join(os.path.dirname(Q), '..', 'queue', 'experiments.json')
 PRE = {'walker': 'models/2026-10-29_14-44-51_FBpretrain-walker/fb_agent_latest.pickle',
        'cheetah': 'saved_models/fb_agent_cheetah_pre2.pickle',
-       'quadruped': None}            # set when the aligned quadruped pretraining is done
+       'quadruped': 'models/2026-12-16_03-30-12_FBpretrain-quadruped/fb_agent_latest.pickle'}   # job 1996541, aligned actions, ortho 1
 TASKS = {'walker': ['stand', 'run', 'flip', 'supine', 'jump_any', 'kick_l', 'split', 'flamingo_r'],
          'cheetah': ['vel10Back', 'vel10', 'flip', 'jump', 'kick_b', 'spread'],
          'quadruped': ['stand', 'walk', 'side_l', 'on_side', 'high', 'up_vel']}

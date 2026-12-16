@@ -24,7 +24,7 @@ Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
                 the 1000 steps (as fb_tdj.py, so the numbers compare to LLM-FB's).
 Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tasks.py). aux[i] describes obs[i] (fb_onetask.load_dataset).
 
-Flags: stage env_name(walker|cheetah|quadruped; quadruped: no rollouts yet) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
+Flags: stage env_name(walker|cheetah|quadruped) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
 lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
 eval_rollouts bench(all|study) n_episodes.
 Logs: ./logs/<time>_TDJonetask-<env>-<task|eval>-s<stage>/ {eval_log.csv, training_log.csv, info.txt, task_corr.csv (stage 0)}.
@@ -241,7 +241,6 @@ def main():
     EVAL_BASELINE = bool(int(kwargs.get('eval_baseline', 1)))
     EVAL_ROLLOUTS = bool(int(kwargs.get('eval_rollouts', 0 if STAGE == 1 else 1)))
     assert not (STAGE == 1 and EVAL_ROLLOUTS), 'stage 1 trains B only: rollouts would mix the new B with the pretrained F / actor'
-    assert not (ENV_NAME == 'quadruped' and EVAL_ROLLOUTS), 'quadruped: rollouts not ported yet (eval_rollouts=0)'
     assert 'mu_q' not in kwargs, 'mu_q removed (stage 1 is B-only, 2026-12-16)'
     BENCH = str(kwargs.get('bench', 'all' if STAGE == 0 else 'study'))
     assert BENCH in ('all', 'study')
@@ -370,6 +369,9 @@ def main():
         if ENV_NAME == 'walker':
             return np.concatenate([[ph.horizontal_velocity(), ph.torso_upright(), ph.torso_height(),
                                     ph.named.data.subtree_angmom['torso'][1]], np.asarray(state, dtype=np.float64)])
+        if ENV_NAME == 'quadruped':   # = fb_onetask.py (aux_quadruped layout: torso_velocity(3), torso_upright, com height)
+            return np.concatenate([ph.torso_velocity(), [ph.torso_upright(), ph.named.data.sensordata['center_of_mass'][2]],
+                                   np.asarray(state, dtype=np.float64)])
         return np.concatenate([[ph.speed(), ph.named.data.subtree_angmom['torso'][1]], np.asarray(state, dtype=np.float64)])
 
     @jax.jit

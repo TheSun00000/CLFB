@@ -12,7 +12,8 @@ Usage: python tools/queue_policy_tdj.py ENV --rows pre,noret,ours1k,ours1kfren [
 import argparse, json, os, subprocess, sys
 Q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'queue.py')
 QF = os.path.join(os.path.dirname(Q), '..', 'queue', 'experiments.json')
-NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl']}   # = fb_onetask_tdj.NEW_TASKS
+NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl'],
+             'quadruped': ['high', 'up_vel', 'walk', 'side_l']}   # = fb_onetask_tdj.NEW_TASKS
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()

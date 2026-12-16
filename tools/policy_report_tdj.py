@@ -13,7 +13,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 REMOTE = 'jz:/lustre/fswork/projects/rech/vcj/uyo96iu/CLFB/'
 SSH = 'ssh -o BatchMode=yes -o ConnectTimeout=15'
 OUT = os.path.join(ROOT, 'hpc', 'policy')
-PAT = re.compile(r'pt_(walker|cheetah)_([a-z0-9]+)_(.+)_s(\d+)\.sh_(\d+)\.out$')
+PAT = re.compile(r'pt_(walker|cheetah|quadruped)_([a-z0-9]+)_(.+)_s(\d+)\.sh_(\d+)\.out$')
 ROWS = ['pre', 'prer', 'noret', 'noretr', 'ours1kr', 'ours1k', 'ours1ken', 'ours1kenr', 'ours1kenr0', 'ours1kfren', 'ours1kfrenr']
 LF = re.compile(r'LOGS_FOLDER\s*:\s*\./logs/(\S+)')
 
@@ -62,7 +62,7 @@ def main():
     lines = ['# Policy (stage 2) on the tdj checkpoints (pt_)', '',
              'zs = zero-shot return of the pretrained model (row pre, step 0); s0 = step 0 of the row (its B through the adapter, before training); '
              'end = mean of the last 5 evals. "others" = mean over the other study tasks. Means over seeds (n).', '']
-    for env in ('walker', 'cheetah'):
+    for env in ('walker', 'cheetah', 'quadruped'):
         sub = {k: v for k, v in R.items() if k[0] == env}
         if not sub:
             continue

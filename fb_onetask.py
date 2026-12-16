@@ -28,7 +28,7 @@ Two stages, two commands. The pretrained model is `checkpoint=`.
       Writes <model_dir>/fb_multi.pickle.
 
 Flags (key=value, no dashes)
-  required     stage=1|2  env_name=walker|cheetah  checkpoint=<pretrained pickle>  tasks=<one label>
+  required     stage=1|2  env_name=walker|cheetah|quadruped  checkpoint=<pretrained pickle>  tasks=<one label>
   stage 2      b_checkpoint=<stage-1 pickle>        (optional, see above)
   steps_per_stage=   updates of the stage (multiple of 1000). default 30000 (stage 1), 200000 (stage 2)
   n_labeled=100000   size of the labeled set of the task
@@ -265,8 +265,10 @@ BENCHMARKS = {
               + [(walker_new_reward, n, n) for n in ('spin_back', 'kick_r', 'lean_a', 'jump', 'knees_bent', 'split', 'kick_l',
                                                      'jump_any', 'supine', 'flamingo_r')],
 }
+BENCHMARKS['quadruped'] = [(quadruped_reward, n, n) for n in ('stand', 'walk', 'run', 'jump')]
 FINAL_LISTS = {'walker': ['stand', 'run', 'flip', 'supine', 'jump_any', 'kick_l', 'split', 'flamingo_r'],
-               'cheetah': ['vel10Back', 'vel10', 'flip', 'jump', 'kick_b', 'spread']}
+               'cheetah': ['vel10Back', 'vel10', 'flip', 'jump', 'kick_b', 'spread'],
+               'quadruped': ['stand', 'walk', 'run', 'jump']}          # provisional: built-ins only, study list pending (tools/quadruped_design.py)
 
 
 # ── Offline data ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -295,6 +297,19 @@ class OfflineReplayBuffer(flax.struct.PyTreeNode):
         return self.obs[i], self.actions[i], self.obs[i + 1], self.aux[i]
 
 
+def quadruped_reward(aux, param):        # aux = [torso_velocity(3), torso_upright, com_height, obs(78)] (built-ins as in fb_pretrain.py)
+    up = tolerance(aux[..., 3], 1.0, INF, 2.0, 'linear', 0.0)
+    if param == 'stand':
+        return up
+    if param == 'walk':
+        return up * tolerance(aux[..., 0], 0.5, INF, 0.5, 'linear', 0.5)
+    if param == 'run':
+        return up * tolerance(aux[..., 0], 5.0, INF, 5.0, 'linear', 0.5)
+    if param == 'jump':
+        return up * tolerance(aux[..., 4], 1.0, INF, 1.0, 'linear', 0.5)
+    raise NotImplementedError(param)
+
+
 def load_dataset(env_name):
     """Returns (observations, actions, aux, trajectory_len, state_dim, action_dim). Walker aux = [vel, upright, height, angmom, obs(24)]."""
     if env_name == 'cheetah':
@@ -303,6 +318,14 @@ def load_dataset(env_name):
         aux = np.concatenate((np.load(f'{DATASET_FOLDER}/aux_cheetah.npy').reshape(10000, 1000, 1),
                               np.load(f'{DATASET_FOLDER}/angmomentum_aux_cheetah.npy').reshape(10000, 1000, 1),
                               np.asarray(dataset['observations']).reshape(10000, 1000, 17)), axis=-1)
+    elif env_name == 'quadruped':           # 10000 trajectories of 1001 states
+        state_dim, action_dim = 78, 12
+        dataset = np.load(f'{DATASET_FOLDER}/quadruped_rnd_without_physics.npy', allow_pickle=True).item()
+        o = np.asarray(dataset['observations']).reshape(-1, state_dim)
+        aux = np.concatenate((np.asarray(np.load(f'{DATASET_FOLDER}/aux_quadruped.npy', allow_pickle=True)).reshape(o.shape[0], -1), o),
+                             axis=-1).astype(np.float32)
+        actions = np.asarray(dataset['actions']).reshape(-1, action_dim)
+        return o, actions, aux, 1001, state_dim, action_dim
     else:
         state_dim, action_dim = 24, 6
         dataset = np.load(f'{DATASET_FOLDER}/walker_rnd.npy', allow_pickle=True).item()
@@ -745,6 +768,9 @@ def main():
         if ENV_NAME == 'walker':
             return np.concatenate([[physics.horizontal_velocity(), physics.torso_upright(), physics.torso_height(),
                                     physics.named.data.subtree_angmom['torso'][1]], np.asarray(state, dtype=np.float64)])
+        if ENV_NAME == 'quadruped':
+            return np.concatenate([physics.torso_velocity(), [physics.torso_upright(), physics.named.data.sensordata['center_of_mass'][2]],
+                                   np.asarray(state, dtype=np.float64)])
         return np.concatenate([[physics.speed(), physics.named.data.subtree_angmom['torso'][1]], np.asarray(state, dtype=np.float64)])
 
     def rollout_batch(actor_params, zs):

@@ -1,5 +1,19 @@
 # One-task plan: results for the paper (started 2026-12-16)
 
+## Status (2026-12-16, evening): reconstruction only
+User: no policy training for now, check the reconstruction of the reward functions first (too many runs before finding a mistake is
+the risk). The policy matrix below (Experiment 1) was cancelled on the cluster (32 jobs) and dropped from the queue; it stays as the plan
+for later. Current experiment: `tools/queue_recon.py` / `tools/recon_report.py` (hpc/recon/report.md): the B stage alone (30k updates,
+no rollouts) on each study task, arms noret (mu_b 0), ours (mu_b 300), drift (lam 0, mu_b 0: what the stage does to B by itself);
+eps / reward correlation of every study task before (pretrained B) and after. Seed 1 first, seeds 2-3 once checked.
+
+Data fixes made first (2026-12-16, verified on the cluster with tools/check_alignment.py, tools/check_replay.py, tools/check_loader.py):
+- walker / cheetah: the physics aux files describe obs[i+1]; fb_onetask.py now shifts them so that aux[i] describes obs[i]
+  (the built-in rewards stand / run / flip / vel were labelled one step late; the new tasks, computed from obs, were right).
+- quadruped (ExORL layout): actions[:, 0] = 0 and actions[i] led to obs[i]; fb_onetask.py and fb_pretrain.py now use actions[i+1]
+  for obs[i] -> obs[i+1]. The first quadruped pretraining (job 1993644) had the misaligned actions: cancelled, redone (job 1996541).
+- walker / cheetah actions are right as they were (cheetah physics replay: action[t] reproduces obs[t+1]).
+
 Question: a pretrained FB model receives ONE new task. Do the other tasks drop, and does the method prevent it? Goal: tables and figures
 ready to start writing, on several environments.
 

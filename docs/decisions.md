@@ -128,3 +128,7 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 - Decision (user): R^B uses z = Sigma_old w, w ~ N(0, I) (old rewards r = B_old^T w weighted by their energy) instead of z uniform on the sphere. `rb_z` default is now `energy` in fb_onetask_tdj.py; `rb_z=sphere` reproduces the earlier runs (queue_recon_tdj.py passes rb_z explicitly). The free readout (`rec_readout=free`) is NOT adopted (default `fixed`).
 - Why: with z on the sphere the cheapest direction to give up is a high-variance one, where the tasks live; the B stage lost exactly the direction the new task shares with the others (tools/rb_diag.py). Energy weighting: cheetah protected d eps ~0.00 (2 seeds) vs +0.12, walker +0.05 vs +0.13, quadruped +0.04..+0.08 vs +0.10..+0.15, new task learned as well (docs/journal.md 2026-12-17).
 - Next (user): stage 2 with the ours1ken B (fixed readout + energy z).
+
+## 2026-12-17: working rules on experiments (user)
+- Experiments the user asks for are run as asked, without the subagent review. Only experiments Claude proposes itself go to the subagent reviewer.
+- Size an experiment to the question: the smallest set of runs that answers it, larger waves only after a first answer (user, on the 80-job uniform-z wave: "why 80 jobs").

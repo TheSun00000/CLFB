@@ -37,6 +37,10 @@ def cmds(env, arm, task, k):
 
 
 def add(name, title, cs, time='1:55:00', gpu=None):
+    import json
+    qf = os.path.join(os.path.dirname(Q), '..', 'queue', 'experiments.json')
+    if os.path.exists(qf) and any(e['name'] == name for e in json.load(open(qf))['entries']):
+        return                                  # already queued (or run): skip
     a = [sys.executable, Q, 'add', name, '--time', time, '--title', title] + sum([['--cmd', c] for c in cs], [])
     if gpu:
         a += ['--gpu', gpu]

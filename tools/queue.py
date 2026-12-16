@@ -119,7 +119,8 @@ def cluster_counts():
 
 def group_of(e):
     try:
-        return 'v100' if 'vcj@v100' in open(os.path.join(ROOT, e['script'])).read() else 'a100'
+        txt = open(os.path.join(ROOT, e['script'])).read()
+        return 'v100' if 'vcj@v100' in txt else 'a100t3' if T3_QOS in txt else 'a100'
     except OSError:
         return 'a100'
 
@@ -133,7 +134,11 @@ def add(a):
     joined = '; '.join(a.cmd).replace('"', '\\"')
     with open(path, 'w') as f:
         gpu = a.gpu or ('v100' if all('eval_ckpt=' in c for c in a.cmd) else 'a100')
-        f.write((HEADER_V100 if gpu == 'v100' else HEADER).format(time=a.time, joined=joined))
+        header = HEADER_V100 if gpu == 'v100' else HEADER
+        if a.qos == 't3':                 # jobs longer than the 2 h of the dev QoS: straight to the non-dev A100 QoS (20 h)
+            assert gpu == 'a100', '--qos t3 is for A100 jobs'
+            header = header.replace('--qos=qos_gpu_a100-dev', '--qos=' + T3_QOS)
+        f.write(header.format(time=a.time, joined=joined))
         for c in a.cmd:
             f.write(c + '\n')
     q['entries'].append({'name': a.name, 'title': a.title or a.name, 'script': 'scripts/queue/%s.sh' % a.name, 'slots': a.slots, 'state': 'queued', 'job_id': None, 'added': datetime.now().isoformat(timespec='seconds')})
@@ -258,7 +263,8 @@ def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest='cmd', required=True)
     p = sp.add_parser('add'); p.add_argument('name'); p.add_argument('--time', default='1:00:00'); p.add_argument('--cmd', action='append', required=True)
-    p.add_argument('--title', default=''); p.add_argument('--slots', type=int, default=1); p.add_argument('--gpu', choices=['a100', 'v100'], default=''); p.set_defaults(f=add)
+    p.add_argument('--title', default=''); p.add_argument('--slots', type=int, default=1); p.add_argument('--gpu', choices=['a100', 'v100'], default='')
+    p.add_argument('--qos', choices=['dev', 't3'], default='dev', help='t3: non-dev A100 QoS (20 h), for jobs longer than 2 h'); p.set_defaults(f=add)
     sp.add_parser('status').set_defaults(f=status)
     sp.add_parser('sync').set_defaults(f=sync)
     p = sp.add_parser('submit'); p.add_argument('--dry-run', action='store_true'); p.add_argument('--notify', action='store_true', help='desktop notification when something is submitted'); p.set_defaults(f=submit)

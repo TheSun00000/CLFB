@@ -81,7 +81,7 @@ def main():
                 groups.setdefault((task, arm), []).append((seed, r0, r1))
             for (task, arm) in sorted(groups, key=lambda x: (x[0], arm_key(x[1]))):
                 g = groups[(task, arm)]
-                ctrl = arm in ('drift', 'retain')
+                ctrl = arm.startswith(('drift', 'retain'))
                 prot = [l for l in labels if (ctrl or l != task) and float(g[0][1][l + '_eps']) < 0.7]
                 d, sh, dc, worst = [], [], [], []
                 for _, r0, r1 in g:
@@ -95,14 +95,14 @@ def main():
                 lines.append(f"| {'(control)' if ctrl else task} | {arm} | {len(g)} | {newt} | {ms(d)} | {ms(sh)} | {w[1]:+.3f} ({w[0]}) | {ms(dc)} |")
             lines += ['', f'Per task, change of eps (end - start), mean over seeds; baseline eps in the header. Columns = runs.', '']
             cols = sorted(groups, key=lambda x: (x[0], arm_key(x[1])))
-            lines.append('| task (eps 0) | ' + ' | '.join(('ctrl ' if a in ('drift', 'retain') else t + ' ') + a for t, a in cols) + ' |')
+            lines.append('| task (eps 0) | ' + ' | '.join(('ctrl ' if a.startswith(('drift', 'retain')) else t + ' ') + a for t, a in cols) + ' |')
             lines.append('|---' * (len(cols) + 1) + '|')
             any_r0 = next(iter(sub.values()))[0]
             for l in labels:
                 cells = []
                 for c in cols:
                     v = [float(r1[l + '_eps']) - float(r0[l + '_eps']) for _, r0, r1 in groups[c]]
-                    cells.append(f'{st.mean(v):+.2f}' + ('*' if l == c[0] and c[1] not in ('drift', 'retain') else ''))
+                    cells.append(f'{st.mean(v):+.2f}' + ('*' if l == c[0] and not c[1].startswith(('drift', 'retain')) else ''))
                 lines.append(f"| {l} ({float(any_r0[l + '_eps']):.2f}) | " + ' | '.join(cells) + ' |')
             lines += ['', '(* = the new task of that run)', '']
     os.makedirs(OUT, exist_ok=True)

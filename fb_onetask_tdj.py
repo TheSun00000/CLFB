@@ -205,6 +205,10 @@ class Method:
     lr: float = 1e-4
     lr_coef: float = 1.0
     b_decay_steps: int = 0
+    rec_readout: str = 'fixed'   # stage 1 L_rec: 'fixed' = (r - B^T w_fit)^2, w_fit = Sigma_old^-1 z_new fixed (default, the method);
+                                 # 'free' = least-squares readout on the batch: 1 - c^T Sigma_b^-1 c / E[r^2], c = E[r B] (VARIANT, 2026-12-17)
+    rb_z: str = 'sphere'         # stage 1 R^B: 'sphere' = z uniform on the sphere (default, the method); 'energy' = z = Sigma_old w,
+                                 # w ~ N(0, I): old rewards r = B_old^T w weighted by their energy (VARIANT, 2026-12-17)
 
 
 def main():
@@ -249,6 +253,10 @@ def main():
         if key in kwargs:
             method = dataclasses.replace(method, **{key: typ(kwargs[key])})
     assert STAGE != 1 or 'ortho_coef' in kwargs, 'stage 1: give ortho_coef= explicitly (1 = pretraining, 200 = fb_onetask balance)'
+    for key in ('rec_readout', 'rb_z'):
+        if key in kwargs:
+            method = dataclasses.replace(method, **{key: str(kwargs[key])})
+    assert method.rec_readout in ('fixed', 'free') and method.rb_z in ('sphere', 'energy')
     if STAGE == 1 and bool(int(kwargs.get('b_cosine', 1))):
         method = dataclasses.replace(method, b_decay_steps=STEPS)
 
@@ -506,7 +514,7 @@ def main():
         p = ts.params
         metrics = {k: jnp.full((), jnp.nan, jnp.float32) for k in TRAIN_METRICS}
         obs_est = rb.obs[rb.sample_indices(kest, N_EST)]
-        z_ret = sphere(jax.random.normal(kret, (BS, d)))
+        z_ret = sphere(jax.random.normal(kret, (BS, d)))   # rb_z='energy': replaced below by Sigma_old w (the ratio in R^B is scale-free)
 
         def loss_fn(bp):
             Bn = B(bp, next_obs)
@@ -520,15 +528,22 @@ def main():
                 mt.update({'orth_loss': o_off + o_diag, 'orth_loss_diag': o_diag, 'orth_loss_offdiag': o_off})
             if m.lam > 0:
                 i = jax.random.randint(krec, (REC_BS,), 0, sd.lab_obs.shape[0])
-                l_rec = jnp.mean((sd.lab_r[i] - B(bp, sd.lab_obs[i]) @ sd.w_fit) ** 2)
+                if m.rec_readout == 'fixed':
+                    l_rec = jnp.mean((sd.lab_r[i] - B(bp, sd.lab_obs[i]) @ sd.w_fit) ** 2)
+                else:   # r_new in span(B_new): unexplained fraction of the least-squares fit on this batch
+                    Bl, rl = B(bp, sd.lab_obs[i]), sd.lab_r[i]
+                    c = Bl.T @ rl / REC_BS
+                    l_rec = 1.0 - c @ jnp.linalg.solve(Bl.T @ Bl / REC_BS + 1e-6 * jnp.eye(d), c) / jnp.mean(rl ** 2)
                 total = total + m.lam * l_rec
                 mt['new_reward_unexplained_fraction_training'] = l_rec
             if m.mu_b > 0:
                 B_new = B(bp, obs_est)
                 B_old = jax.lax.stop_gradient(B(sd.old['b'], obs_est))
-                sig_inv = jnp.linalg.inv(B_old.T @ B_old / N_EST + RIDGE * jnp.eye(d))
+                sig_old = B_old.T @ B_old / N_EST
+                sig_inv = jnp.linalg.inv(sig_old + RIDGE * jnp.eye(d))
                 _, _, M = old_family_matrices(B_new, B_old, sig_inv, RIDGE)
-                r_b = retention_basis_loss(z_ret, M, sig_inv)
+                zr = z_ret if m.rb_z == 'sphere' else jax.random.normal(kret, (BS, d)) @ sig_old
+                r_b = retention_basis_loss(zr, M, sig_inv)
                 total = total + m.mu_b * r_b
                 mt['old_rewards_lost_fraction'] = r_b
             B_sg = jax.lax.stop_gradient(Bn)

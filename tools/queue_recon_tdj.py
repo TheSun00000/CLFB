@@ -23,6 +23,16 @@ NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah':
              'quadruped': ['high', 'up_vel', 'walk', 'side_l']}   # = fb_onetask_tdj.NEW_TASKS (quadruped: the 4 worst-encoded tasks at stage 0)
 LAM = {'noret': 100, 'ours': 100, 'ours1k': 100, 'ours3k': 100, 'ours10k': 100, 'drift': 0, 'retain': 0}
 MU_B = {'noret': 0, 'ours': 300, 'ours1k': 1000, 'ours3k': 3000, 'ours10k': 10000, 'drift': 0, 'retain': 300}
+# VARIANTS (2026-12-17, not the method until the user approves): fr = free readout in L_rec, en = energy-weighted z in R^B.
+# Arm name = <base><suffix>, e.g. ours1kfr, ours3kfren, noretfr. Diagnosis that motivates them: tools/rb_diag.py (docs/journal.md 2026-12-17).
+VARIANTS = {'': '', 'fr': ' rec_readout=free', 'en': ' rb_z=energy', 'fren': ' rec_readout=free rb_z=energy'}
+
+
+def split_arm(arm):
+    for suf in ('fren', 'fr', 'en'):
+        if arm.endswith(suf) and arm[:-len(suf)] in LAM:
+            return arm[:-len(suf)], suf
+    return arm, ''
 CONTROLS = ('drift', 'retain')
 
 if __name__ == '__main__':
@@ -39,13 +49,14 @@ if __name__ == '__main__':
         for o in a.orthos.split(','):
             for task in (a.only.split(',') if a.only else NEW_TASKS[a.env]):
                 for arm in a.arms.split(','):
-                    if arm in CONTROLS and task != (a.only.split(',') if a.only else NEW_TASKS[a.env])[0]:
+                    if split_arm(arm)[0] in CONTROLS and task != (a.only.split(',') if a.only else NEW_TASKS[a.env])[0]:
                         continue    # lam 0: the task does not matter (the labelled set is unused), one run per (seed, ortho)
                     name = f'rt_{a.env}_o{o}_{arm}_{task}_s{k}'
                     if name in names:
                         continue
-                    cmd = (f'python fb_onetask_tdj.py stage=1 env_name={a.env} checkpoint={pre} tasks={task} lam={LAM[arm]} mu_b={MU_B[arm]} '
-                           f'ortho_coef={o} lr_coef=3 eval_rollouts=0 seed={k} model_dir=models/rt/{a.env}_o{o}/{arm}_{task}_s{k}')
+                    base, suf = split_arm(arm)
+                    cmd = (f'python fb_onetask_tdj.py stage=1 env_name={a.env} checkpoint={pre} tasks={task} lam={LAM[base]} mu_b={MU_B[base]} '
+                           f'ortho_coef={o} lr_coef=3 eval_rollouts=0 seed={k} model_dir=models/rt/{a.env}_o{o}/{arm}_{task}_s{k}' + VARIANTS[suf])
                     subprocess.run([sys.executable, Q, 'add', name, '--time', '0:10:00', '--title',
-                                    f'Reconstruction (tdj), {a.env}, ortho {o}, new task {task}, {arm} (lam {LAM[arm]}, mu_b {MU_B[arm]}), seed {k}',
+                                    f'Reconstruction (tdj), {a.env}, ortho {o}, new task {task}, {arm} (lam {LAM[base]}, mu_b {MU_B[base]}{VARIANTS[suf]}), seed {k}',
                                     '--cmd', cmd], check=True)

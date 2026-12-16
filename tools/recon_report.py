@@ -38,7 +38,7 @@ def main():
         fetch()
     runs = {}
     for f in sorted(glob.glob(os.path.join(ROOT, 'hpc', '.slurm_logs', 'rc_*.out')), key=lambda f: int(re.search(r'_(\d+)\.out$', f).group(1))):
-        m = re.match(r'rc_([wcq])_(noret|ours)_(.+)_s(\d+)\.sh_\d+\.out$', os.path.basename(f))
+        m = re.match(r'rc_([wcq])_(noret|ours|drift)_(.+)_s(\d+)\.sh_\d+\.out$', os.path.basename(f))
         d = re.findall(r'LOGS_FOLDER\s*:\s*\./logs/(\S+)', open(f, errors='ignore').read())
         if not m or not d:
             continue
@@ -59,6 +59,12 @@ def main():
                '| ' + ' | '.join(tasks) + ' |', '|---' * len(tasks) + '|',
                '| ' + ' | '.join(f'{pre[t][0]:.3f} / {prec[t][0]:.2f}' for t in tasks) + ' |', '']
         res[env] = {'tasks': tasks, 'pretrained_eps': {t: pre[t][0] for t in tasks}, 'pretrained_corr': {t: prec[t][0] for t in tasks}, 'arms': {}}
+        dk = [k for k in keys if k[1] == 'drift']
+        if dk:
+            md += [f'Control drift (B stage with lam 0, mu_b 0, {len(dk)} run(s)): change of eps from the pretrained B', '',
+                   '| ' + ' | '.join(tasks) + ' |', '|---' * len(tasks) + '|',
+                   '| ' + ' | '.join(f'{ms([float(runs[k][1][t + "_fresh_eps"]) for k in dk])[0] - pre[t][0]:+.3f}' for t in tasks) + ' |', '']
+            res[env]['drift'] = {t: ms([float(runs[k][1][t + '_fresh_eps']) for k in dk])[0] for t in tasks}
         summ = []
         for arm in ('noret', 'ours'):
             md += [f'### {env}, {arm}: eps after the B stage (bold = the new task; old tasks: change from the pretrained eps)', '',

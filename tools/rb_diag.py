@@ -55,6 +55,7 @@ small = ((Wk[:, :10] ** 2) / ev[:10]).sum(1) / E
 rng = np.random.default_rng(1)
 zs = rng.standard_normal((4096, t.Z_DIM))
 ws = rng.standard_normal((4096, t.Z_DIM)) @ S0               # z = Sigma_old w, w ~ N(0, I)
+zb = B0[rng.choice(N, 4096, replace=False)]                  # z = B_old(s): the goal latents of FB's own z mix
 out = [f'{ENV} ortho {O} seed {K}, N={N}', f'Sigma_old eigenvalues: min {ev[0]:.4f} median {np.median(ev):.4f} max {ev[-1]:.4f} '
        f'(cond {ev[-1] / ev[0]:.1f}); 10 smallest {np.round(ev[:10], 4).tolist()}', '',
        'task: e_k = 1 - eps_0 here | share of e_k in the 10 smallest directions of Sigma_old',
@@ -65,7 +66,7 @@ def rb(zz, M):
     return float(np.mean(np.einsum('bi,ij,bj->b', zz, M, zz) / np.einsum('bi,ij,bj->b', zz, S0i, zz)))
 
 
-paths = sorted(glob.glob(f'models/rt/{ENV}_o{O}/*_s{K}/fb_stage_1_*.pickle'))
+paths = sorted(p for o in O.split(',') for p in glob.glob(f'models/rt/{ENV}_o{o}/*_s{K}/fb_stage_1_*.pickle'))
 for p in paths:
     B1 = feats(b_of(p))
     S1 = B1.T @ B1 / N
@@ -74,8 +75,10 @@ for p in paths:
     M = 0.5 * (M + M.T)
     rho = np.einsum('ki,ij,kj->k', Z, M, Z) / np.einsum('ki,ij,kj->k', Z, S0i, Z)
     ev1 = np.linalg.eigvalsh(S1)
-    run = os.path.basename(os.path.dirname(p))
+    run = os.path.basename(os.path.dirname(os.path.dirname(p))) + '/' + os.path.basename(os.path.dirname(p))
+    prot = [i for i, l in enumerate(labels) if E[i] > 0.3 and f'_{l}_s' not in run]
     out += [f'== {run}: R^B(z~sphere, as trained) {rb(zs, M):.4f} | R^B(w~N(0,I), energy-weighted) {rb(ws, M):.4f} | '
+            f'R^B(z=B_old(s)) {rb(zb, M):.4f} | mean rho over tasks with e>0.3 {np.mean(rho[prot]):.4f} | '
             f'Sigma_new eig {ev1[0]:.3f}..{ev1[-1]:.3f}',
             '   ' + '  '.join(f'{l}:{rho[i]:.2f}/{E[i] * rho[i]:+.2f}' for i, l in enumerate(labels)) + '   (rho_k / predicted d eps)']
 txt = '\n'.join(out)

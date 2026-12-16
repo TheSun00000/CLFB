@@ -147,3 +147,16 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - Next wave: walker s1 (ours1k, ours1ken, ours1kfren, retainen), cheetah s2 (noret, ours1k, ours1ken, ours1kfren, drift, retain, retainen), quadruped s1 (same 7 arms).
 - Walker s1 with the energy z: ours1kfren protected +.051/+.057/+.052/-.059 (crawl/kick_l/olb/run; ours1k +.101/+.128/+.129/-.053), worst task +.08 (jump_any) vs +.22-.25; new-task eps .093/.034/.169/.029. Passes the rule (crawl at the limit). Cheetah s2 confirms s1 (ours1ken/fren protected -.005 +- .001 jump, .000 kick_b, -.03 vel10; ours1k +.12/+.13). Queued walker ours3ken/ours3kfren.
 - Stage-2 (policy) wave pt_ (tools/queue_policy_tdj.py), subagent GO: walker + cheetah s1, cheetah s2; rows pre (pretrained B, W = I), noret, ours1k, ours1kfren; multi_task_frac .25, 200k updates, 5 episodes. Readout rules fixed before results: mean of the last 5 evals; retention judged on the mean return over the other tasks; per-task gaps < ~150 = noise; read the adapter line (singular values, residual) and the step-0 baseline first.
+- mu_b 3k/10k with the energy z: walker 3k = 1k (protected +.05, a floor; 10k blocks crawl, eps .74); quadruped 3k halves the rest (high +.025, up_vel +.05) but slows the new task (high eps .45 vs .37, up_vel .08 vs .03). Quadruped 1k: ours1ken/fren +.04..+.08 vs ours1k +.10..+.15, noret +.13..+.32.
+- Stage-2 (pt_) results, mean of the last 5 evals, "others" = mean return over the other study tasks, change vs the pretrained zero-shot (one seed unless n=2; gaps < ~50 on others / ~150 per task = noise):
+  walker (n=1)  new task end (pre / noret / ours1k / ours1kfren); others change
+    run    386 / 410 / 437 / 429;  -30 / -53 / -3 / -5
+    olb    276 / 230 / 214 / 563;  -47 / -70 / -79 / -47
+    crawl  435 / 770 / 718 / 738;  -49 / -127 / -96 / -67
+    kick_l   9 / 364 /  27 / 196;  -63 / -11 / -40 / -41
+  cheetah (n=2 except noret crawl, ours1k/fren jump: n=1)
+    vel10  353 / 401 / 290 / 300;  -17 / +10 / +16 / +10
+    kick_b 120 / 405 /  82 / 125;  -88 / -85 / -33 / -64
+    jump   238 / 320 / 293 / 307;  -99 / -88 / -47 / +6
+    crawl  222 / 709 / 208 / 496;  -13 / -11 / -64 / -374  (ours1kfren: q_loss diverges 2.1k -> 6.8k in BOTH seeds; no other run does)
+  Reading: F + actor training alone ('pre') already costs 13-99 on the others. The better reconstruction of ours1kfren does not carry over cleanly to returns: walker it keeps the others best on run/olb/crawl and learns olb best, but noret learns kick_l / kick_b / crawl (cheetah) much better; cheetah crawl ours1kfren diverges in stage 2. Suspected cause: with the free readout B gains a genuinely new direction that the old B has no counterpart for, so the adapter W = E[B0 B1^T] Sigma1^-1 is near-singular (min sv .006-.05; .5-.76 for ours1k), the pretrained F (seen through W) cannot represent that part of the reward, and its TD error grows. Noret has an even worse W (median sv .2-.6, residual .75-.9) yet stage 2 is stable there: open.

@@ -123,3 +123,8 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 - Decision (user): stage 1 updates B only, with ortho_coef * orth(B) + lam * L_rec (new reward) + mu_b * R^B (retention). The Q loss, the F / L update, the actor step and mu_q (R^Q) are removed from stage 1.
 - Why: the Q loss used a stop-gradient B (no gradient into B), mu_q was 0, and stage 2 restarts L, F and the actor from the pretrained checkpoint, so stage-1 F / actor training was discarded. It was inherited from fb_continual.py (one joint stage) and from the time mu_q = 0.5 trained F in stage 1. B's gradient is unchanged, so the rt_ seed-1 reconstruction results stay valid (only the random draws differ).
 - Stage 1 no longer runs rollouts (eval_rollouts=0 enforced).
+
+## 2026-12-17: energy-weighted R^B is the method
+- Decision (user): R^B uses z = Sigma_old w, w ~ N(0, I) (old rewards r = B_old^T w weighted by their energy) instead of z uniform on the sphere. `rb_z` default is now `energy` in fb_onetask_tdj.py; `rb_z=sphere` reproduces the earlier runs (queue_recon_tdj.py passes rb_z explicitly). The free readout (`rec_readout=free`) is NOT adopted (default `fixed`).
+- Why: with z on the sphere the cheapest direction to give up is a high-variance one, where the tasks live; the B stage lost exactly the direction the new task shares with the others (tools/rb_diag.py). Energy weighting: cheetah protected d eps ~0.00 (2 seeds) vs +0.12, walker +0.05 vs +0.13, quadruped +0.04..+0.08 vs +0.10..+0.15, new task learned as well (docs/journal.md 2026-12-17).
+- Next (user): stage 2 with the ours1ken B (fixed readout + energy z).

@@ -25,7 +25,7 @@ LAM = {'noret': 100, 'ours': 100, 'ours1k': 100, 'ours3k': 100, 'ours10k': 100, 
 MU_B = {'noret': 0, 'ours': 300, 'ours1k': 1000, 'ours3k': 3000, 'ours10k': 10000, 'drift': 0, 'retain': 300}
 # VARIANTS (2026-12-17, not the method until the user approves): fr = free readout in L_rec, en = energy-weighted z in R^B.
 # Arm name = <base><suffix>, e.g. ours1kfr, ours3kfren, noretfr. Diagnosis that motivates them: tools/rb_diag.py (docs/journal.md 2026-12-17).
-VARIANTS = {'': '', 'fr': ' rec_readout=free', 'en': ' rb_z=energy', 'fren': ' rec_readout=free rb_z=energy'}
+VARIANTS = {'': ' rb_z=sphere', 'fr': ' rec_readout=free rb_z=sphere', 'en': ' rb_z=energy', 'fren': ' rec_readout=free rb_z=energy'}   # explicit: rb_z default is energy since 2026-12-17
 
 
 def split_arm(arm):

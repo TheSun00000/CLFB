@@ -207,8 +207,8 @@ class Method:
     b_decay_steps: int = 0
     rec_readout: str = 'fixed'   # stage 1 L_rec: 'fixed' = (r - B^T w_fit)^2, w_fit = Sigma_old^-1 z_new fixed (default, the method);
                                  # 'free' = least-squares readout on the batch: 1 - c^T Sigma_b^-1 c / E[r^2], c = E[r B] (VARIANT, 2026-12-17)
-    rb_z: str = 'sphere'         # stage 1 R^B: 'sphere' = z uniform on the sphere (default, the method); 'energy' = z = Sigma_old w,
-                                 # w ~ N(0, I): old rewards r = B_old^T w weighted by their energy (VARIANT, 2026-12-17)
+    rb_z: str = 'energy'         # stage 1 R^B: 'energy' = z = Sigma_old w, w ~ N(0, I): old rewards r = B_old^T w weighted by their energy
+                                 # (THE METHOD since 2026-12-17, user decision); 'sphere' = z uniform on the sphere (before 2026-12-17)
 
 
 def main():

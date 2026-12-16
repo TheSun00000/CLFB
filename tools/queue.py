@@ -111,7 +111,9 @@ def cluster_counts():
     c = {'a100': 0, 'v100': 0, 'a100t3': 0}
     for q in out:
         q = q.strip()
-        c['v100' if q == 'qos_gpu-dev' else 'a100t3' if q == T3_QOS else 'a100'] += 1
+        g = {'qos_gpu-dev': 'v100', T3_QOS: 'a100t3', 'qos_gpu_a100-dev': 'a100'}.get(q)
+        if g:                                     # other QoS (e.g. H100 jobs of sibling projects) have their own limits
+            c[g] += 1
     return c
 
 

@@ -36,7 +36,8 @@ Context: docs/onetask_plan.md (Status), docs/journal.md (2026-12-16 entries). Re
    results so far are on fb_pretrain.py models and would have to be redone on the new ones.
 
 Also for your attention (no decision needed):
-- LLM-FB uses the same misaligned quadruped actions (fb_jax.py, fb_llm.py, `action[i]`): its quadruped results are affected.
+- LLM-FB's fb_jax.py and fb_llm.py use the misaligned quadruped actions (`action[i]`), so their quadruped runs are affected (FB 284);
+  fb_tdj.py (the paper's FB, 536) already uses the aligned ones.
   The fix and the checks are in CLFB (tools/check_alignment.py, check_replay.py, check_loader.py; fb_onetask.py / fb_pretrain.py loaders).
 - Still running when I stopped (finish by themselves, nothing to do): the end of the quadruped reconstruction (rp_quadruped_*) and
   pre_o100_{walker,cheetah,quadruped}. Nothing is queued locally; no submission loop is running. Pull the results with

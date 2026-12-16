@@ -356,6 +356,12 @@ if __name__ == '__main__':
 
         dataset_obs     = np.asarray(dataset['observations']).reshape(-1, STATE_DIM)
         dataset_actions = np.asarray(dataset['actions']).reshape(-1, ACTION_DIM)
+        if ENV_NAME == 'quadruped':
+            # ExORL layout (checked 2026-12-16, tools/check_alignment.py): actions[:, 0] = 0 and actions[:, t] led to obs[:, t], so the action of
+            # the transition obs[t] -> obs[t+1] is actions[:, t+1]. The last one of each trajectory is unused (not a transition).
+            _a = dataset_actions.reshape(-1, TRAJECTORY_LEN, ACTION_DIM)
+            assert np.all(_a[:, 0] == 0), 'quadruped: expected actions[:, 0] = 0 (ExORL layout)'
+            dataset_actions = np.concatenate((_a[:, 1:], np.zeros_like(_a[:, :1])), axis=1).reshape(-1, ACTION_DIM)
         dataset_aux     = np.asarray(aux).reshape(dataset_obs.shape[0], -1)
         del dataset, aux
 

@@ -323,28 +323,38 @@ def quadruped_reward(aux, param):        # aux = [torso_velocity(3), torso_uprig
 BENCHMARKS['quadruped'] = [(quadruped_reward, n, n) for n in ('stand', 'walk', 'run', 'jump', 'walk_back', 'side_l', 'on_side', 'high', 'up_vel')]
 
 
+def _state_aligned(phys):
+    """walker / cheetah: the physics aux files describe the NEXT state (phys[:, t] goes with obs[:, t + 1], checked 2026-12-16 with
+    tools/check_alignment.py). Shift them so that aux[t] describes obs[t]; obs[:, 0] has no record and takes phys[:, 0] (1 state in 1000)."""
+    return np.concatenate((phys[:, :1], phys[:, :-1]), axis=1)
+
+
 def load_dataset(env_name):
-    """Returns (observations, actions, aux, trajectory_len, state_dim, action_dim). Walker aux = [vel, upright, height, angmom, obs(24)]."""
+    """Returns (observations, actions, aux, trajectory_len, state_dim, action_dim); aux[i] describes obs[i] in every env, and
+    (obs[i], actions[i], obs[i + 1]) is a transition. Walker aux = [vel, upright, height, angmom, obs(24)]."""
     if env_name == 'cheetah':
         state_dim, action_dim = 17, 6
         dataset = np.load(f'{DATASET_FOLDER}/cheetah_rnd.npy', allow_pickle=True).item()
-        aux = np.concatenate((np.load(f'{DATASET_FOLDER}/aux_cheetah.npy').reshape(10000, 1000, 1),
-                              np.load(f'{DATASET_FOLDER}/angmomentum_aux_cheetah.npy').reshape(10000, 1000, 1),
-                              np.asarray(dataset['observations']).reshape(10000, 1000, 17)), axis=-1)
+        phys = np.concatenate((np.load(f'{DATASET_FOLDER}/aux_cheetah.npy').reshape(10000, 1000, 1),
+                               np.load(f'{DATASET_FOLDER}/angmomentum_aux_cheetah.npy').reshape(10000, 1000, 1)), axis=-1)
+        aux = np.concatenate((_state_aligned(phys), np.asarray(dataset['observations']).reshape(10000, 1000, 17)), axis=-1)
     elif env_name == 'quadruped':           # 10000 trajectories of 1001 states
         state_dim, action_dim = 78, 12
         dataset = np.load(f'{DATASET_FOLDER}/quadruped_rnd_without_physics.npy', allow_pickle=True).item()
         o = np.asarray(dataset['observations']).reshape(-1, state_dim)
         aux = np.concatenate((np.asarray(np.load(f'{DATASET_FOLDER}/aux_quadruped.npy', allow_pickle=True)).reshape(o.shape[0], -1), o),
-                             axis=-1).astype(np.float32)
-        actions = np.asarray(dataset['actions']).reshape(-1, action_dim)
+                             axis=-1).astype(np.float32)        # aux_quadruped[t] already describes obs[t]
+        # ExORL layout: actions[:, 0] = 0 and actions[:, t] led to obs[:, t]; the action of the transition obs[t] -> obs[t+1] is actions[:, t+1]
+        a = np.asarray(dataset['actions']).reshape(-1, 1001, action_dim)
+        assert np.all(a[:, 0] == 0), 'quadruped: expected actions[:, 0] = 0 (ExORL layout)'
+        actions = np.concatenate((a[:, 1:], np.zeros_like(a[:, :1])), axis=1).reshape(-1, action_dim)   # last one unused (not a transition)
         return o, actions, aux, 1001, state_dim, action_dim
     else:
         state_dim, action_dim = 24, 6
         dataset = np.load(f'{DATASET_FOLDER}/walker_rnd.npy', allow_pickle=True).item()
-        aux = np.concatenate((np.load(f'{DATASET_FOLDER}/aux_walker.npy').reshape(10000, 1000, 3),
-                              np.load(f'{DATASET_FOLDER}/angmomentum_aux_walker.npy').reshape(10000, 1000, 1),
-                              np.asarray(dataset['observations']).reshape(10000, 1000, 24)), axis=-1).astype(np.float32)
+        phys = np.concatenate((np.load(f'{DATASET_FOLDER}/aux_walker.npy').reshape(10000, 1000, 3),
+                               np.load(f'{DATASET_FOLDER}/angmomentum_aux_walker.npy').reshape(10000, 1000, 1)), axis=-1)
+        aux = np.concatenate((_state_aligned(phys), np.asarray(dataset['observations']).reshape(10000, 1000, 24)), axis=-1).astype(np.float32)
     obs = np.asarray(dataset['observations']).reshape(-1, state_dim)
     actions = np.asarray(dataset['actions']).reshape(-1, action_dim)
     return obs, actions, np.asarray(aux).reshape(obs.shape[0], -1), 1000, state_dim, action_dim

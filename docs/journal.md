@@ -177,3 +177,15 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - User: stage 2 on uniform z only (multi_task_frac=0), adopted as default if the numbers match the 25% runs. Wave pt_*ru_ (suffix u, tools/queue_policy_tdj.py --mtf 0): walker all 4 rows x 4 tasks x 2 seeds; cheetah s1 vel10 + kick_b all rows; the rest of cheetah and quadruped s1 ours1kenru only (user cut the wave to "ours with energy" after "why 80 jobs").
   Rule fixed BEFORE the results: uniform is the default if the paired difference (u - 25%) on ours1kenr is within the seed spread, about 50 on others and about 100 on the new task.
 - Check of the "task selection by eps" idea on the existing 25% runs: eps0 of the pretrained B does NOT predict the stage-2 gain of ours over prer. walker olb eps0 .84 -> gain -21; cheetah kick_b .64 -> +2; quadruped up_vel .44 -> +390, side_l .28 -> +112. Stage 1 brings every new task to eps .01-.25 (all arms), yet on cheetah kick_b ours stays at prer (149 vs 147) while noretr gets 405 with the same eps. So where ours fails it is a stage-2 bottleneck, not B. Idea dropped until stage 2 is understood.
+- Uniform-z wave result (pt_*ru_, paired with the 25% runs; new task / others change vs zero-shot):
+    walker (8 pairs): prer 346->296 / +3->+13; noretr 450->292 / -48->-58; ours1kr 381->282 / -9->-13; ours1kenr 407->290 (-117, 3/8) / +9->+14
+    cheetah ours1kenr (8 pairs): 312->238 (-74) / -45->+10 (+55, 7/8); quadruped ours1kenr (4 tasks, s1): 513->402 (-111, 0/4) / +45->+35
+    Per task ours1kenr: walker crawl 724->314, cheetah crawl 464->268, quadruped up_vel 625->312 (the B-stage wins all vanish).
+  Reading: with uniform z the new task is not learned beyond the pretrained-B row (walker: all four rows 282-296); the others are kept as well or slightly better.
+  By the rule fixed before the results (new-task gap <= ~100), uniform is NOT "the same numbers" on walker and quadruped (borderline on cheetah).
+- s2_diag (tools/s2_diag.py, reviewed; walker s1-2, cheetah s1-2, quadruped s1): the stage-2 input for the task latent, W z1, is the zero-shot latent
+  for EVERY arm (cos 0.985-1.000): by construction r_old(W z) = projection of r_new(z) on span(B0), and r_new(z1) ~ r_k. So the networks always see
+  the new task as its zero-shot version; the new task is learned only by retraining F / actor at that input (which the 25% task z does directly).
+  Gain of W along the task's new direction (g_new / median sv): noret 0.8-2.5, ours1k (sphere) 0.5-1.0, ours1ken (energy) 0.04-0.11 on walker and
+  cheetah (energy z gives up exactly the low-variance direction the new task then uses, and W nearly kills it), 0.7-0.85 on quadruped.
+  g_new does not predict the gain alone: ours1ken walker crawl learns (724) with g_new 0.05, ours1k cheetah kick_b does not (123) with 0.67.

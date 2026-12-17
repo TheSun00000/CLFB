@@ -189,3 +189,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Gain of W along the task's new direction (g_new / median sv): noret 0.8-2.5, ours1k (sphere) 0.5-1.0, ours1ken (energy) 0.04-0.11 on walker and
   cheetah (energy z gives up exactly the low-variance direction the new task then uses, and W nearly kills it), 0.7-0.85 on quadruped.
   g_new does not predict the gain alone: ours1ken walker crawl learns (724) with g_new 0.05, ours1k cheetah kick_b does not (123) with 0.67.
+- Stage-2 default: subagent decision for the user = keep multi_task_frac 0.25 (docs/decisions.md). Sensitivity, walker ours1kenr, 8 pairs (4 tasks x 2 seeds),
+  new task / others change vs zero-shot: p=0 290 / +14; p=0.1 330 / +8 (paired vs 0.25: -76, 0/8 wins); p=0.25 407 / +9; p=0.5 442 / -10.
+  Per task p = 0.1 / 0.25 / 0.5: crawl 659 / 724 / 736, kick_l 40 / 159 / 242, olb 213 / 313 / 348, run 410 / 432 / 440.
+  Reading: a smooth trade-off, the new task rises with p and the others fall slightly (within the ~50 noise up to 0.5). 0.25 is not a knife-edge.

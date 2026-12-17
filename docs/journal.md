@@ -193,3 +193,14 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   new task / others change vs zero-shot: p=0 290 / +14; p=0.1 330 / +8 (paired vs 0.25: -76, 0/8 wins); p=0.25 407 / +9; p=0.5 442 / -10.
   Per task p = 0.1 / 0.25 / 0.5: crawl 659 / 724 / 736, kick_l 40 / 159 / 242, olb 213 / 313 / 348, run 410 / 432 / 440.
   Reading: a smooth trade-off, the new task rises with p and the others fall slightly (within the ~50 noise up to 0.5). 0.25 is not a knife-edge.
+- 3-seed table (reviewer GO: rows prer / noretr / ours1kenr, s2_ridge=auto, p=0.25, 5 episodes; walker + cheetah s1-3, quadruped s1-3; 12 paired
+  (task, seed) per env; zero-shot reference = plain pre step 0, or the zs5 runs (pretrained, W=I, 5 episodes) for seeds without a pre run; the zs runs
+  with 1 episode are a mistake (num_evals = episodes) and are ignored by the report).
+    walker:    new zs 272 -> prer 369 / noretr 454 / ours 401;  others 584 -> 570 / 512 / 574
+    cheetah:   new zs 195 -> prer 257 / noretr 440 / ours 312;  others 516 -> 481 / 469 / 483
+    quadruped: new zs 339 -> prer 343 / noretr 562 / ours 539;  others 503 -> 555 / 526 / 556
+  Paired ours - prer (mean ± SE, n=12): new +32±36 / +55±36 / +195±51 (12/12) ; others +4±7 / +2±17 / +2±7.
+  Paired ours - noretr: new -53±33 / -128±45 / -24±23 ; others +62±13 / +14±11 / +30±11.
+  Reading: ours keeps the others as well as not updating B (within ±17) and clearly better than noret on walker and quadruped (cheetah +14±11,
+  weak); ours beats prer on the new task clearly only on quadruped, suggestively on cheetah (10/12), not on walker. noret learns the new task best,
+  significantly on cheetah.

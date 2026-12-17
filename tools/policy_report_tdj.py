@@ -14,7 +14,7 @@ REMOTE = 'jz:/lustre/fswork/projects/rech/vcj/uyo96iu/CLFB/'
 SSH = 'ssh -o BatchMode=yes -o ConnectTimeout=15'
 OUT = os.path.join(ROOT, 'hpc', 'policy')
 PAT = re.compile(r'pt_(walker|cheetah|quadruped)_([a-z0-9]+)_(.+)_s(\d+)\.sh_(\d+)\.out$')
-ROWS = ['pre', 'prer', 'noret', 'noretr', 'ours1kr', 'ours1k', 'ours1ken', 'ours1kenr', 'ours1kenr0', 'ours1kfren', 'ours1kfrenr', 'preru', 'noretru', 'ours1kru', 'ours1kenru']
+ROWS = ['pre', 'prer', 'noret', 'noretr', 'ours1kr', 'ours1k', 'ours1ken', 'ours1kenr', 'ours1kenr0', 'ours1kfren', 'ours1kfrenr', 'preru', 'noretru', 'ours1kru', 'ours1kenru', 'ours1kenrm0p1', 'ours1kenrm0p5']
 LF = re.compile(r'LOGS_FOLDER\s*:\s*\./logs/(\S+)')
 
 
@@ -103,7 +103,7 @@ def main():
             per_run[(task, seed, row)] = (endv[task], st.mean(endv[l] for l in oth) - st.mean(float(zs[l + '_mean']) for l in oth))
         rws = sorted({k[2] for k in per_run}, key=lambda r: ROWS.index(r) if r in ROWS else 99)
         ref = 'ours1kenr' if 'ours1kenr' in rws else None
-        for group in (['prer', 'noretr', 'ours1kr', 'ours1kenr'], ['preru', 'noretru', 'ours1kru', 'ours1kenru'],
+        for group in (['prer', 'noretr', 'ours1kr', 'ours1kenr'], ['preru', 'noretru', 'ours1kru', 'ours1kenru', 'ours1kenrm0p1', 'ours1kenrm0p5'],
                       ['pre', 'noret', 'ours1k', 'ours1ken']):
             g = [r for r in group if r in rws]
             keys = [(t, sd) for (t, sd, r) in per_run if r == g[0]] if g else []
@@ -118,10 +118,10 @@ def main():
                 wo = sum(per_run[(t, sd, r)][1] > per_run[(t, sd, g[-1])][1] for t, sd in keys)
                 wn = sum(per_run[(t, sd, r)][0] > per_run[(t, sd, g[-1])][0] for t, sd in keys)
                 lines.append(f'| {r} | {st.mean(nw):.0f} | {st.mean(ot):+.0f} | {"—" if r == g[-1] else f"{wo}/{len(keys)} / {wn}/{len(keys)}"} |')
-        pairs = [(r, r + 'u') for r in ('prer', 'noretr', 'ours1kr', 'ours1kenr') if r in rws and r + 'u' in rws]
+        pairs = [(r, r + x) for x in ('u', 'm0p1', 'm0p5') for r in ('prer', 'noretr', 'ours1kr', 'ours1kenr') if r in rws and r + x in rws]
         if pairs:   # multi_task_frac 0.25 (r) vs uniform z only (ru), paired by (task, seed)
-            lines += ['', 'Task z 25% (row) vs uniform z only (row + u), paired (task, seed): mean of each, paired difference u - row, '
-                      'u wins out of n.', '', '| row | n | new: 25% -> uniform (diff, u wins) | others change: 25% -> uniform (diff, u wins) |',
+            lines += ['', 'Task z 25% (row) vs another multi_task_frac (suffix u = 0, m0p1 = 0.1, m0p5 = 0.5), paired (task, seed): mean of each, paired '
+                      'difference other - row, other wins out of n.', '', '| row -> other | n | new: 25% -> other (diff, wins) | others change: 25% -> other (diff, wins) |',
                       '|---|---|---|---|']
             for r, ru in pairs:
                 ks = [(t, sd) for (t, sd, x) in per_run if x == r and (t, sd, ru) in per_run]
@@ -131,7 +131,7 @@ def main():
                 b = [per_run[(t, sd, ru)] for t, sd in ks]
                 cell = lambda i: (f'{st.mean(x[i] for x in a):.0f} -> {st.mean(x[i] for x in b):.0f} '
                                   f'({st.mean(y[i] - x[i] for x, y in zip(a, b)):+.0f}, {sum(y[i] > x[i] for x, y in zip(a, b))}/{len(ks)})')
-                lines.append(f'| {r} | {len(ks)} | {cell(0)} | {cell(1)} |')
+                lines.append(f'| {r} -> {ru} | {len(ks)} | {cell(0)} | {cell(1)} |')
         lines += ['', 'Per task, end (mean of the last 5 evals; mean over seeds). Columns = new task / row.', '']
         cols = list(per_task)
         lines.append('| task | ' + ' | '.join(f'{t} {r}' for t, r in cols) + ' |')

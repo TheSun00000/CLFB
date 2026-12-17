@@ -132,3 +132,12 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 ## 2026-12-17: working rules on experiments (user)
 - Experiments the user asks for are run as asked, without the subagent review. Only experiments Claude proposes itself go to the subagent reviewer.
 - Size an experiment to the question: the smallest set of runs that answers it, larger waves only after a first answer (user, on the 80-job uniform-z wave: "why 80 jobs").
+
+## 2026-12-17: stage 2 keeps multi_task_frac = 0.25 (uniform z rejected; decided by the subagent reviewer for the user)
+- Uniform z (multi_task_frac 0) fails the rule fixed before the results: ours1kenr new task -117 (walker), -111 (quadruped), -74 (cheetah); with uniform z
+  every walker row ends at 282-296 on the new task, i.e. updating B no longer helps. Others: same or slightly better (cheetah +55).
+- Framing for the paper: the stage-2 z distribution = the pretraining prior (uniform sphere) mixed with the latents of the tasks given so far
+  (z_k = normalized E[r_k B]), weight p = 0.25. Over a sequence of tasks: latent replay of {z_1..z_K}. Same idea as FB pretraining's mix of uniform and
+  B-derived z.
+- Sensitivity check queued: walker ours1kenr with p = 0.1 and 0.5 (2 seeds x 4 tasks).
+- To review (user).

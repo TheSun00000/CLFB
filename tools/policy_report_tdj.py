@@ -71,12 +71,12 @@ def main():
                   '|---|---|---|---|---|---|---|']
         per_task = {}
         for task in sorted({k[1] for k in sub}):
-            for row in sorted({k[2] for k in sub if k[1] == task}, key=lambda r: ROWS.index(r) if r in ROWS else 99):
+            for row in sorted({k[2] for k in sub if k[1] == task and k[2] != 'zs'}, key=lambda r: ROWS.index(r) if r in ROWS else 99):
                 ks = [k for k in sub if k[1] == task and k[2] == row]
                 vals = {'new': [], 'oth': [], 'd': []}
                 for k in ks:
                     rows, ad = sub[k]
-                    pre = sub.get((env, task, 'pre', k[3]))
+                    pre = sub.get((env, task, 'pre', k[3])) or next((v for kk, v in sub.items() if kk[2] == 'zs' and kk[3] == k[3]), None)
                     zs_row = (pre[0] if pre else rows)[0]
                     last = rows[-5:]
                     endv = {l: st.mean(float(r[l + '_mean']) for r in last) for l in labels}
@@ -93,8 +93,8 @@ def main():
         # Row summary over the paired runs (task, seed) where every row of the comparison exists (rule: docs/journal.md 2026-12-17)
         per_run = {}
         for (e, task, row, seed), (rows, _) in sub.items():
-            pre = sub.get((env, task, 'pre', seed))
-            if pre is None:
+            pre = sub.get((env, task, 'pre', seed)) or next((v for kk, v in sub.items() if kk[2] == 'zs' and kk[3] == seed), None)
+            if pre is None or row == 'zs':
                 continue
             zs = pre[0][0]
             last = rows[-5:]
@@ -103,7 +103,7 @@ def main():
             per_run[(task, seed, row)] = (endv[task], st.mean(endv[l] for l in oth) - st.mean(float(zs[l + '_mean']) for l in oth))
         rws = sorted({k[2] for k in per_run}, key=lambda r: ROWS.index(r) if r in ROWS else 99)
         ref = 'ours1kenr' if 'ours1kenr' in rws else None
-        for group in (['prer', 'noretr', 'ours1kr', 'ours1kenr'], ['preru', 'noretru', 'ours1kru', 'ours1kenru', 'ours1kenrm0p1', 'ours1kenrm0p5'],
+        for group in (['prer', 'noretr', 'ours1kenr'], ['prer', 'noretr', 'ours1kr', 'ours1kenr'], ['preru', 'noretru', 'ours1kru', 'ours1kenru', 'ours1kenrm0p1', 'ours1kenrm0p5'],
                       ['pre', 'noret', 'ours1k', 'ours1ken']):
             g = [r for r in group if r in rws]
             keys = [(t, sd) for (t, sd, r) in per_run if r == g[0]] if g else []

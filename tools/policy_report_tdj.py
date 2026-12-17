@@ -71,12 +71,12 @@ def main():
                   '|---|---|---|---|---|---|---|']
         per_task = {}
         for task in sorted({k[1] for k in sub}):
-            for row in sorted({k[2] for k in sub if k[1] == task and k[2] != 'zs'}, key=lambda r: ROWS.index(r) if r in ROWS else 99):
+            for row in sorted({k[2] for k in sub if k[1] == task and k[2] not in ('zs', 'zs5')}, key=lambda r: ROWS.index(r) if r in ROWS else 99):
                 ks = [k for k in sub if k[1] == task and k[2] == row]
                 vals = {'new': [], 'oth': [], 'd': []}
                 for k in ks:
                     rows, ad = sub[k]
-                    pre = sub.get((env, task, 'pre', k[3])) or next((v for kk, v in sub.items() if kk[2] == 'zs' and kk[3] == k[3]), None)
+                    pre = sub.get((env, task, 'pre', k[3])) or next((v for kk, v in sub.items() if kk[2] == 'zs5' and kk[3] == k[3]), None)
                     zs_row = (pre[0] if pre else rows)[0]
                     last = rows[-5:]
                     endv = {l: st.mean(float(r[l + '_mean']) for r in last) for l in labels}
@@ -93,8 +93,8 @@ def main():
         # Row summary over the paired runs (task, seed) where every row of the comparison exists (rule: docs/journal.md 2026-12-17)
         per_run = {}
         for (e, task, row, seed), (rows, _) in sub.items():
-            pre = sub.get((env, task, 'pre', seed)) or next((v for kk, v in sub.items() if kk[2] == 'zs' and kk[3] == seed), None)
-            if pre is None or row == 'zs':
+            pre = sub.get((env, task, 'pre', seed)) or next((v for kk, v in sub.items() if kk[2] == 'zs5' and kk[3] == seed), None)
+            if pre is None or row in ('zs', 'zs5'):
                 continue
             zs = pre[0][0]
             last = rows[-5:]

@@ -11,6 +11,11 @@ fixed hyper-parameters are those of fb_tdj.py, so that the pretrained checkpoint
   stage=2  F + actor stage: B frozen (= B of b_checkpoint, else the pretrained B), L, F and the actor are the pretrained nets seen through
            the adapter W = E[B0 B1^T] Sigma_1^-1: pi'(s,z) = pi(L(s), sphere(W z)), F'(s,a,z) = W^T F(L(s), a, sphere(W z)).
            z = the task latent with probability multi_task_frac, else uniform on the sphere. Writes <model_dir>/fb_multi.pickle.
+           s2_loss=q (default): F trained by the scalar TD loss on F'^T z with the implicit reward B^T Sigma_1^-1 z.
+           s2_loss=fb (2026-12-18, user): F trained by fb_tdj.py's FB measure loss on M = F'(s,a,z)^T B(s') (B frozen, no orth term,
+           no Q loss; q_loss is still logged as a diagnostic). s2_train_w=1: the adapter W is a parameter of the F group (initialised at
+           the least-squares W, target network by EMA like F), so F' and the actor can use the directions W shrinks; the actor's loss does
+           not move W. B is never updated in stage 2.
 
 Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
   networks      left encoder L: Linear 256 -> sqrt(d) normalize. F: 2 parallel members, embeddings (L(s),a) and (L(s),z), 1 x 1024 -> 50;
@@ -26,7 +31,7 @@ Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tas
 
 Flags: stage env_name(walker|cheetah|quadruped) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
 lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
-eval_rollouts bench(all|study) n_episodes.
+eval_rollouts bench(all|study) n_episodes s2_ridge s2_loss(q|fb) s2_train_w(0|1).
 Logs: ./logs/<time>_TDJonetask-<env>-<task|eval>-s<stage>/ {eval_log.csv, training_log.csv, info.txt, task_corr.csv (stage 0)}.
 """
 import os
@@ -69,7 +74,7 @@ N_EST, N_BIG, REC_BS, EVAL_N, SCAN_LENGTH, RIDGE = 4096, 50_000, 4096, 10_000, 1
 
 TRAIN_METRICS = ['q_loss', 'orth_loss', 'orth_loss_diag', 'orth_loss_offdiag', 'orth_l2', 'F1', 'B_norm', 'z_norm', 'next_Q', 'q_reward',
                  'b_cov_eig_min', 'b_cov_eig_max', 'actor_loss', 'q', 'total_loss', 'new_reward_unexplained_fraction_training',
-                 'old_rewards_lost_fraction', 'old_rewards_value_change']
+                 'old_rewards_lost_fraction', 'old_rewards_value_change', 'fb_loss', 'fb_diag', 'fb_offdiag', 'W_rel_change']
 
 BENCHMARKS = {
     'walker': ot.BENCHMARKS['walker'] + [(walker_llmfb_reward, n, n) for n in WALKER_NEW + WALKER_NEW2],
@@ -250,6 +255,10 @@ def main():
     # the pretrained one; 2026-12-17: a B stage that leaves a zero-variance direction gave W a singular value of 131 and a collapsed policy);
     # a number = that rho.
     S2_RIDGE = str(kwargs.get('s2_ridge', 'none'))
+    S2_LOSS = str(kwargs.get('s2_loss', 'q'))           # stage 2: 'q' (scalar TD on F'^T z) | 'fb' (FB measure loss, B frozen)
+    S2_TRAIN_W = bool(int(kwargs.get('s2_train_w', 0)))  # stage 2: the adapter W is trained with F (1) or fixed (0)
+    assert S2_LOSS in ('q', 'fb')
+    assert STAGE == 2 or ('s2_loss' not in kwargs and 's2_train_w' not in kwargs), 's2_loss / s2_train_w are stage-2 flags'
 
     method = Method(stage=STAGE)
     for key, typ in (('lam', float), ('mu_b', float), ('ortho_coef', float), ('multi_task_frac', float),
@@ -489,8 +498,14 @@ def main():
     OFF_DIAG = 1.0 - jnp.eye(BS)
     N_OFF = OFF_DIAG.sum()
 
+    F_KEYS = ('left', 'f', 'W') if S2_TRAIN_W else ('left', 'f')   # F optimizer group; 'W' only in stage 2 with s2_train_w=1
+    T_KEYS = ('left', 'f', 'b', 'W') if S2_TRAIN_W else ('left', 'f', 'b')
+
+    def W_of(params, sd_W):
+        return params['W'] if S2_TRAIN_W else sd_W
+
     def make_state(params, target, key):
-        fp = {k: params[k] for k in ('left', 'f')}
+        fp = {k: params[k] for k in F_KEYS}
         return TrainState(params=params, target=target, key=key, steps=jnp.zeros((), jnp.int32),
                           opt_state={'f': opt['f'].init(fp), 'b': opt['b'].init(params['b']), 'actor': opt['actor'].init(params['actor'])})
 
@@ -510,7 +525,7 @@ def main():
         return optax.apply_updates(ts.params['actor'], up), os_a, {'actor_loss': loss, 'q': q}
 
     def finish(ts, params, os_f, os_b, os_a, key):
-        target = {k: jax.tree_util.tree_map(lambda x, y: TAU * x + (1 - TAU) * y, params[k], ts.target[k]) for k in ('left', 'f', 'b')}
+        target = {k: jax.tree_util.tree_map(lambda x, y: TAU * x + (1 - TAU) * y, params[k], ts.target[k]) for k in T_KEYS}
         return ts.replace(params=params, target=target, opt_state={'f': os_f, 'b': os_b, 'actor': os_a}, key=key, steps=ts.steps + 1)
 
     def update_stage1(ts, rb, sd):
@@ -569,6 +584,7 @@ def main():
                           steps=ts.steps + 1), metrics
 
     def update_stage2(ts, rb, sd):
+        """B frozen. F (with L, and W if s2_train_w) by the scalar Q loss (s2_loss=q) or the FB measure loss (s2_loss=fb), then the actor."""
         m, d = method, Z_DIM
         key, kb, kn, ka, kr, ku = jax.random.split(ts.key, 6)
         obs, action, next_obs = sample_batch(rb, kb)
@@ -576,21 +592,35 @@ def main():
         metrics = {k: jnp.full((), jnp.nan, jnp.float32) for k in TRAIN_METRICS}
         z = jax.lax.stop_gradient(jnp.where(jax.random.uniform(ku, (BS, 1)) < m.multi_task_frac, sd.z_task[None, :],
                                             sphere(jax.random.normal(kr, (BS, d)))))
-        reward = jax.lax.stop_gradient(((B(p['b'], next_obs) @ sd.sigma_inv) * z).sum(-1))
+        B_next = jax.lax.stop_gradient(B(p['b'], next_obs))          # frozen B (target b = b in stage 2)
+        reward = jax.lax.stop_gradient(((B_next @ sd.sigma_inv) * z).sum(-1))
+        W_on, W_tg = W_of(p, sd.W), W_of(ts.target, sd.W)
         next_h = L(ts.target['left'], next_obs)
-        next_a = jax.lax.stop_gradient(truncated_normal(actor_apply(p['actor'], next_h, sphere(z @ sd.W.T)), kn))
-        next_Q = jax.lax.stop_gradient((Fs_ad(ts.target['f'], next_h, z, next_a, sd.W) * z).sum(-1).mean(0))
+        next_a = jax.lax.stop_gradient(truncated_normal(actor_apply(p['actor'], next_h, sphere(z @ W_on.T)), kn))
+        target_F = jax.lax.stop_gradient(Fs_ad(ts.target['f'], next_h, z, next_a, W_tg))     # (P, BS, d)
+        next_Q = (target_F * z).sum(-1).mean(0)
         target_Q = jax.lax.stop_gradient(reward + DISCOUNT * next_Q)
+        target_M = jax.lax.stop_gradient(jnp.einsum('pbd,cd->pbc', target_F, B_next).mean(0))   # fb_tdj.py: mean over the members
 
-        def q_loss_fn(fp):
-            Fm = Fs_ad(fp['f'], L(fp['left'], obs), z, action, sd.W)
-            return (((Fm * z).sum(-1) - target_Q) ** 2).mean(-1).sum(0)
-        fparams = {k: p[k] for k in ('left', 'f')}
-        q_loss, g_f = jax.value_and_grad(q_loss_fn)(fparams)
+        def loss_fn(fp):
+            Fm = Fs_ad(fp['f'], L(fp['left'], obs), z, action, W_of(fp, sd.W))
+            q_loss = (((Fm * z).sum(-1) - target_Q) ** 2).mean(-1).sum(0)
+            if S2_LOSS == 'q':
+                return q_loss, {'q_loss': q_loss}
+            diff = jnp.einsum('pbd,cd->pbc', Fm, B_next) - DISCOUNT * target_M                     # = fb_tdj.py's fb_loss_fn, no orth
+            fb_offdiag = 0.5 * ((diff * OFF_DIAG) ** 2).sum() / N_OFF
+            fb_diag = -jnp.diagonal(diff, axis1=1, axis2=2).mean() * diff.shape[0]
+            fb = fb_offdiag + fb_diag
+            return fb, {'q_loss': jax.lax.stop_gradient(q_loss), 'fb_loss': fb, 'fb_diag': fb_diag, 'fb_offdiag': fb_offdiag}
+        fparams = {k: p[k] for k in F_KEYS}
+        (loss, lm), g_f = jax.value_and_grad(loss_fn, has_aux=True)(fparams)
         up_f, os_f = opt['f'].update(g_f, ts.opt_state['f'], fparams)
         fparams = optax.apply_updates(fparams, up_f)
-        actor_p, os_a, am = actor_step(ts, fparams, obs, z, sd.W, ka)
-        metrics.update({'q_loss': q_loss, 'next_Q': next_Q.mean(), 'q_reward': reward.mean(), 'total_loss': q_loss})
+        W_new = jax.lax.stop_gradient(W_of(fparams, sd.W))
+        actor_p, os_a, am = actor_step(ts, fparams, obs, z, W_new, ka)
+        metrics.update(lm)
+        metrics.update({'next_Q': next_Q.mean(), 'q_reward': reward.mean(), 'total_loss': loss,
+                        'W_rel_change': jnp.linalg.norm(W_new - sd.W) / jnp.linalg.norm(sd.W)})
         metrics.update(am)
         return finish(ts, {**fparams, 'b': p['b'], 'actor': actor_p}, os_f, ts.opt_state['b'], os_a, key), metrics
 
@@ -656,16 +686,27 @@ def main():
     W = jnp.asarray(W_np, dtype=jnp.float32)
     params = {**pre_params, 'b': B1}
     target = {'left': pre_target['left'], 'f': pre_target['f'], 'b': B1}
+    if S2_TRAIN_W:
+        params['W'], target['W'] = W, W
     ts = make_state(params, target, jax.random.PRNGKey(SEED))
     sigma_inv = sigma_inv_of(B1) if S2_RIDGE == 'none' else jnp.asarray(np.linalg.inv(S1_np + rho * np.eye(Z_DIM)), dtype=jnp.float32)
     lab_obs, lab_r, m2 = labeled_set(seed_offset=2)
     z_run = jnp.mean(lab_r[:, None] * b_apply(B1, lab_obs), axis=0)
     sd = StageData(old=None, sigma_inv=sigma_inv, lab_obs=lab_obs, lab_r=lab_r, w_fit=jnp.zeros(Z_DIM), z_task=sphere(z_run), W=W)
+    print(f'stage 2: s2_loss={S2_LOSS}, s2_train_w={int(S2_TRAIN_W)}, multi_task_frac={method.multi_task_frac}')
     if EVAL_BASELINE:
         run_eval(ts.params, W, 0, 'baseline')
-    ts = train(ts, sd, lambda t, step: run_eval(t.params, W, step, 'mid'))
-    save(ts, f'{MODEL_DIR}/fb_multi.pickle', W=W)
-    run_eval(ts.params, W, STEPS, 'end')
+    ts = train(ts, sd, lambda t, step: run_eval(t.params, W_of(t.params, W), step, 'mid'))
+    W_end = W_of(ts.params, W)
+    if S2_TRAIN_W:
+        sv_end = np.linalg.svd(np.asarray(W_end, dtype=np.float64), compute_uv=False)
+        msg = (f'trained adapter at the end: singular values min {sv_end.min():.4f} median {np.median(sv_end):.4f} max {sv_end.max():.4f}; '
+               f'|W - W_init| / |W_init| = {float(jnp.linalg.norm(W_end - W) / jnp.linalg.norm(W)):.4f}')
+        print(msg)
+        with open(f'{LOGS_FOLDER}/info.txt', 'a') as file:
+            file.write(msg + '\n')
+    save(ts, f'{MODEL_DIR}/fb_multi.pickle', W=W_end)
+    run_eval(ts.params, W_end, STEPS, 'end')
 
 
 if __name__ == '__main__':

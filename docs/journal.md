@@ -204,3 +204,14 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Reading: ours keeps the others as well as not updating B (within ±17) and clearly better than noret on walker and quadruped (cheetah +14±11,
   weak); ours beats prer on the new task clearly only on quadruped, suggestively on cheetah (10/12), not on walker. noret learns the new task best,
   significantly on cheetah.
+
+## 2026-12-18
+- User: the goal is to truly represent the new reward (B and F / actor), not to fine-tune on it. Stage 2 must work on uniform z; p = 0.25 is a
+  reference only (decisions.md 2026-12-18). The uniform-z gap is treated as a training issue of F / actor.
+- fb_onetask_tdj.py stage 2: s2_loss=fb (fb_tdj.py's FB measure loss on F'(s,a,z)^T B(s'), B frozen, no orth, no Q loss; q_loss still logged)
+  and s2_train_w=1 (adapter W trained in the F group, EMA target; the actor does not move W). Defaults unchanged (q, 0). New CSV columns
+  fb_loss, fb_diag, fb_offdiag, W_rel_change. Not run yet: no local JAX, and the cluster is closed.
+- Queued (user asked, no reviewer): walker s1, ours1ken B (pre for prerufb), s2_ridge=auto, multi_task_frac=0, 4 tasks each:
+  prerufb, ours1kenrufb, ours1kenrufbw (trained W), ours1kenrufbx3 (600k updates). Baselines = existing preru / ours1kenru s1 (Q loss).
+- Jean Zay and DALIA closed (security vulnerabilities, no reopening date; running jobs continue). Submit with `python tools/queue.py submit`
+  once ssh works again; no launchd timer is installed on the Mac.

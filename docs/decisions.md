@@ -141,3 +141,11 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
   B-derived z.
 - Sensitivity check queued: walker ours1kenr with p = 0.1 and 0.5 (2 seeds x 4 tasks).
 - To review (user).
+
+## 2026-12-18: the target is stage 2 on uniform z; p = 0.25 is not the method (user, overrides the 2026-12-17 reviewer decision)
+- Setting (user): after deployment a pretrained FB sees one reward. The goal is not to fine-tune on it but to update the system so that the reward is truly
+  represented (B spans it and F / actor give its policy) without losing the rewards the FB already represents. Spending 25% of the z on the new task is
+  task fine-tuning, not representation.
+- Stage 2 should train F and the actor on uniform z (the pretraining prior); the target is that this recovers the new task. The uniform-z gap
+  (walker new task 282-296 in every row) is treated as a training issue of F / actor, to be fixed, not as a reason to keep p = 0.25.
+- p = 0.25 runs stay in the record as a reference (task-specific fine-tuning), not as the method.

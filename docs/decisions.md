@@ -154,3 +154,7 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 - Decision: stage 2 may draw z as the pretraining does: half uniform on the sphere, half B(next_obs) with the new B (`s2_goal_frac=0.5`, default 0).
 - Why: the 2026-12-18 target "uniform z (the pretraining prior)" left out the B(next_obs) half of that prior. It uses no latent of the new task.
 - Status: hypothesis, 8 walker jobs (docs/journal.md 2026-12-29); not adopted as the method yet.
+
+## 2026-12-29: H100 allowed, H100 dev first (user; replaces "never H100" of 2026-12-16)
+- Training jobs go to H100 dev when possible, overflow to qos_gpu_h100-t3 (`tools/queue.py`, default `--gpu h100`); eval-only jobs stay on V100 dev.
+- Allocation on 2026-12-29 (idracct, project total, until 2027-03-22): H100 3959 of 5000 h used, A100 638 of 2000 h.

@@ -58,5 +58,5 @@ Readouts: (1) per old task, change from the pretrained model (forgetting = drop 
 - Not without the user's yes: any change of the method (losses, latent distributions, anchors).
 
 ## Compute
-A100 dev (10 jobs, 2 h) first; overflow to qos_gpu_a100-t3 (at most 30 at once, `tools/queue.py`). Eval-only jobs on V100. Never H100.
+A100 dev (10 jobs, 2 h) first; overflow to qos_gpu_a100-t3 (at most 30 at once, `tools/queue.py`). Eval-only jobs on V100. Since 2026-12-29: training on H100 dev first (docs/decisions.md).
 A one-task job takes about 20-30 min.

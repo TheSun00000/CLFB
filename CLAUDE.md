@@ -47,7 +47,7 @@ Flags are `key=value` (no dashes). Required: `env_name`, `checkpoint`, `tasks`. 
 - Read-only by default. Never cancel, delete or overwrite anything on the cluster without asking.
 - One-way sync of logs and code into `hpc/` (gitignored): `tools/sync_from_hpc.sh`. Nothing is ever pushed to the cluster by it.
 - All sbatch files are in `scripts/` on the cluster (`a100_dev_jax_array.sh` is the main one: it runs `COMMANDS[$SLURM_ARRAY_TASK_ID]`, one array task per command; each job's `.slurm_logs/<script>_<jobid>.out` starts with `Running: <command>` and prints `LOGS_FOLDER`).
-- Eval-only jobs (no training, e.g. `eval_ckpt=`) go to the V100 dev partition (easy to get): `tools/queue.py add ... --gpu v100`, chosen automatically when every command has `eval_ckpt=`. Training stays on A100.
+- Eval-only jobs (no training, e.g. `eval_ckpt=`) go to the V100 dev partition (easy to get): `tools/queue.py add ... --gpu v100`, chosen automatically when every command has `eval_ckpt=`. Training goes to H100: the dev partition (`qos_gpu_h100-dev`) when possible, overflow to `qos_gpu_h100-t3` (user, 2026-12-29, replaces "never H100"); `--gpu a100` still works.
 - Launching an experiment: when the user asks to add one, write a new `.sh` in `scripts/` on the cluster (copy the header of `a100_dev_jax_array.sh`, set `--array` to the number of commands, put the commands in `COMMANDS`), submit it with `sbatch`, then tell the user the job id and add the experiment to the tracker with a title and a description. The user has authorized this submission step; cancelling jobs is not covered.
 
 ## Job status and tracker

@@ -25,6 +25,8 @@ HOST, REMOTE = 'jz', '/lustre/fswork/projects/rech/vcj/uyo96iu/CLFB'
 LIMIT = 10
 T3_LIMIT = 30          # A100 jobs beyond the 10 of the dev QoS go to qos_gpu_a100-t3 (user, 2026-12-16), at most this many at once
 T3_QOS = 'qos_gpu_a100-t3'
+H100_T3_QOS = 'qos_gpu_h100-t3'   # H100 (user, 2026-12-29): training goes to the H100 dev QoS first, then here, at most T3_LIMIT at once
+OVERFLOW = {'a100': ('a100t3', T3_QOS), 'h100': ('h100t3', H100_T3_QOS)}   # dev group -> (non-dev group, its QoS)
 HEADER = """#!/bin/bash
 #SBATCH --output=.slurm_logs/%x_%j.out
 #SBATCH --error=.slurm_logs/%x_%j.err
@@ -53,6 +55,11 @@ mkdir -p models logs
 # Eval-only jobs (no training) go to the V100 dev partition, which is easy to get (user, 2026-11-03): --gpu v100, or automatic when every command has eval_ckpt=.
 HEADER_V100 = (HEADER.replace('--cpus-per-task=8', '--cpus-per-task=16').replace('--account=vcj@a100', '--account=vcj@v100')
                .replace('#SBATCH -C a100\n', '').replace('--qos=qos_gpu_a100-dev', '--qos=qos_gpu-dev'))
+
+HEADER_H100 = (HEADER.replace('#SBATCH --exclude=jean-zay-iam26\n', '').replace('--cpus-per-task=8', '--cpus-per-task=24')
+               .replace('--account=vcj@a100', '--account=vcj@h100').replace('#SBATCH -C a100\n', '#SBATCH -C h100\n')
+               .replace('--qos=qos_gpu_a100-dev', '--qos=qos_gpu_h100-dev').replace('arch/a100', 'arch/h100'))
+HEADERS = {'h100': HEADER_H100, 'a100': HEADER, 'v100': HEADER_V100}
 
 
 def lock():
@@ -106,13 +113,14 @@ def cluster_jobs():
 
 
 def cluster_counts():
-    """Submitted jobs per QoS: 'v100' = qos_gpu-dev, 'a100t3' = qos_gpu_a100-t3, 'a100' = the others (A100 dev). The 10-job limit is per dev QoS."""
+    """Submitted jobs per QoS: 'v100' = qos_gpu-dev, 'a100' / 'h100' = the dev QoS, 'a100t3' / 'h100t3' = the
+    non-dev ones. The 10-job limit is per dev QoS and per user, so jobs of sibling projects count."""
     out = ssh('squeue -u "$USER" -h -r -o "%q"').strip().splitlines()
-    c = {'a100': 0, 'v100': 0, 'a100t3': 0}
+    c = {'a100': 0, 'v100': 0, 'h100': 0, 'a100t3': 0, 'h100t3': 0}
     for q in out:
         q = q.strip()
-        g = {'qos_gpu-dev': 'v100', T3_QOS: 'a100t3', 'qos_gpu_a100-dev': 'a100'}.get(q)
-        if g:                                     # other QoS (e.g. H100 jobs of sibling projects) have their own limits
+        g = {'qos_gpu-dev': 'v100', T3_QOS: 'a100t3', 'qos_gpu_a100-dev': 'a100', 'qos_gpu_h100-dev': 'h100', H100_T3_QOS: 'h100t3'}.get(q)
+        if g:
             c[g] += 1
     return c
 
@@ -120,7 +128,7 @@ def cluster_counts():
 def group_of(e):
     try:
         txt = open(os.path.join(ROOT, e['script'])).read()
-        return 'v100' if 'vcj@v100' in txt else 'a100t3' if T3_QOS in txt else 'a100'
+        return 'v100' if 'vcj@v100' in txt else 'h100t3' if H100_T3_QOS in txt else 'h100' if 'vcj@h100' in txt else 'a100t3' if T3_QOS in txt else 'a100'
     except OSError:
         return 'a100'
 
@@ -133,11 +141,11 @@ def add(a):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     joined = '; '.join(a.cmd).replace('"', '\\"')
     with open(path, 'w') as f:
-        gpu = a.gpu or ('v100' if all('eval_ckpt=' in c for c in a.cmd) else 'a100')
-        header = HEADER_V100 if gpu == 'v100' else HEADER
-        if a.qos == 't3':                 # jobs longer than the 2 h of the dev QoS: straight to the non-dev A100 QoS (20 h)
-            assert gpu == 'a100', '--qos t3 is for A100 jobs'
-            header = header.replace('--qos=qos_gpu_a100-dev', '--qos=' + T3_QOS)
+        gpu = a.gpu or ('v100' if all('eval_ckpt=' in c for c in a.cmd) else 'h100')
+        header = HEADERS[gpu]
+        if a.qos == 't3':                 # jobs longer than the 2 h of the dev QoS: straight to the non-dev QoS of the same GPU (20 h)
+            assert gpu in OVERFLOW, '--qos t3 is for H100 / A100 jobs'
+            header = header.replace(f'--qos=qos_gpu_{gpu}-dev', '--qos=' + OVERFLOW[gpu][1])
         f.write(header.format(time=a.time, joined=joined))
         for c in a.cmd:
             f.write(c + '\n')
@@ -190,10 +198,10 @@ def submit(a):
     queued = [e for e in q['entries'] if e['state'] == 'queued']
     n, _ = cluster_jobs()
     counts = cluster_counts()
-    gfree = {g: q.get('limit', LIMIT) - counts[g] for g in ('a100', 'v100')}
-    gfree['a100t3'] = T3_LIMIT - counts['a100t3']
+    gfree = {g: q.get('limit', LIMIT) - counts[g] for g in ('h100', 'a100', 'v100')}
+    gfree.update({g: T3_LIMIT - counts[g] for g in ('h100t3', 'a100t3')})
     free = max(gfree.values())
-    print('%d jobs (a100 dev %d, a100 t3 %d, v100 %d), %d queued' % (n, counts['a100'], counts['a100t3'], counts['v100'], len(queued)))
+    print('%d jobs (h100 dev %d, h100 t3 %d, a100 dev %d, a100 t3 %d, v100 %d), %d queued' % (n, counts['h100'], counts['h100t3'], counts['a100'], counts['a100t3'], counts['v100'], len(queued)))
     if free <= 0 or not queued:
         return
     # the cluster needs the scripts: they must be committed and pushed
@@ -209,10 +217,10 @@ def submit(a):
             todo.append(e)
             gfree[g] -= e['slots']
             e['_qos'] = ''
-        elif g == 'a100' and e['slots'] <= gfree['a100t3']:     # dev full: overflow to the non-dev A100 QoS (time limit 20 h)
+        elif g in OVERFLOW and e['slots'] <= gfree[OVERFLOW[g][0]]:     # dev full: overflow to the non-dev QoS of the same GPU (20 h)
             todo.append(e)
-            gfree['a100t3'] -= e['slots']
-            e['_qos'] = T3_QOS
+            gfree[OVERFLOW[g][0]] -= e['slots']
+            e['_qos'] = OVERFLOW[g][1]
     if a.dry_run:
         print('would submit:', [e['name'] + (' (t3)' if e['_qos'] else '') for e in todo])
         return
@@ -263,8 +271,8 @@ def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest='cmd', required=True)
     p = sp.add_parser('add'); p.add_argument('name'); p.add_argument('--time', default='1:00:00'); p.add_argument('--cmd', action='append', required=True)
-    p.add_argument('--title', default=''); p.add_argument('--slots', type=int, default=1); p.add_argument('--gpu', choices=['a100', 'v100'], default='')
-    p.add_argument('--qos', choices=['dev', 't3'], default='dev', help='t3: non-dev A100 QoS (20 h), for jobs longer than 2 h'); p.set_defaults(f=add)
+    p.add_argument('--title', default=''); p.add_argument('--slots', type=int, default=1); p.add_argument('--gpu', choices=['h100', 'a100', 'v100'], default='', help='default: v100 for eval-only jobs, else h100')
+    p.add_argument('--qos', choices=['dev', 't3'], default='dev', help='t3: non-dev QoS of the same GPU (20 h), for jobs longer than 2 h'); p.set_defaults(f=add)
     sp.add_parser('status').set_defaults(f=status)
     sp.add_parser('sync').set_defaults(f=sync)
     p = sp.add_parser('submit'); p.add_argument('--dry-run', action='store_true'); p.add_argument('--notify', action='store_true', help='desktop notification when something is submitted'); p.set_defaults(f=submit)

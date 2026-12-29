@@ -255,3 +255,10 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   mean 241 -> 299 (+57) with the others at -29 -> -32 vs zero-shot. Rule (>= ~100 on the mean) NOT met: no-go.
   Crawl is steady (408-424 in the last 5 evals, vs 286-334 with the fixed adapter), but one seed, and no pretrained-B row with a trained adapter, so it is not
   attributed to our B. W moved by 49% / 43% of its norm; its smallest singular value went 0.006 -> 0.117 (crawl) and 0.035 -> 0.082 (kick_l).
+- Overnight search (scope: docs/decisions.md 2026-12-29). Runs nt_* (tools/queue_seq_tdj.py, report tools/seq_report_tdj.py -> hpc/nt/report.md), walker s1, FB loss, B frozen,
+  z = share for the new task, rest = 0.5 B(s') + 0.5 uniform; 600k updates; mean of the last 5 evals (400k-600k).
+  Wave 1 (one task: crawl; kick_l): u (share 0), f10, f25, f50, f25w (trained adapter), f25wf (+ singular values of the initial adapter >= 0.5), f25n (noise 0.5 around the
+  task z), f25pre (pretrained B, no stage 1: control). Then: second task on top of the first, same variant, both orders, with the B stages nt_rt_walker_{crawl-kick_l,kick_l-crawl}_s1
+  (jobs 624550, 624551: second reward learned, eps kick_l .027 / crawl .110; the first one kept, eps crawl .121 -> .129, kick_l -> .036).
+  Rule fixed BEFORE the results: a variant is kept if the new task gains >= 100 on crawl and the others lose <= 5% (~30); final choice on the two-task sequences:
+  first added task still above its zero-shot return and within ~20% of its value at the end of its own stage, all-tasks mean not below zero-shot by more than 5%.

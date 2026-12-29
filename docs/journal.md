@@ -230,3 +230,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   and ours1kenrugx10 (s2_goal_frac=0.5, uniform z otherwise; evals every 100k updates only, so the report's last 5 evals cover 1.6M-2M). Question: is
   the uniform-z gap a matter of training length? Same rule as for the 200k runs (ours - pre >= ~100 on the new task, others not worse by > ~50); n = 2 pairs.
   Measured speed on A100: 2.8 s per 1000 updates + 23 s per evaluation.
+- Result of the 8 runs with the pretraining z mix (pt_walker_{prerug,ours1kenrug}_*_s1, jobs 604078-604084, 604088; hpc/policy/report_pt.md; mean of the last 5 evals,
+  4 tasks, seed 1). New task / others change vs zero-shot (zero-shot new 283): preru 304 / -9, ours1kenru 301 / -1, prerug 270 / -34, ours1kenrug 281 / -30.
+  ours - pre with the mix: +11 on the new task (rule: >= ~100) -> NO-GO. The mix does not help: the others end lower than with uniform z in 8/8 pairs (-12 to -49).
+  The hypothesis (missing B(next_obs) z) is not supported. The 2M runs (606431-606434) use the same mix and are still running.

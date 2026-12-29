@@ -37,6 +37,8 @@ Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
                 first n_episodes=5000 episodes of the RND dataset.
   ortho         fb_tdj's form 0.5 * mean offdiag(BB^T)^2 - mean diag(BB^T) (= half of fb_onetask's), on B(next_obs); default
                 ortho_coef=1 (the pretraining value; fb_onetask's default was 100 with its own pretraining).
+  eval_diag=1   (diagnostic) prints, per task, the true return and the return under B's reconstruction of the reward along the evaluation
+                trajectories (r_hat = B(s)^T Sigma^-1 E[r B]), and the reconstruction error there.
   eval          z = sqrt(d) normalize(mean r B(s)) from fresh labels (as fb_onetask), return = sum of the reward of the state AFTER each of
                 the 1000 steps (as fb_tdj.py, so the numbers compare to LLM-FB's).
 Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tasks.py). aux[i] describes obs[i] (fb_onetask.load_dataset).
@@ -44,7 +46,7 @@ Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tas
 Flags: stage env_name(walker|cheetah|quadruped) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
 lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
 eval_rollouts bench(all|study) n_episodes s2_ridge s2_loss(q|fb) s2_train_w(0|1) s2_goal_frac s2_prev s2_keep s2_keep_pi s2_task_noise
-s2_sv_floor s2_pess.
+s2_sv_floor s2_pess eval_diag.
 Logs: ./logs/<time>_TDJonetask-<env>-<task|eval>-s<stage>/ {eval_log.csv, training_log.csv, info.txt, task_corr.csv (stage 0)}.
 """
 import os
@@ -257,6 +259,7 @@ def main():
     EVAL_EACH = int(kwargs.get('eval_each_steps', 0 if STAGE == 1 else 5))
     EVAL_DENSE_UNTIL = int(kwargs.get('eval_dense_until', 0 if STAGE == 1 else 50))
     EVAL_LATE_EVERY = int(kwargs.get('eval_late_every', 20))
+    EVAL_DIAG = bool(int(kwargs.get('eval_diag', 0)))
     EVAL_BASELINE = bool(int(kwargs.get('eval_baseline', 1)))
     EVAL_ROLLOUTS = bool(int(kwargs.get('eval_rollouts', 0 if STAGE == 1 else 1)))
     assert not (STAGE == 1 and EVAL_ROLLOUTS), 'stage 1 trains B only: rollouts would mix the new B with the pretrained F / actor'
@@ -462,6 +465,19 @@ def main():
             for b, (reward_fn, label, param) in enumerate(benchmarks):
                 rets = np.asarray(reward_fn(jnp.asarray(aux_traj[b * NUM_EVALS:(b + 1) * NUM_EVALS], dtype=jnp.float32), param)).sum(-1)
                 returns[b] = (float(rets.mean()), float(rets.std(ddof=1)) if NUM_EVALS > 1 else 0.0)
+            if EVAL_DIAG:
+                fo, _, _, fa = replay_buffer.sample(next_key(eval_key), N_BIG)
+                Bf = big_b(bp, fo)
+                S_inv = jnp.linalg.inv(Bf.T @ Bf / N_BIG)
+                off = aux_traj.shape[-1] - STATE_DIM      # the observation is the end of aux
+                for b, (reward_fn, label, param) in enumerate(benchmarks):
+                    ax = jnp.asarray(aux_traj[b * NUM_EVALS:(b + 1) * NUM_EVALS], dtype=jnp.float32)
+                    tr, rf = reward_fn(ax, param), reward_fn(fa, param)
+                    rh = (big_b(bp, ax[..., off:].reshape(-1, STATE_DIM)) @ (S_inv @ (Bf.T @ rf / N_BIG))).reshape(tr.shape)
+                    print(f'DIAG {tag} {label:16s} true {float(tr.sum(-1).mean()):7.1f} r_hat {float(rh.sum(-1).mean()):7.1f} '
+                          f'rmse on traj {float(jnp.sqrt(((tr - rh) ** 2).mean())):.3f} | dataset mean r {float(rf.mean()):.3f} '
+                          f'rmse {float(jnp.sqrt(((rf - Bf @ (S_inv @ (Bf.T @ rf / N_BIG))) ** 2).mean())):.3f} | '
+                          f'last obs {np.round(np.asarray(ax[0, -1, off:]), 2).tolist() if label == TASK else ""}')
         row = {'stage': STAGE, 'step': step, 'tag': tag}
         if w_fit is not None:
             hold_obs, _, _, hold_aux = replay_buffer.sample(next_key(eval_key), EVAL_N)

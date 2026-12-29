@@ -160,6 +160,7 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 - Allocation on 2026-12-29 (idracct, project total, until 2027-03-22): H100 3959 of 5000 h used, A100 638 of 2000 h.
 
 ## 2026-12-29: stage 2 trains F with the FB loss, B frozen (user)
-- Decision: F in stage 2 is trained by the FB measure loss (`s2_loss=fb`), not by the scalar Q loss; B stays frozen; 2M updates (the pretraining length).
+- Decision: F in stage 2 is trained by the FB measure loss (`s2_loss=fb`), not by the scalar Q loss; B stays frozen; 2M updates (the pretraining length);
+  z = 0.5 B(next_obs), 0.5 uniform (`s2_goal_frac=0.5`), i.e. the loss, z mix and length of the pretraining.
 - Why (user, from experience): the Q loss alone cannot learn an accurate F. All stage-2 results before this date use the Q loss only.
 - Status: script default still s2_loss=q, pass s2_loss=fb explicitly.

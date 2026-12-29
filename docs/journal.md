@@ -240,3 +240,5 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   340 -> 425 and q_loss 760 -> 1030-1150 over the first 30k updates, in the frozen-B row as well.
 - User: only the new z mix (0.5 B(s'), 0.5 uniform). The 6 uniform-z FB-loss jobs (607221, 607223-607227) were cancelled right after submission; replaced by
   ours1kenrufbgx10 (our B frozen, FB loss, mix, 2M updates), walker s1, crawl and kick_l. No pretrained-B row with these settings (not asked for).
+- User: cancelled the four 2M Q-loss runs (606431-606434, prerugx10 / ours1kenrugx10) part way: no final result, partial eval logs only. Left on the cluster:
+  607241, 607242 (ours1kenrufbgx10).

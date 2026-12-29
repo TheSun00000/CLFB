@@ -242,3 +242,8 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   ours1kenrufbgx10 (our B frozen, FB loss, mix, 2M updates), walker s1, crawl and kick_l. No pretrained-B row with these settings (not asked for).
 - User: cancelled the four 2M Q-loss runs (606431-606434, prerugx10 / ours1kenrugx10) part way: no final result, partial eval logs only. Left on the cluster:
   607241, 607242 (ours1kenrufbgx10).
+- Result of the two FB-loss 2M runs (jobs 607241, 607242; pt_walker_ours1kenrufbgx10_{crawl,kick_l}_s1; our B frozen, FB loss, z = 0.5 B(s') + 0.5 uniform, H100 dev,
+  ~1h02 each, both completed; hpc/policy/report_pt.md; mean of the last 5 evals = 1.6M-2M). Zero-shot -> final: crawl 285 -> 311, kick_l 156 -> 172;
+  others crawl 600 -> 547 (-53), kick_l 573 -> 568 (-5). Crawl run folder: 2026-12-29_17-03-56_TDJonetask-walker-crawl-s2.
+  The new task moves up and down between evals without a trend (crawl 237-368, kick_l 143-200). fb_loss goes from ~228 to ~300 by 200k updates, then stays flat
+  to 2M: no divergence, and no gain from longer training. Neither the FB loss, the length nor the mix gives the new task. One seed, two tasks, no pretrained-B row.

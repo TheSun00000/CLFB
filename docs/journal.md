@@ -275,3 +275,12 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   not the cause; F over-values a posture that earns little. The dataset itself has 0.275 reward per step on kick_l. The over-estimation reading of wave 1 is thus right about
   F, but the disagreement of the two members does not detect it.
   Wave 3: around f25wfk01 (keep 0.3; share 0.5; no floor; actor-only keep 0.3; lr 3e-5) + its two-task sequences. Hours used at launch: 17.5 of 40.
+
+## 2026-12-30 (overnight search, continued)
+- Two-task sequences, walker s1, no attention to the first task (jobs 627362-627371, 628229, 628230). First task at the start -> end of the second stage: crawl then kick_l:
+  f50 645 -> 310 (its zero-shot level: fully forgotten), f25w 707 -> 434, f25wf 674 -> 557, f25wfk01 722 -> 111 (monotone fall: the keep loss on random z does NOT protect
+  the first task, it is worse than no keep loss). Second task crawl: f50 674, f25w 541, f25wf 726, f25wfk01 462.
+- Wave 3 (628231-628241): crawl / kick_l: f50wfk01 738 / 255, f25wfk01 683 / 237, f25wfk03 290 / 208, f25wk01 (no floor) 509 / 4, f25wfa03 396 / 187, f25wfk01l3 347 / 205.
+- Why the first task fades (nt_zoverlap, 630160, tools/z_overlap.py): the stage-2 z almost never come near a real task: share of cos > 0.5 with a task z: uniform ~0.01%, B(s) 0-6%;
+  'region' z (softmax average of B around a random state, t = 5): 3-92% over the 20 tasks (crawl 99th percentile .97 vs .33 for uniform). No task information used.
+  New flag s2_region=1 (replaces the B(s') half). Wave 4: uwfr (share 0), f25wfr, f25wfrk01: crawl, kick_l, then both sequences. Hours used before it: 24.4 of 40.

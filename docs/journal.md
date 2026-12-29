@@ -234,3 +234,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   4 tasks, seed 1). New task / others change vs zero-shot (zero-shot new 283): preru 304 / -9, ours1kenru 301 / -1, prerug 270 / -34, ours1kenrug 281 / -30.
   ours - pre with the mix: +11 on the new task (rule: >= ~100) -> NO-GO. The mix does not help: the others end lower than with uniform z in 8/8 pairs (-12 to -49).
   The hypothesis (missing B(next_obs) z) is not supported. The 2M runs (606431-606434) use the same mix and are still running.
+- User: FB loss with B frozen, 2M updates, H100 dev. Queued walker s1, uniform z, crawl and kick_l: prerufbx10, ours1kenrufbx10, ours1kenrufbwx10 (adapter W trained).
+  Evals every 100k updates. Rule as before: ours - pre >= ~100 on the new task, others not worse by > ~50; n = 2 pairs per comparison (screen).
+  Speed on H100: 1.6 s per 1000 updates (Q loss) vs 2.8 on A100. To watch: in the cancelled 200k FB-loss runs (603190, 603193, 603197) fb_offdiag rose
+  340 -> 425 and q_loss 760 -> 1030-1150 over the first 30k updates, in the frozen-B row as well.

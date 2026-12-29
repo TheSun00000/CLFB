@@ -158,3 +158,8 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 ## 2026-12-29: H100 allowed, H100 dev first (user; replaces "never H100" of 2026-12-16)
 - Training jobs go to H100 dev when possible, overflow to qos_gpu_h100-t3 (`tools/queue.py`, default `--gpu h100`); eval-only jobs stay on V100 dev.
 - Allocation on 2026-12-29 (idracct, project total, until 2027-03-22): H100 3959 of 5000 h used, A100 638 of 2000 h.
+
+## 2026-12-29: stage 2 trains F with the FB loss, B frozen (user)
+- Decision: F in stage 2 is trained by the FB measure loss (`s2_loss=fb`), not by the scalar Q loss; B stays frozen; 2M updates (the pretraining length).
+- Why (user, from experience): the Q loss alone cannot learn an accurate F. All stage-2 results before this date use the Q loss only.
+- Status: script default still s2_loss=q, pass s2_loss=fb explicitly.

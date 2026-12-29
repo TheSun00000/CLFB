@@ -250,3 +250,8 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - User OK: same two runs with the adapter W trained (ours1kenrufbwgx10 = s2_train_w=1; walker s1, crawl and kick_l, everything else as ours1kenrufbgx10).
   Question: does the fixed adapter (it shrinks the new direction of B to ~4-11%) keep F / actor from learning the new task?
   Rule fixed BEFORE the results: trained - fixed adapter >= ~100 on the new-task mean, others not worse by > ~50. n = 2 pairs, one seed: a screen only.
+- Result of the two trained-adapter runs (jobs 610217, 610220; pt_walker_ours1kenrufbwgx10_{crawl,kick_l}_s1; run folders 2026-12-29_18-14-49_TDJonetask-walker-{crawl,kick_l}-s2;
+  ~1h04 each, both completed; mean of the last 5 evals, hpc/policy/report_pt.md). New task, fixed -> trained adapter: crawl 311 -> 420 (+109), kick_l 172 -> 178 (+6);
+  mean 241 -> 299 (+57) with the others at -29 -> -32 vs zero-shot. Rule (>= ~100 on the mean) NOT met: no-go.
+  Crawl is steady (408-424 in the last 5 evals, vs 286-334 with the fixed adapter), but one seed, and no pretrained-B row with a trained adapter, so it is not
+  attributed to our B. W moved by 49% / 43% of its norm; its smallest singular value went 0.006 -> 0.117 (crawl) and 0.035 -> 0.082 (kick_l).

@@ -268,3 +268,10 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   The trained adapter is what makes the new task learn (351 -> 683). kick_l COLLAPSES when it gets attention: 155 -> f10 5, f25 11, f50 77, f25pre 10, f25w 184, f25wf 64 (u 135).
   Cause seen in the logs: value over-estimation (q_task 161 -> 239 while the return goes to ~5; crawl f25 fixed adapter: peak 633 at 100k, then ~330, q_task still rising).
   New flag s2_pess (Q = mean - p |Q1 - Q2|, in the target and the actor; mean = pretraining = default). Wave 2: f25w / f25wf with p = 0.5, 1, 2 and with s2_keep 0.1, 1.
+  Wave 1 end + wave 2 (jobs 625906-625911, 626753-626768). Keep loss with the fixed adapter blocks learning (f25k1 / f25k10 crawl 312 / 308). Pessimism does not save kick_l
+  (f25wp05 118, p1 74, p2 95; f25wfp05 67, p1 99) and costs the others (p1 -62..-107, p2 -143..-190): dropped. Floor + trained adapter + keep: k = 1 blocks crawl (72),
+  k = 0.1 (f25wfk01) gives crawl 683 and kick_l 237 (best kick_l of all variants).
+  Diagnostic (nt_diag_kick, 627359, eval_diag=1): on the kick_l policy's own states B's reconstruction matches the true return (f25: 22 vs 30; f25w: 166 vs 171), so B is
+  not the cause; F over-values a posture that earns little. The dataset itself has 0.275 reward per step on kick_l. The over-estimation reading of wave 1 is thus right about
+  F, but the disagreement of the two members does not detect it.
+  Wave 3: around f25wfk01 (keep 0.3; share 0.5; no floor; actor-only keep 0.3; lr 3e-5) + its two-task sequences. Hours used at launch: 17.5 of 40.

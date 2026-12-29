@@ -21,14 +21,14 @@ for f in sorted(glob.glob(f'{OUT}/nt_*.eval.csv')):
     runs[(m[1], m[2], m[3], int(m[4]))] = (rows, list(csv.DictReader(open(f.replace('.eval.', '.train.')))), m[5], open(f.replace('.eval.csv', '.folder')).read())
 def ret(row): return {k[:-5]: float(v) for k, v in row.items() if k.endswith('_mean')}
 def avg(ds): return {t: st.mean(d[t] for d in ds) for t in ds[0]}
-lines = ['| env | variant | sequence | seed | steps | new task: start -> end | earlier task: start -> end | others: start -> end | all tasks: z0 -> end | keep_f / keep_pi / W change | job |', '|' + '---|' * 11]
+lines = ['| env | variant | sequence | seed | steps | new task: start -> end | earlier task: start -> end | others: zero-shot -> end | all tasks: z0 -> end | keep_f / keep_pi / W change | job |', '|' + '---|' * 11]
 for (env, var, seq, s), (rows, tr, job, folder) in sorted(runs.items(), key=lambda x: (x[0][0], x[0][2].count('-'), x[0][2], x[0][3], x[0][1])):
-    z0 = [ret(r[0][0]) for (e, v, q, s2), r in runs.items() if e == env and s2 == s and '-' not in q]
     parts = seq.split('-'); a, b = ret(rows[0]), avg([ret(r) for r in rows[1:][-5:]] or [ret(rows[0])])
     o = [t for t in a if t not in parts]; g = lambda d: st.mean(d[t] for t in o)
-    z = st.mean(avg(z0).values()) if z0 else float('nan')
+    zz = [ret(r[0][0]) for (e, v, q, s2), r in runs.items() if e == env and s2 == s and '-' not in q and 'wf' not in v]   # floor changes the step-0 model
+    z = st.mean(avg(zz).values()) if zz else float('nan'); zo = g(avg(zz)) if zz else float('nan')
     x = lambda k: f"{float(tr[-1].get(k) or 'nan'):.3g}" if tr else '-'
     lines.append(f"| {env} | {var} | {seq} | {s} | {int(rows[-1]['step'])//1000}k{'' if rows[-1]['tag']=='end' else ' (running)'} | {a[parts[-1]]:.0f} -> {b[parts[-1]]:.0f} | "
                  + (', '.join(f'{t}: {a[t]:.0f} -> {b[t]:.0f}' for t in parts[:-1]) or '-')
-                 + f" | {g(a):.0f} -> {g(b):.0f} ({g(b)-g(a):+.0f}) | {z:.0f} -> {st.mean(b.values()):.0f} | {x('keep_f')} / {x('keep_pi')} / {x('W_rel_change')} | {job} {folder[:19]} |")
+                 + f" | {zo:.0f} -> {g(b):.0f} ({100*(g(b)/zo-1):+.1f}%) | {z:.0f} -> {st.mean(b.values()):.0f} | {x('keep_f')} / {x('keep_pi')} / {x('W_rel_change')} | {job} {folder[:19]} |")
 open(f'{OUT}/report.md', 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))

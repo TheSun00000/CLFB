@@ -164,3 +164,11 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
   z = 0.5 B(next_obs), 0.5 uniform (`s2_goal_frac=0.5`), i.e. the loss, z mix and length of the pretraining.
 - Why (user, from experience): the Q loss alone cannot learn an accurate F. All stage-2 results before this date use the Q loss only.
 - Status: script default still s2_loss=q, pass s2_loss=fb explicitly.
+
+## 2026-12-29: scope of the overnight search on stage 2 (user)
+- Goal: keep the average return of all tasks and improve the new one, over a sequence of tasks. The new task may get extra attention during its own stage
+  (up to 50% of the z batch). Earlier added tasks get NO particular attention: no share of the batch, no stored latent in training; they count as any other task.
+- Fixed: B frozen in stage 2; F trained with the FB loss, the Q loss is no longer used; same pretrained models and dataset; stage 1 unchanged.
+- Allowed: anything else in stage 2 (z sampling for the new task, a loss keeping F / actor close to the previous model on random z, the adapter, the number of steps).
+- Accepted drop: about 5% on the average of the other tasks (~30 points on walker); each earlier added task is reported separately.
+- Compute: at most 40 H100 hours for the night.

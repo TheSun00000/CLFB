@@ -247,3 +247,6 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   others crawl 600 -> 547 (-53), kick_l 573 -> 568 (-5). Crawl run folder: 2026-12-29_17-03-56_TDJonetask-walker-crawl-s2.
   The new task moves up and down between evals without a trend (crawl 237-368, kick_l 143-200). fb_loss goes from ~228 to ~300 by 200k updates, then stays flat
   to 2M: no divergence, and no gain from longer training. Neither the FB loss, the length nor the mix gives the new task. One seed, two tasks, no pretrained-B row.
+- User OK: same two runs with the adapter W trained (ours1kenrufbwgx10 = s2_train_w=1; walker s1, crawl and kick_l, everything else as ours1kenrufbgx10).
+  Question: does the fixed adapter (it shrinks the new direction of B to ~4-11%) keep F / actor from learning the new task?
+  Rule fixed BEFORE the results: trained - fixed adapter >= ~100 on the new-task mean, others not worse by > ~50. n = 2 pairs, one seed: a screen only.

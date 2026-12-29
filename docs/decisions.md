@@ -149,3 +149,8 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 - Stage 2 should train F and the actor on uniform z (the pretraining prior); the target is that this recovers the new task. The uniform-z gap
   (walker new task 282-296 in every row) is treated as a training issue of F / actor, to be fixed, not as a reason to keep p = 0.25.
 - p = 0.25 runs stay in the record as a reference (task-specific fine-tuning), not as the method.
+
+## 2026-12-29: test the full pretraining z mix in stage 2 (user OK)
+- Decision: stage 2 may draw z as the pretraining does: half uniform on the sphere, half B(next_obs) with the new B (`s2_goal_frac=0.5`, default 0).
+- Why: the 2026-12-18 target "uniform z (the pretraining prior)" left out the B(next_obs) half of that prior. It uses no latent of the new task.
+- Status: hypothesis, 8 walker jobs (docs/journal.md 2026-12-29); not adopted as the method yet.

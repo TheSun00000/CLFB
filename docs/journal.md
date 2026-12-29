@@ -215,3 +215,14 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   prerufb, ours1kenrufb, ours1kenrufbw (trained W), ours1kenrufbx3 (600k updates). Baselines = existing preru / ours1kenru s1 (Q loss).
 - Jean Zay and DALIA closed (security vulnerabilities, no reopening date; running jobs continue). Submit with `python tools/queue.py submit`
   once ssh works again; no launchd timer is installed on the Mac.
+
+## 2026-12-29
+- Jean Zay is open again. Submitted the stage-2 FB-loss wave queued on 2026-12-18 (16 jobs, 603189-603201, 603215, 603218, 603219; walker s1, uniform z:
+  prerufb, ours1kenrufb, ours1kenrufbw, ours1kenrufbx3). First run of s2_loss=fb and s2_train_w.
+  All 16 cancelled the same day at the user's request (at most 9 min of run time): no results. Nothing is running or queued.
+- User: start writing a paper (ICML 2027). Official deadlines (icml.cc): abstract 2027-01-14, paper 2027-01-22, both AoE, no extensions.
+- Found while reading fb_tdj.py: the pretraining z is NOT uniform only: with prob. 0.5 it is B(next_obs) of a shuffled batch state. The uniform-z
+  stage 2 (suffix u) dropped that half, so F / actor never trained on the z of the new B. New stage-2 flag s2_goal_frac (default 0).
+- Queued (user OK): walker s1, 4 new tasks, rows prerug and ours1kenrug (= preru / ours1kenru with s2_goal_frac=0.5, everything else identical, Q loss).
+  Rule fixed BEFORE the results: go (extend to 3 envs, 3 seeds) if ours1kenrug beats prerug by about 100 or more on the new-task mean and its others
+  change is not worse than prerug's by more than about 50; otherwise the returns claim is dropped. n = 4 pairs: a screen only.

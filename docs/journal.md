@@ -262,3 +262,5 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   (jobs 624550, 624551: second reward learned, eps kick_l .027 / crawl .110; the first one kept, eps crawl .121 -> .129, kick_l -> .036).
   Rule fixed BEFORE the results: a variant is kept if the new task gains >= 100 on crawl and the others lose <= 5% (~30); final choice on the two-task sequences:
   first added task still above its zero-shot return and within ~20% of its value at the end of its own stage, all-tasks mean not below zero-shot by more than 5%.
+  Check of the keep loss (nt_smoke3, job 625213, walker crawl, 20k updates): action drift keep_pi from the start of the stage: no keep 0.31, keep 10 0.044, keep 1000 0.043
+  (0.0008 with lr 1e-5: the floor is Adam's step noise). Added to wave 1: f25k1, f25k10, f50k10 (s2_keep = 1 / 10 on the non-task z, F and actor).

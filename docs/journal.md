@@ -264,3 +264,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   first added task still above its zero-shot return and within ~20% of its value at the end of its own stage, all-tasks mean not below zero-shot by more than 5%.
   Check of the keep loss (nt_smoke3, job 625213, walker crawl, 20k updates): action drift keep_pi from the start of the stage: no keep 0.31, keep 10 0.044, keep 1000 0.043
   (0.0008 with lr 1e-5: the floor is Adam's step noise). Added to wave 1: f25k1, f25k10, f50k10 (s2_keep = 1 / 10 on the non-task z, F and actor).
+  Wave 1 (jobs 625214-625235, hpc/nt/report.md): crawl start ~290 -> u 291, f10 402, f25 351, f50 634, f25n 408, f25pre 373, f25w 683, f25wf 692 (others -23..-51, f25wf +23, u -35).
+  The trained adapter is what makes the new task learn (351 -> 683). kick_l COLLAPSES when it gets attention: 155 -> f10 5, f25 11, f50 77, f25pre 10, f25w 184, f25wf 64 (u 135).
+  Cause seen in the logs: value over-estimation (q_task 161 -> 239 while the return goes to ~5; crawl f25 fixed adapter: peak 633 at 100k, then ~330, q_task still rising).
+  New flag s2_pess (Q = mean - p |Q1 - Q2|, in the target and the actor; mean = pretraining = default). Wave 2: f25w / f25wf with p = 0.5, 1, 2 and with s2_keep 0.1, 1.

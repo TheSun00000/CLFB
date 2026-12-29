@@ -25,6 +25,8 @@ fixed hyper-parameters are those of fb_tdj.py, so that the pretrained checkpoint
            (frozen copy through the initial adapter): F: beta * 0.5 E (F^T B(s') - F_start^T B(s'))^2 (same units as fb_offdiag);
            actor: beta * mean|Q| * E ||pi(s,z) - pi_start(s,z)||^2 (mean over the action dims). s2_keep_pi=: another beta for the actor.
            s2_task_noise=sigma (default 0): task z = sphere(z_task + sigma * unit-variance noise) instead of exactly z_task.
+           s2_pess=p (default 0 = mean of the two F members, as the pretraining): the target F and the actor's F are F_mean - p sign(Q1 - Q2) (F1 - F2),
+           i.e. Q = Q_mean - p |Q1 - Q2| (p = 0.5: the member with the lower Q). Against the value over-estimation seen on kick_l.
            s2_sv_floor=c (default 0): singular values of the initial adapter are raised to at least c (it shrinks the new direction of B).
 
 Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
@@ -42,7 +44,7 @@ Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tas
 Flags: stage env_name(walker|cheetah|quadruped) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
 lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
 eval_rollouts bench(all|study) n_episodes s2_ridge s2_loss(q|fb) s2_train_w(0|1) s2_goal_frac s2_prev s2_keep s2_keep_pi s2_task_noise
-s2_sv_floor.
+s2_sv_floor s2_pess.
 Logs: ./logs/<time>_TDJonetask-<env>-<task|eval>-s<stage>/ {eval_log.csv, training_log.csv, info.txt, task_corr.csv (stage 0)}.
 """
 import os
@@ -86,7 +88,7 @@ N_EST, N_BIG, REC_BS, EVAL_N, SCAN_LENGTH, RIDGE = 4096, 50_000, 4096, 10_000, 1
 TRAIN_METRICS = ['q_loss', 'orth_loss', 'orth_loss_diag', 'orth_loss_offdiag', 'orth_l2', 'F1', 'B_norm', 'z_norm', 'next_Q', 'q_reward',
                  'b_cov_eig_min', 'b_cov_eig_max', 'actor_loss', 'q', 'total_loss', 'new_reward_unexplained_fraction_training',
                  'old_rewards_lost_fraction', 'old_rewards_value_change', 'fb_loss', 'fb_diag', 'fb_offdiag', 'W_rel_change',
-                 'keep_f', 'keep_pi', 'q_task']
+                 'keep_f', 'keep_pi', 'q_task', 'q_gap', 'q_gap_task']
 
 BENCHMARKS = {
     'walker': ot.BENCHMARKS['walker'] + [(walker_llmfb_reward, n, n) for n in WALKER_NEW + WALKER_NEW2],
@@ -275,9 +277,10 @@ def main():
     S2_KEEP_PI = float(kwargs.get('s2_keep_pi', S2_KEEP))     # same for the actor
     S2_TASK_NOISE = float(kwargs.get('s2_task_noise', 0))
     S2_SV_FLOOR = float(kwargs.get('s2_sv_floor', 0))
+    S2_PESS = float(kwargs.get('s2_pess', 0))
     KEEP = S2_KEEP > 0 or S2_KEEP_PI > 0
     assert S2_LOSS in ('q', 'fb') and 0 <= S2_GOAL_FRAC <= 1
-    assert STAGE == 2 or not {'s2_prev', 's2_keep', 's2_keep_pi', 's2_task_noise', 's2_sv_floor'} & set(kwargs), 's2_* are stage-2 flags'
+    assert STAGE == 2 or not {'s2_prev', 's2_keep', 's2_keep_pi', 's2_task_noise', 's2_sv_floor', 's2_pess'} & set(kwargs), 's2_* are stage-2 flags'
     assert S2_KEEP == 0 or S2_LOSS == 'fb', 's2_keep is written for the FB loss'
     assert STAGE == 2 or not {'s2_loss', 's2_train_w', 's2_goal_frac'} & set(kwargs), 's2_loss / s2_train_w / s2_goal_frac are stage-2 flags'
 
@@ -534,6 +537,12 @@ def main():
         i = rb.sample_indices(key, BS)
         return rb.obs[i], rb.actions[i], rb.obs[i + 1]
 
+    def reduce_F(Fp, z):
+        """(2, BS, d) -> (BS, d): mean of the members, lowered by s2_pess times their disagreement on Q = F^T z; and |Q1 - Q2|."""
+        dF = Fp[0] - Fp[1]
+        dq = (dF * z).sum(-1)
+        return Fp.mean(0) - S2_PESS * jax.lax.stop_gradient(jnp.sign(dq))[:, None] * dF, jnp.abs(dq)
+
     def actor_step(ts, fparams, obs, z, W, key, sd, is_task):
         h = jax.lax.stop_gradient(L(fparams['left'], obs))
         if KEEP:
@@ -542,8 +551,10 @@ def main():
         def loss_fn(ap):
             mu = actor_apply(ap, h, sphere(z @ W.T))
             a = truncated_normal(mu, key)
-            Q = (Fs_ad(fparams['f'], h, z, a, W) * z).sum(-1).mean(0)
-            aux = {'q': Q.mean(), 'q_task': (Q * is_task).sum() / jnp.maximum(is_task.sum(), 1)}
+            Fr, gap = reduce_F(Fs_ad(fparams['f'], h, z, a, W), z)
+            Q = (Fr * z).sum(-1)
+            on_task = lambda x: (x * is_task).sum() / jnp.maximum(is_task.sum(), 1)
+            aux = {'q': Q.mean(), 'q_task': on_task(Q), 'q_gap': gap.mean(), 'q_gap_task': on_task(gap)}
             loss = -Q.mean()
             if KEEP:
                 aux['keep_pi'] = (((mu - a_old) ** 2).mean(-1) * (1 - is_task)).mean()
@@ -635,9 +646,10 @@ def main():
         next_h = L(ts.target['left'], next_obs)
         next_a = jax.lax.stop_gradient(truncated_normal(actor_apply(p['actor'], next_h, sphere(z @ W_on.T)), kn))
         target_F = jax.lax.stop_gradient(Fs_ad(ts.target['f'], next_h, z, next_a, W_tg))     # (P, BS, d)
-        next_Q = (target_F * z).sum(-1).mean(0)
+        target_Fr = reduce_F(target_F, z)[0]                                     # s2_pess=0: mean over the members (fb_tdj.py)
+        next_Q = (target_Fr * z).sum(-1)
         target_Q = jax.lax.stop_gradient(reward + DISCOUNT * next_Q)
-        target_M = jax.lax.stop_gradient(jnp.einsum('pbd,cd->pbc', target_F, B_next).mean(0))   # fb_tdj.py: mean over the members
+        target_M = jax.lax.stop_gradient(target_Fr @ B_next.T)
         if KEEP:
             F_old = jax.lax.stop_gradient(Fs_ad(sd.old['f'], L(sd.old['left'], obs), z, action, sd.W))
 
@@ -753,7 +765,7 @@ def main():
     start = {k: jax.tree_util.tree_map(jnp.copy, pre_params[k]) for k in ('left', 'f', 'actor')} if KEEP else None
     sd = StageData(old=start, sigma_inv=sigma_inv, lab_obs=lab_obs, lab_r=lab_r, w_fit=jnp.zeros(Z_DIM), z_task=sphere(z_run), W=W)
     print(f'stage 2: s2_loss={S2_LOSS}, s2_train_w={int(S2_TRAIN_W)}, multi_task_frac={method.multi_task_frac}, s2_goal_frac={S2_GOAL_FRAC}, '
-          f's2_keep={S2_KEEP}, s2_keep_pi={S2_KEEP_PI}, s2_task_noise={S2_TASK_NOISE}, s2_sv_floor={S2_SV_FLOOR}, s2_prev={S2_PREV}')
+          f's2_keep={S2_KEEP}, s2_keep_pi={S2_KEEP_PI}, s2_task_noise={S2_TASK_NOISE}, s2_sv_floor={S2_SV_FLOOR}, s2_pess={S2_PESS}, s2_prev={S2_PREV}')
     if EVAL_BASELINE:
         run_eval(ts.params, W, 0, 'baseline')
     ts = train(ts, sd, lambda t, step: run_eval(t.params, W_of(t.params, W), step, 'mid'))

@@ -226,3 +226,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - Queued (user OK): walker s1, 4 new tasks, rows prerug and ours1kenrug (= preru / ours1kenru with s2_goal_frac=0.5, everything else identical, Q loss).
   Rule fixed BEFORE the results: go (extend to 3 envs, 3 seeds) if ours1kenrug beats prerug by about 100 or more on the new-task mean and its others
   change is not worse than prerug's by more than about 50; otherwise the returns claim is dropped. n = 4 pairs: a screen only.
+- User: stage 2 for 2M updates (the pretraining length; default is 200k) on H100 dev, not on every task. Queued walker s1, crawl and kick_l, rows prerugx10
+  and ours1kenrugx10 (s2_goal_frac=0.5, uniform z otherwise; evals every 100k updates only, so the report's last 5 evals cover 1.6M-2M). Question: is
+  the uniform-z gap a matter of training length? Same rule as for the 200k runs (ours - pre >= ~100 on the new task, others not worse by > ~50); n = 2 pairs.
+  Measured speed on A100: 2.8 s per 1000 updates + 23 s per evaluation.

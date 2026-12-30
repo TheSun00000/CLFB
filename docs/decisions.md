@@ -172,3 +172,8 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 - Allowed: anything else in stage 2 (z sampling for the new task, a loss keeping F / actor close to the previous model on random z, the adapter, the number of steps).
 - Accepted drop: about 5% on the average of the other tasks (~30 points on walker); each earlier added task is reported separately.
 - Compute: at most 40 H100 hours for the night.
+
+## 2026-12-30: stage 2 from scratch on the 4-task B (user's experiment)
+B with retention learns the 4 new tasks one after the other (stage 1, done), is frozen, then L, F and the actor are trained FROM SCRATCH exactly as LLM-FB trains them on its frozen B
+(fb_tdj.py: FB loss, z = 0.5 B(s') + 0.5 uniform, no extra attention to any task, 2M updates). Why (user): this project is then the same setting as LLM-FB, where it works. This replaces the
+fine-tuning of the pretrained F through an adapter if it works. The numbers are compared with our own pretrained FB (same data, networks and number of updates, its own B), not with LLM-FB's.

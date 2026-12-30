@@ -45,6 +45,9 @@ Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
                 Also QCAL, for the stage's task: along the evaluation trajectories, Q = F^T z (mean over the members) at (s_t, pi(s_t)) vs the
                 discounted return of r_hat = B^T Sigma^-1 z, and of the true reward in the same units (Q >> r_hat return = F over-values its policy).
   s2_bc / s2_tau / s2_bs   (2026-12-30, off by default) actor pulled to the dataset actions / target rate (0.001) / batch size (1024) of stage 2.
+  s2_scratch=1  (2026-12-30, user) L, F and the actor start from fb_tdj.py's random init instead of the pretrained ones, W = I. With s2_loss=fb
+                multi_task_frac=0 s2_goal_frac=0.5 steps_per_stage=2000000 this is LLM-FB's training (fb_tdj.py with a frozen B), with our B.
+                No task gets extra attention; tasks= only names the run and the QCAL task.
   eval          z = sqrt(d) normalize(mean r B(s)) from fresh labels (as fb_onetask), return = sum of the reward of the state AFTER each of
                 the 1000 steps (as fb_tdj.py, so the numbers compare to LLM-FB's).
 Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tasks.py). aux[i] describes obs[i] (fb_onetask.load_dataset).
@@ -52,7 +55,7 @@ Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tas
 Flags: stage env_name(walker|cheetah|quadruped) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
 lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
 eval_rollouts bench(all|study) n_episodes s2_ridge s2_loss(q|fb) s2_train_w(0|1) s2_goal_frac s2_prev s2_keep s2_keep_pi s2_task_noise
-s2_sv_floor s2_pess s2_region s2_bc s2_tau s2_bs eval_diag.
+s2_sv_floor s2_pess s2_region s2_bc s2_tau s2_bs s2_scratch eval_diag.
 Logs: ./logs/<time>_TDJonetask-<env>-<task|eval>-s<stage>/ {eval_log.csv, training_log.csv, info.txt, task_corr.csv (stage 0)}.
 """
 import os
@@ -291,9 +294,12 @@ def main():
     S2_BC = float(kwargs.get('s2_bc', 0))        # stage 2 actor: + s2_bc * |Q|.mean() * E||mu(s, z) - a_data||^2, all z (as TD3+BC)
     S2_TAU = float(kwargs.get('s2_tau', TAU))    # stage 2: rate of the target networks
     S2_BS = int(kwargs.get('s2_bs', BATCH_SIZE)) # stage 2: batch size
+    S2_SCRATCH = bool(int(kwargs.get('s2_scratch', 0)))   # stage 2: L, F and the actor from a random init, no adapter (W = I)
     KEEP = S2_KEEP > 0 or S2_KEEP_PI > 0
+    if S2_SCRATCH:
+        assert not (KEEP or S2_TRAIN_W or S2_SV_FLOOR or S2_PREV), 's2_scratch: no pretrained F to keep, adapt or continue from'
     assert S2_LOSS in ('q', 'fb') and 0 <= S2_GOAL_FRAC <= 1
-    assert STAGE == 2 or not {'s2_prev', 's2_keep', 's2_keep_pi', 's2_task_noise', 's2_sv_floor', 's2_pess', 's2_region', 's2_bc', 's2_tau', 's2_bs'} & set(kwargs), 's2_* are stage-2 flags'
+    assert STAGE == 2 or not {'s2_prev', 's2_keep', 's2_keep_pi', 's2_task_noise', 's2_sv_floor', 's2_pess', 's2_region', 's2_bc', 's2_tau', 's2_bs', 's2_scratch'} & set(kwargs), 's2_* are stage-2 flags'
     assert S2_KEEP == 0 or S2_LOSS == 'fb', 's2_keep is written for the FB loss'
     assert STAGE == 2 or not {'s2_loss', 's2_train_w', 's2_goal_frac'} & set(kwargs), 's2_loss / s2_train_w / s2_goal_frac are stage-2 flags'
 
@@ -806,6 +812,12 @@ def main():
     with open(f'{LOGS_FOLDER}/info.txt', 'a') as file:
         file.write(msg + '\n')
     W = jnp.asarray(W_np, dtype=jnp.float32)
+    if S2_SCRATCH:
+        W = I_D
+        fresh = init_params(jax.random.PRNGKey(SEED))
+        pre_params = {k: fresh[k] for k in ('left', 'f', 'actor')}
+        pre_target = {k: jax.tree_util.tree_map(jnp.copy, fresh[k]) for k in ('left', 'f')}
+        print('s2_scratch: L, F and the actor from a random init, W = I (the adapter line above is not used)')
     params = {**pre_params, 'b': B1}
     target = {'left': pre_target['left'], 'f': pre_target['f'], 'b': B1}
     if S2_TRAIN_W:
@@ -816,7 +828,7 @@ def main():
     z_run = jnp.mean(lab_r[:, None] * b_apply(B1, lab_obs), axis=0)
     start = {k: jax.tree_util.tree_map(jnp.copy, pre_params[k]) for k in ('left', 'f', 'actor')} if KEEP else None
     sd = StageData(old=start, sigma_inv=sigma_inv, lab_obs=lab_obs, lab_r=lab_r, w_fit=jnp.zeros(Z_DIM), z_task=sphere(z_run), W=W)
-    print(f'stage 2: s2_bc={S2_BC}, s2_tau={S2_TAU}, s2_bs={S2_BS}, s2_loss={S2_LOSS}, s2_train_w={int(S2_TRAIN_W)}, multi_task_frac={method.multi_task_frac}, s2_goal_frac={S2_GOAL_FRAC}, '
+    print(f'stage 2: s2_scratch={int(S2_SCRATCH)}, s2_bc={S2_BC}, s2_tau={S2_TAU}, s2_bs={S2_BS}, s2_loss={S2_LOSS}, s2_train_w={int(S2_TRAIN_W)}, multi_task_frac={method.multi_task_frac}, s2_goal_frac={S2_GOAL_FRAC}, '
           f's2_keep={S2_KEEP}, s2_keep_pi={S2_KEEP_PI}, s2_task_noise={S2_TASK_NOISE}, s2_sv_floor={S2_SV_FLOOR}, s2_pess={S2_PESS}, s2_region={int(S2_REGION)}, s2_prev={S2_PREV}')
     if EVAL_BASELINE:
         run_eval(ts.params, W, 0, 'baseline')

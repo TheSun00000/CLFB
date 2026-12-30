@@ -359,3 +359,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   657766, 657768, 657770, 657772, 657774). The 8 other ours1ken runs had completed (657761, 657763, 657765, 657767, 657769, 657771, 657773, 657775). No noret run completed the chain, so the
   comparison and its rule are NOT evaluated.
 - User (2026-12-30): do not waste compute. The unsubmitted part of the stability screen is on hold (queue state 'held'); it is decided from the runs already started. Smaller steps from now on.
+- sc_{walker,cheetah,quadruped}_4tasks_s1 (docs/decisions.md 2026-12-30): new flag s2_scratch=1. The update of fb_onetask_tdj.py was compared with LLM-FB/fb_tdj.py: same loss, z mix, order of the
+  updates, networks, init and learning rates; B is not whitened (LLM-FB whitens its features), its covariance has eigenvalues 0.59-2.70 (walker), 0.17-2.27 (cheetah), 0.76-1.71 (quadruped).
+  Reading fixed BEFORE (1 seed, so a screen): per env, the mean return of the 4 added tasks against the pretrained FB at zero-shot (same seed) and the never-added tasks; promising if the added
+  tasks gain >= 50 on average, >= 3 of 4 go up, and the never-added tasks lose <= 5%. Mean of the last 5 evals (1.6M-2M).

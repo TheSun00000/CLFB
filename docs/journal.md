@@ -358,3 +358,4 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - User (2026-12-30): cancel the cs_* runs (stage 2 along the chain) to focus on stage 2 with one new task. 10 cancelled part way: all 9 noret and walker ours1ken s1 (657758-657760, 657762, 657764,
   657766, 657768, 657770, 657772, 657774). The 8 other ours1ken runs had completed (657761, 657763, 657765, 657767, 657769, 657771, 657773, 657775). No noret run completed the chain, so the
   comparison and its rule are NOT evaluated.
+- User (2026-12-30): do not waste compute. The unsubmitted part of the stability screen is on hold (queue state 'held'); it is decided from the runs already started. Smaller steps from now on.

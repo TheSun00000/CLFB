@@ -437,3 +437,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   lie_down alone is not learned (.972 -> .926 noret, .956 ours). Without retention cheetah loses nothing on the other tasks after ONE task.
 - sc2_walker_one_crawl_{pre,noret,ours1ken}_s1: result 2 of the paper order, from scratch (2M steps, no extra attention), first 3 of 9 walker runs. Written before the results: continue with walk_backward,
   splits, lf_jump if ours beats the old B on crawl by >= 100 and the mean of the other tasks is within 5% of the old B's; otherwise stop and look at the training.
+- Result of sc2_walker_one_crawl_* (684039-684041, ~1 h each, completed; folders 2026-12-30_16-{28-13,29-21,31-48}_TDJonetask-walker-crawl-s2 = pretrained B / noret / ours; seed 1; mean of the last 5
+  evals): crawl 286 / 585 / 485; the 19 other tasks 553 / 465 / 498. Rule: crawl +199 (met), others -10% vs the old B (NOT met, limit 5%): the other 6 walker runs are not launched.
+  Over all 20 evals: crawl 303 / 625 / 500, others 527 / 451 / 510 (ours -3%).
+- Seeds 2 and 3 of the B tables on the new sets: ch2_*_s{2,3} and one2_*_s{2,3} (24 jobs of 2-7 min).

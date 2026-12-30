@@ -1,0 +1,26 @@
+#!/bin/bash
+#SBATCH --output=.slurm_logs/%x_%j.out
+#SBATCH --error=.slurm_logs/%x_%j.err
+#SBATCH --time=0:30:00
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=24
+#SBATCH --gres=gpu:1
+#SBATCH --account=vcj@h100
+#SBATCH -C h100
+#SBATCH --qos=qos_gpu_h100-dev
+
+module purge
+module load arch/h100
+module load pytorch-gpu/py3/2.4.0
+module unload cudnn
+module load cudnn/9.8.0.87-cuda
+conda activate jax_env
+
+CKPT=models/2026-10-29_14-44-51_FBpretrain-walker/fb_agent_latest.pickle
+CMD="python fb_onetask_tdj.py stage=1 env_name=walker checkpoint=saved_models/tdj/walker_s3.pickle tasks=walk_backward lam=100 mu_b=1000 rb_z=energy ortho_coef=1 lr_coef=3 eval_rollouts=0 seed=3 model_dir=models/ch2/walker/one_ours1ken_s3/walk_backward; python fb_onetask_tdj.py stage=1 env_name=walker checkpoint=saved_models/tdj/walker_s3.pickle tasks=splits lam=100 mu_b=1000 rb_z=energy ortho_coef=1 lr_coef=3 eval_rollouts=0 seed=3 model_dir=models/ch2/walker/one_ours1ken_s3/splits; python fb_onetask_tdj.py stage=1 env_name=walker checkpoint=saved_models/tdj/walker_s3.pickle tasks=lf_jump lam=100 mu_b=1000 rb_z=energy ortho_coef=1 lr_coef=3 eval_rollouts=0 seed=3 model_dir=models/ch2/walker/one_ours1ken_s3/lf_jump; python fb_onetask_tdj.py stage=1 env_name=walker checkpoint=saved_models/tdj/walker_s3.pickle tasks=lie_down lam=100 mu_b=1000 rb_z=energy ortho_coef=1 lr_coef=3 eval_rollouts=0 seed=3 model_dir=models/ch2/walker/one_ours1ken_s3/lie_down"
+echo "Running: $CMD"
+mkdir -p models logs
+python fb_onetask_tdj.py stage=1 env_name=walker checkpoint=saved_models/tdj/walker_s3.pickle tasks=walk_backward lam=100 mu_b=1000 rb_z=energy ortho_coef=1 lr_coef=3 eval_rollouts=0 seed=3 model_dir=models/ch2/walker/one_ours1ken_s3/walk_backward
+python fb_onetask_tdj.py stage=1 env_name=walker checkpoint=saved_models/tdj/walker_s3.pickle tasks=splits lam=100 mu_b=1000 rb_z=energy ortho_coef=1 lr_coef=3 eval_rollouts=0 seed=3 model_dir=models/ch2/walker/one_ours1ken_s3/splits
+python fb_onetask_tdj.py stage=1 env_name=walker checkpoint=saved_models/tdj/walker_s3.pickle tasks=lf_jump lam=100 mu_b=1000 rb_z=energy ortho_coef=1 lr_coef=3 eval_rollouts=0 seed=3 model_dir=models/ch2/walker/one_ours1ken_s3/lf_jump
+python fb_onetask_tdj.py stage=1 env_name=walker checkpoint=saved_models/tdj/walker_s3.pickle tasks=lie_down lam=100 mu_b=1000 rb_z=energy ortho_coef=1 lr_coef=3 eval_rollouts=0 seed=3 model_dir=models/ch2/walker/one_ours1ken_s3/lie_down

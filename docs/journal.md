@@ -402,3 +402,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   high 139, up_vel 561, walk 660, side_l 575. So ours is level with the reference on walker and cheetah and 63 below on quadruped (up_vel 274 vs 561, a task that varies a lot between runs).
   The reference itself gains only +8 (walker) and +17 (cheetah) over the pretrained FB: the ceiling there is not the sequential learning of B. B's reward on the policy's own states:
   one_leg_balance seen 461 / true 103, high 391 / 167 (exploited error); kick_l 185 / 187, up_vel 536 / 542 (right).
+- User (2026-12-30): upper bound, 100% of the training on the new task, walker, 1 seed. up_walker_only_{run,one_leg_balance,crawl,kick_l}_s1: our 4-task B frozen, L / F / actor from scratch, every z = the
+  task's z, FB loss, 1M updates (diagnostic). Read against the sc_ run of the same B and seed (all z mixed: run 394, one_leg_balance 203, crawl 515, kick_l 156), mean of the last 5 evals.
+  Reading fixed BEFORE, per task: >= +100 -> sharing F / pi between all the z costs that much; otherwise the limit is in what B's reward asks for (QCAL: r_hat return >> true return) or in learning
+  F with this B (Q >> r_hat return, or both low).

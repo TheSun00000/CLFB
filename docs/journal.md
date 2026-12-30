@@ -321,3 +321,10 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - User (2026-12-30): approved the remaining controls and lifted the hour limit. 26 runs: f25wfrpre walker (crawl, kick_l, run, one_leg_balance; seeds 1-3), f25wfr walker (run, one_leg_balance;
   seeds 1-3), f25wfrpre cheetah and quadruped seed 3 -> full table 3 envs x 4 tasks x 3 seeds, ours vs pretrained B, new task alone.
   Rule fixed BEFORE (same as above, scaled to 12 pairs): our B is credited in an env if ours - control > 0 on the env mean AND on >= 9 of 12 task-seed pairs.
+- Full control table (jobs 655418-655444, 26 completed, 9.9 H100 h; folders in hpc/nt/*.folder; tools/seq_control_tdj.py; 4 tasks x 3 seeds per env, new task alone, mean of the last 5 evals).
+  Mean new-task return zero-shot / pretrained B / our B: walker 282 / 306 / 349 (+43, 7 of 12 pairs, rule NOT met); cheetah 194 / 243 / 265 (+21, 8 of 12, NOT met);
+  quadruped 324 / 350 / 470 (+119, 9 of 12, met). Per task, ours - control: walker run +3, one_leg_balance -142 (0/3), crawl +229 (3/3), kick_l +82 (3/3, but 96 < zero-shot 128);
+  cheetah vel10 -11, kick_b -7, jump +49 (3/3), crawl +56 (-170 / 251 / 86); quadruped high 0, up_vel +297 (340 / -14 / 563), walk +90 (3/3), side_l +90 (3/3).
+  Never-added tasks, zero-shot / pretrained B / ours: walker 595 / 556 / 573, cheetah 503 / 526 / 526, quadruped 507 / 547 / 546.
+  Post hoc: the reconstruction error of the new reward (eps, stage 1 logs of ours1ken, hpc/nt/b_eps.txt) falls on every one of the 12 tasks (e.g. one_leg_balance .836 -> .210), so a better
+  representation is not enough: the return does not follow it on about half of the tasks. The limit is stage 2 (F / actor) or the data, not B.

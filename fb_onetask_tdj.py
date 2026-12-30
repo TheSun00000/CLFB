@@ -42,6 +42,9 @@ Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
                 ortho_coef=1 (the pretraining value; fb_onetask's default was 100 with its own pretraining).
   eval_diag=1   (diagnostic) prints, per task, the true return and the return under B's reconstruction of the reward along the evaluation
                 trajectories (r_hat = B(s)^T Sigma^-1 E[r B]), and the reconstruction error there.
+                Also QCAL, for the stage's task: along the evaluation trajectories, Q = F^T z (mean over the members) at (s_t, pi(s_t)) vs the
+                discounted return of r_hat = B^T Sigma^-1 z, and of the true reward in the same units (Q >> r_hat return = F over-values its policy).
+  s2_bc / s2_tau / s2_bs   (2026-12-30, off by default) actor pulled to the dataset actions / target rate (0.001) / batch size (1024) of stage 2.
   eval          z = sqrt(d) normalize(mean r B(s)) from fresh labels (as fb_onetask), return = sum of the reward of the state AFTER each of
                 the 1000 steps (as fb_tdj.py, so the numbers compare to LLM-FB's).
 Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tasks.py). aux[i] describes obs[i] (fb_onetask.load_dataset).
@@ -49,7 +52,7 @@ Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tas
 Flags: stage env_name(walker|cheetah|quadruped) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
 lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
 eval_rollouts bench(all|study) n_episodes s2_ridge s2_loss(q|fb) s2_train_w(0|1) s2_goal_frac s2_prev s2_keep s2_keep_pi s2_task_noise
-s2_sv_floor s2_pess s2_region eval_diag.
+s2_sv_floor s2_pess s2_region s2_bc s2_tau s2_bs eval_diag.
 Logs: ./logs/<time>_TDJonetask-<env>-<task|eval>-s<stage>/ {eval_log.csv, training_log.csv, info.txt, task_corr.csv (stage 0)}.
 """
 import os
@@ -93,7 +96,7 @@ N_EST, N_BIG, REC_BS, EVAL_N, SCAN_LENGTH, RIDGE = 4096, 50_000, 4096, 10_000, 1
 TRAIN_METRICS = ['q_loss', 'orth_loss', 'orth_loss_diag', 'orth_loss_offdiag', 'orth_l2', 'F1', 'B_norm', 'z_norm', 'next_Q', 'q_reward',
                  'b_cov_eig_min', 'b_cov_eig_max', 'actor_loss', 'q', 'total_loss', 'new_reward_unexplained_fraction_training',
                  'old_rewards_lost_fraction', 'old_rewards_value_change', 'fb_loss', 'fb_diag', 'fb_offdiag', 'W_rel_change',
-                 'keep_f', 'keep_pi', 'q_task', 'q_gap', 'q_gap_task']
+                 'keep_f', 'keep_pi', 'q_task', 'q_gap', 'q_gap_task', 'bc']
 
 BENCHMARKS = {
     'walker': ot.BENCHMARKS['walker'] + [(walker_llmfb_reward, n, n) for n in WALKER_NEW + WALKER_NEW2],
@@ -285,9 +288,12 @@ def main():
     S2_SV_FLOOR = float(kwargs.get('s2_sv_floor', 0))
     S2_REGION = bool(int(kwargs.get('s2_region', 0)))
     S2_PESS = float(kwargs.get('s2_pess', 0))
+    S2_BC = float(kwargs.get('s2_bc', 0))        # stage 2 actor: + s2_bc * |Q|.mean() * E||mu(s, z) - a_data||^2, all z (as TD3+BC)
+    S2_TAU = float(kwargs.get('s2_tau', TAU))    # stage 2: rate of the target networks
+    S2_BS = int(kwargs.get('s2_bs', BATCH_SIZE)) # stage 2: batch size
     KEEP = S2_KEEP > 0 or S2_KEEP_PI > 0
     assert S2_LOSS in ('q', 'fb') and 0 <= S2_GOAL_FRAC <= 1
-    assert STAGE == 2 or not {'s2_prev', 's2_keep', 's2_keep_pi', 's2_task_noise', 's2_sv_floor', 's2_pess', 's2_region'} & set(kwargs), 's2_* are stage-2 flags'
+    assert STAGE == 2 or not {'s2_prev', 's2_keep', 's2_keep_pi', 's2_task_noise', 's2_sv_floor', 's2_pess', 's2_region', 's2_bc', 's2_tau', 's2_bs'} & set(kwargs), 's2_* are stage-2 flags'
     assert S2_KEEP == 0 or S2_LOSS == 'fb', 's2_keep is written for the FB loss'
     assert STAGE == 2 or not {'s2_loss', 's2_train_w', 's2_goal_frac'} & set(kwargs), 's2_loss / s2_train_w / s2_goal_frac are stage-2 flags'
 
@@ -482,6 +488,25 @@ def main():
                           f'rmse on traj {float(jnp.sqrt(((tr - rh) ** 2).mean())):.3f} | dataset mean r {float(rf.mean()):.3f} '
                           f'rmse {float(jnp.sqrt(((rf - Bf @ (S_inv @ (Bf.T @ rf / N_BIG))) ** 2).mean())):.3f} | '
                           f'last obs {np.round(np.asarray(ax[0, -1, off:]), 2).tolist() if label == TASK else ""}')
+                if TASK is not None:
+                    b = TASK_IDX
+                    ax = jnp.asarray(aux_traj[b * NUM_EVALS:(b + 1) * NUM_EVALS], dtype=jnp.float32)          # state after each step
+                    ob, zt = ax[..., off:], jnp.stack(zs_all[b])                                             # (n, T, obs), (n, d)
+                    n_, T_ = ob.shape[:2]
+                    zz = jnp.repeat(zt, T_, axis=0)
+                    hh = L(params['left'], ob.reshape(-1, STATE_DIM))
+                    aa = actor_apply(params['actor'], hh, sphere(zz @ W.T))
+                    Qp = np.asarray((Fs_ad(params['f'], hh, zz, aa, W).mean(0) * zz).sum(-1)).reshape(n_, T_)
+                    rh = np.asarray(((big_b(bp, ob.reshape(-1, STATE_DIM)) @ S_inv) * zz).sum(-1)).reshape(n_, T_)
+                    rf = benchmarks[b][0](fa, benchmarks[b][2])
+                    sc = math.sqrt(Z_DIM) / float(jnp.linalg.norm(Bf.T @ rf / N_BIG))                            # z = sc * E[r B]
+                    rt = sc * np.asarray(benchmarks[b][0](ax, benchmarks[b][2]))
+                    G = np.zeros((2, n_, T_))                                                                # G[t] = sum_k gamma^k r(s_{t+1+k})
+                    for t_ in range(T_ - 2, -1, -1):
+                        G[0, :, t_] = rh[:, t_ + 1] + DISCOUNT * G[0, :, t_ + 1]
+                        G[1, :, t_] = rt[:, t_ + 1] + DISCOUNT * G[1, :, t_ + 1]
+                    k_ = T_ - 250                                                                            # 0.98^250 < 1%
+                    print(f'QCAL {tag} {step} {TASK} Q {Qp[:, :k_].mean():.1f} r_hat_return {G[0, :, :k_].mean():.1f} true_return {G[1, :, :k_].mean():.1f}')
         row = {'stage': STAGE, 'step': step, 'tag': tag}
         if w_fit is not None:
             hold_obs, _, _, hold_aux = replay_buffer.sample(next_key(eval_key), EVAL_N)
@@ -538,7 +563,7 @@ def main():
     if method.b_decay_steps > 0:
         b_lr = optax.cosine_decay_schedule(b_lr, method.b_decay_steps)
     opt = {'f': optax.adam(method.lr), 'b': optax.adam(b_lr), 'actor': optax.adam(method.lr)}
-    BS = BATCH_SIZE
+    BS = S2_BS if STAGE == 2 else BATCH_SIZE
     OFF_DIAG = 1.0 - jnp.eye(BS)
     N_OFF = OFF_DIAG.sum()
 
@@ -563,7 +588,7 @@ def main():
         dq = (dF * z).sum(-1)
         return Fp.mean(0) - S2_PESS * jax.lax.stop_gradient(jnp.sign(dq))[:, None] * dF, jnp.abs(dq)
 
-    def actor_step(ts, fparams, obs, z, W, key, sd, is_task):
+    def actor_step(ts, fparams, obs, action, z, W, key, sd, is_task):
         h = jax.lax.stop_gradient(L(fparams['left'], obs))
         if KEEP:
             a_old = jax.lax.stop_gradient(actor_apply(sd.old['actor'], L(sd.old['left'], obs), sphere(z @ sd.W.T)))
@@ -576,6 +601,9 @@ def main():
             on_task = lambda x: (x * is_task).sum() / jnp.maximum(is_task.sum(), 1)
             aux = {'q': Q.mean(), 'q_task': on_task(Q), 'q_gap': gap.mean(), 'q_gap_task': on_task(gap)}
             loss = -Q.mean()
+            if S2_BC > 0:
+                aux['bc'] = ((mu - action) ** 2).mean()
+                loss = loss + S2_BC * jax.lax.stop_gradient(jnp.abs(Q).mean()) * aux['bc']
             if KEEP:
                 aux['keep_pi'] = (((mu - a_old) ** 2).mean(-1) * (1 - is_task)).mean()
                 loss = loss + S2_KEEP_PI * jax.lax.stop_gradient(jnp.abs(Q).mean()) * aux['keep_pi']
@@ -585,7 +613,7 @@ def main():
         return optax.apply_updates(ts.params['actor'], up), os_a, {'actor_loss': loss, **aux}
 
     def finish(ts, params, os_f, os_b, os_a, key):
-        target = {k: jax.tree_util.tree_map(lambda x, y: TAU * x + (1 - TAU) * y, params[k], ts.target[k]) for k in T_KEYS}
+        target = {k: jax.tree_util.tree_map(lambda x, y: S2_TAU * x + (1 - S2_TAU) * y, params[k], ts.target[k]) for k in T_KEYS}
         return ts.replace(params=params, target=target, opt_state={'f': os_f, 'b': os_b, 'actor': os_a}, key=key, steps=ts.steps + 1)
 
     def update_stage1(ts, rb, sd):
@@ -697,7 +725,7 @@ def main():
         up_f, os_f = opt['f'].update(g_f, ts.opt_state['f'], fparams)
         fparams = optax.apply_updates(fparams, up_f)
         W_new = jax.lax.stop_gradient(W_of(fparams, sd.W))
-        actor_p, os_a, am = actor_step(ts, fparams, obs, z, W_new, ka, sd, is_task)
+        actor_p, os_a, am = actor_step(ts, fparams, obs, action, z, W_new, ka, sd, is_task)
         metrics.update(lm)
         metrics.update({'next_Q': next_Q.mean(), 'q_reward': reward.mean(), 'total_loss': loss,
                         'W_rel_change': jnp.linalg.norm(W_new - sd.W) / jnp.linalg.norm(sd.W)})
@@ -788,7 +816,7 @@ def main():
     z_run = jnp.mean(lab_r[:, None] * b_apply(B1, lab_obs), axis=0)
     start = {k: jax.tree_util.tree_map(jnp.copy, pre_params[k]) for k in ('left', 'f', 'actor')} if KEEP else None
     sd = StageData(old=start, sigma_inv=sigma_inv, lab_obs=lab_obs, lab_r=lab_r, w_fit=jnp.zeros(Z_DIM), z_task=sphere(z_run), W=W)
-    print(f'stage 2: s2_loss={S2_LOSS}, s2_train_w={int(S2_TRAIN_W)}, multi_task_frac={method.multi_task_frac}, s2_goal_frac={S2_GOAL_FRAC}, '
+    print(f'stage 2: s2_bc={S2_BC}, s2_tau={S2_TAU}, s2_bs={S2_BS}, s2_loss={S2_LOSS}, s2_train_w={int(S2_TRAIN_W)}, multi_task_frac={method.multi_task_frac}, s2_goal_frac={S2_GOAL_FRAC}, '
           f's2_keep={S2_KEEP}, s2_keep_pi={S2_KEEP_PI}, s2_task_noise={S2_TASK_NOISE}, s2_sv_floor={S2_SV_FLOOR}, s2_pess={S2_PESS}, s2_region={int(S2_REGION)}, s2_prev={S2_PREV}')
     if EVAL_BASELINE:
         run_eval(ts.params, W, 0, 'baseline')

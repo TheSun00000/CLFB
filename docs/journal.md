@@ -348,3 +348,10 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - Launched: ch_*_rev_* (the chain in reverse order, same rule) and cs_* (stage 2 f25wfr along the forward chain, B with and without retention, 3 envs x 3 seeds; tools/queue_chain_s2_tdj.py).
   Rule for cs fixed BEFORE: retention is said to help the returns if, after the 4th task, the mean return of the 4 added tasks is higher with ours than with noret in >= 7 of 9 env-seed pairs and
   on the mean of each env. The mean over all tasks and each task are reported as well.
+- Chain in reverse order, B only (657740-657757, all completed), eps after the 4th task, noret / ours: earlier added tasks walker .644 / .155, cheetah .528 / .244 (one seed .42), quadruped .446 / .120
+  (ours lower in 9/9); protected tasks walker .319 / .290, cheetah .355 / .448 (ours WORSE in 3/3: rule not met; both below the pretrained .485), quadruped .286 / .206.
+- User (2026-12-30): the target claim is 'remembering in B gives better policies on all added tasks'; all the focus on stage 2, and ONE new task first (no sequences until that works).
+- One-task curves (f25wfr): the return often peaks early and then falls (cheetah crawl s1 488 at 50k -> 9; s3 358 -> 28; quadruped walk 922 -> ~730; with the pretrained B walker crawl 548 -> ~350).
+  Hypothesis: stage 2 is unstable (the policy exploits errors of F), not unable. New flags, off by default: s2_bc, s2_tau, s2_bs; eval_diag now prints QCAL (Q of F vs the real discounted return).
+  Next: screen of 5 variants (bc 0.03, bc 0.2, tau 0.005, batch 4096, lr 3e-5), one new task, walker crawl / kick_l / one_leg_balance, cheetah crawl / kick_b, seeds 1-2, everything else = f25wfr.
+  Rule fixed BEFORE: a variant goes on to 12 tasks x 3 seeds if its new-task mean over these 10 pairs beats f25wfr by >= 50, it wins >= 7 of 10, and the never-added tasks lose <= 5% vs zero-shot.

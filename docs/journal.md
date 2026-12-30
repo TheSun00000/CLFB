@@ -432,3 +432,8 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   tasks before the last one: walker .602 / .874 / .112, cheetah .718 / .724 / .239, quadruped .539 / .689 / .159; all the new tasks: .676 / .882 / .235, .626 / .546 / .188, .549 / .618 / .210;
   never added: .530 / .877 / .523, .480 / .521 / .486, .287 / .428 / .386. The rule is met in the 3 envs. Walker lie_down (last) is hardly learned: .972 -> .913 noret, .727 ours.
 - one2_{env}_{noret,ours1ken}_s1: B with ONE new task from the pretrained model, for the tasks of the new sets that are not the first of a chain and, for high, the existing rt_ runs (result 1 of the paper order).
+- Result 1 on the new sets, seed 1 (683468-683473 + stage 1 of ch2_ + rt_quadruped_high; folders in hpc/nt/one2_eps.txt; tools/new_sets_report.py), eps pretrained B / noret / ours, mean over the tasks:
+  new task: walker .676 / .232 / .261, cheetah .626 / .066 / .123, quadruped .549 / .186 / .182; every other task: .561 / .680 / .576, .517 / .500 / .515, .317 / .388 / .348.
+  lie_down alone is not learned (.972 -> .926 noret, .956 ours). Without retention cheetah loses nothing on the other tasks after ONE task.
+- sc2_walker_one_crawl_{pre,noret,ours1ken}_s1: result 2 of the paper order, from scratch (2M steps, no extra attention), first 3 of 9 walker runs. Written before the results: continue with walk_backward,
+  splits, lf_jump if ours beats the old B on crawl by >= 100 and the mean of the other tasks is within 5% of the old B's; otherwise stop and look at the training.

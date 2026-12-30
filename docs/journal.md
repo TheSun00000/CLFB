@@ -441,3 +441,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   evals): crawl 286 / 585 / 485; the 19 other tasks 553 / 465 / 498. Rule: crawl +199 (met), others -10% vs the old B (NOT met, limit 5%): the other 6 walker runs are not launched.
   Over all 20 evals: crawl 303 / 625 / 500, others 527 / 451 / 510 (ours -3%).
 - Seeds 2 and 3 of the B tables on the new sets: ch2_*_s{2,3} and one2_*_s{2,3} (24 jobs of 2-7 min).
+- B tables on the new sets, seeds 1-3 (688791-688814 all completed): docs/results/reconstruction_new_sets.md, with folders. Sequence, all the new tasks, pretrained B / noret / ours: walker .672 / .858 / .238,
+  cheetah .617 / .521 / .170, quadruped .537 / .618 / .215; ours below noret in 3 of 3 seeds in every env for the new, earlier and never-added tasks. Never added vs the pretrained B: quadruped .287 -> .380 (worse).
+- sc2_walker_one_crawl_{pre,ours1ken}_s{2,3}: is the drop of the other tasks (-10% in seed 1, mostly splits and split) real? Same rule, on the mean of the 3 seeds (mean of the last 5 evals): crawl >= +100
+  and the other tasks within 5% of the old B -> go on to walk_backward, splits, lf_jump; otherwise work on the policy training. noret seeds 2-3 only after that.

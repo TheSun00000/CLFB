@@ -363,3 +363,8 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   updates, networks, init and learning rates; B is not whitened (LLM-FB whitens its features), its covariance has eigenvalues 0.59-2.70 (walker), 0.17-2.27 (cheetah), 0.76-1.71 (quadruped).
   Reading fixed BEFORE (1 seed, so a screen): per env, the mean return of the 4 added tasks against the pretrained FB at zero-shot (same seed) and the never-added tasks; promising if the added
   tasks gain >= 50 on average, >= 3 of 4 go up, and the never-added tasks lose <= 5%. Mean of the last 5 evals (1.6M-2M).
+- Stability screen, part that ran (28 runs, 659437-659457, 659714, 660096-660098, 660355-660357, all completed; folders in hpc/nt/*.folder; one new task, seeds 1-2, mean of the last 5 evals), vs f25wfr:
+  bc 0.03: -9 on average, 6 of 10, never-added tasks -8.6%; bc 0.2: -54, 7 of 10, others -31.4%; tau 0.005: +9, 4 of 8, others -2.7%. NONE meets the rule (>= +50, >= 7 of 10, others >= -5%): dropped.
+  Per task, f25wfr -> bc 0.03 (s1, s2): walker kick_l 82, 91 -> 292, 293; cheetah kick_b 137, 108 -> 263, 255 (fixed and steady, but close to the average reward of the dataset: 275 per episode on
+  kick_l); walker crawl 709, 665 -> 478, 442; cheetah crawl 9, 468 -> 57, 21; one_leg_balance 287, 141 -> 389, 114. The two failures seen with QCAL: F over-values its policy (kick_l without bc: Q 216
+  vs 37 real), and the policy exploits errors of B's reward (one_leg_balance s2, bc 0.03: r_hat 1855 vs true 497). The held runs (batch 4096, lr 3e-5, repeats) stay unsubmitted.

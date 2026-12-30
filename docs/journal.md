@@ -472,3 +472,9 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - New flag s2_whiten=1 (off by default): the frozen B is sphere(Sigma^-1/2 B(s)); LLM-FB's training whitens too, it was the step missing in ours. sc2_{cheetah_one_crawl_{pre,ours1ken},walker_one_crawl_ours1ken}wh_s1.
   Written before the results: whitening is adopted for ALL the B (old B included) if on cheetah crawl ours + whitening beats old B + whitening by >= 100 with the other tasks within 5%, and walker crawl with ours
   loses no more than 50 on crawl and 5% on the others vs no whitening. If adopted, the runs of the paper table are redone with it.
+- User (2026-12-30): adaptation must be fast: fine-tune, with fewer steps. How many are needed, from scratch (walker, ours, mean of the 4 one-task experiments, 3 seeds, sc2_ runs above), new task: 487 at 100k, 582 at
+  200k, 576 at 300k, 630 at 500k, 642 at 1M, 636 at 2M; the other tasks 495, 504, 521, 551, 563, 555. So 500k is about enough from scratch.
+- ft_{walker_one_{crawl,walk_backward,splits,lf_jump}_ours1ken,walker_one_crawl_pre,cheetah_one_crawl_{pre,ours1ken},quadruped_one_spin_{pre,ours1ken}}_s1: L, F, actor from the pretrained ones, trained adapter
+  (ridge auto, floor 0.5), FB loss, z = 0.5 uniform + 0.5 B(s'), no attention to the new task, no neighbourhood z, 300k steps, eval every 20k (step 0 = zero-shot through the adapter). ft_*_pre = old B.
+  Written before the results, walker, seed 1, mean of the last 5 evals: fine-tuning replaces the training from scratch if the new-task mean of the 4 tasks is at most 50 below the 2M from-scratch runs of the same
+  seed (632) and the other tasks lose at most 5% vs the pretrained FB at zero-shot. The number of steps is then read on the curves.

@@ -302,3 +302,14 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   (24 runs); 24 B stages. The single tasks and the B stages go first, the sequences after them.
   Rule fixed BEFORE the results (3-seed means, zero-shot = same seeds): per env, f25wfr transfers if (1) the new task alone beats zero-shot on at least 3 of 4 tasks, (2) the never-added tasks
   lose <= 5% on average, (3) after the second stage the first task is within 20% of the end of its own stage. Every task and pair is reported, including the failures.
+- Result cheetah / quadruped (96 jobs, all completed, 24.4 H100 h; first wave 651699-651739, all job ids and run folders in hpc/nt/report.md; table: tools/seq_aggregate_tdj.py;
+  3 seeds, mean of the last 5 evals; zero-shot -> f25wfr):
+    cheetah, alone: vel10 230 -> 362, jump 197 -> 311, crawl 165 -> 240+-230 (9 / 468 / 242: unstable), kick_b 184 -> 146 (fails). Never-added tasks -0.6% to +9.1%.
+      First task after the second stage vs the end of its own stage: vel10 -10%, jump -7%, kick_b -21%, crawl +1% (seeds 55 / 308 / 362).
+    quadruped, alone: high 117 -> 154, up_vel 119 -> 392+-227, walk 533 -> 691, side_l 527 -> 642. Never-added tasks +1.5% to +15.0%.
+      First task after the second stage: high +18%, walk +9%, side_l +2%, up_vel -52% (392 -> 188).
+  Rule: (1) met in both envs (3/4, 4/4); (2) met in both; (3) NOT met in either: kick_b (-21%, cheetah) and up_vel (-52%, quadruped) miss the 20%.
+  Baseline f25 (first pair only): alone vel10 355, kick_b 66, high 152, up_vel 365: f25wfr is clearly better only on kick_b. All tasks after the sequence, f25wfr vs f25:
+    vel10-kick_b +8.7% / -2.3%, kick_b-vel10 +10.8% / +10.5%, high-up_vel +17.1% / +8.4%, up_vel-high +10.3% / +4.2%; but f25 keeps up_vel far better (494 vs 188).
+  Confound: the never-added tasks go up as well, so part of the new-task gain may be the extra training. Control, in the rest of the 30 h: f25wfrpre = same flags, pretrained B (no stage 1),
+  4 tasks x 2 envs, seeds 1 and 2 (16 runs). Rule fixed BEFORE: our B is credited with the new-task gain if f25wfr - f25wfrpre > 0 on the mean of the env AND on >= 6 of 8 task-seed pairs.

@@ -368,3 +368,5 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Per task, f25wfr -> bc 0.03 (s1, s2): walker kick_l 82, 91 -> 292, 293; cheetah kick_b 137, 108 -> 263, 255 (fixed and steady, but close to the average reward of the dataset: 275 per episode on
   kick_l); walker crawl 709, 665 -> 478, 442; cheetah crawl 9, 468 -> 57, 21; one_leg_balance 287, 141 -> 389, 114. The two failures seen with QCAL: F over-values its policy (kick_l without bc: Q 216
   vs 37 real), and the policy exploits errors of B's reward (one_leg_balance s2, bc 0.03: r_hat 1855 vs true 497). The held runs (batch 4096, lr 3e-5, repeats) stay unsubmitted.
+- saved_latents (tools/saved_latents.py): on the existing 4-task chains (2 orders, 2 arms, 3 seeds), the z of each earlier task used with B_4 as saved, carried by T (no labels), or recomputed with labels.
+  Reading fixed BEFORE: 'the latents stay valid' is claimed for a version if its error on the earlier added tasks is within 0.05 of the recomputed z on the mean of each env and order (ours).

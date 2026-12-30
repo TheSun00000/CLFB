@@ -406,3 +406,10 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   task's z, FB loss, 1M updates (diagnostic). Read against the sc_ run of the same B and seed (all z mixed: run 394, one_leg_balance 203, crawl 515, kick_l 156), mean of the last 5 evals.
   Reading fixed BEFORE, per task: >= +100 -> sharing F / pi between all the z costs that much; otherwise the limit is in what B's reward asks for (QCAL: r_hat return >> true return) or in learning
   F with this B (Q >> r_hat return, or both low).
+- compare_b (job 677779, V100, 5 min; tools/compare_b.py, hpc/nt/compare_b.txt; mean of seeds 1-3): pretrained B vs our 4-task B.
+  Conditioning (cond of E[B B^T]): walker 18 -> 5, quadruped 3.1 -> 2.3 (better), cheetah 55 -> 144 (worse; 'at once' 2113, an almost dead direction). Not the general cause.
+  Autocorrelation of B over 10 steps: walker .21 -> .18, quadruped .29 -> .29, cheetah .85 -> .74; without retention .03 / .11 / .10 (B becomes fast). Sensitivity to noise unchanged.
+  Top 0.1% states by r_hat, new tasks, real mean reward with ours: one_leg_balance .93, crawl .99, kick_l 1.00, cheetah crawl .91, high .82 (pretrained B: .32, .47, .48, .42, .49). So the top of r_hat is
+  right ON THE DATASET: the exploited error (one_leg_balance r_hat 431-461 vs true 103-236) is on states the policy reaches and the dataset hardly contains. This corrects the guess made before the job.
+  The rewards the pretrained B misses are the short-lived ones in the data: autocorrelation of r over 10 steps: one_leg_balance .04, crawl .12, kick_l .11, cheetah crawl .17, kick_b -.44
+  (run .39, vel10 .85, quadruped walk .40).

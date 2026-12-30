@@ -177,3 +177,12 @@ Focus only on the one-task setup: a pretrained FB model, one new reward arrives,
 B with retention learns the 4 new tasks one after the other (stage 1, done), is frozen, then L, F and the actor are trained FROM SCRATCH exactly as LLM-FB trains them on its frozen B
 (fb_tdj.py: FB loss, z = 0.5 B(s') + 0.5 uniform, no extra attention to any task, 2M updates). Why (user): this project is then the same setting as LLM-FB, where it works. This replaces the
 fine-tuning of the pretrained F through an adapter if it works. The numbers are compared with our own pretrained FB (same data, networks and number of updates, its own B), not with LLM-FB's.
+
+## 2026-12-30: walker without one_leg_balance; new task sets (proposal)
+- User: one_leg_balance is removed from the walker set ("a problematic task"), and the tasks of LLM-FB should inspire the sets of every env. The 4-task Bs trained so far contain one_leg_balance:
+  they have to be retrained with the new sets (minutes). To be said in the paper: it was dropped after seeing results; by the criteria below it would qualify (it is learnable: 761 with TD3).
+- Criteria, none of which uses a result of our method: (1) room: TD3 on the true reward (LLM-FB/results/td3_oracle_2026-12-24.csv, no B involved, 1 seed) minus the zero-shot return of our pretrained FB
+  (3 seeds) >= 150; (2) the pretrained B misses the reward (err >= .3); (3) a posture or a gait that can be held, not a momentary velocity peak (kick_l, kick_b, up_vel, jump of cheetah).
+- PROPOSED, not decided: walker crawl, walk_backward, splits, lf_jump; cheetah crawl, lf_jump, stand_back, lie_on_back; quadruped spin, sidestep, walk_backward, high (no reference run for high; the three
+  others are not in our evaluation yet and their err is not measured).
+- Current tasks without room: walker run 396 vs 425. TD3 is a reference, not a strict ceiling (1 seed; quadruped walk 598, below our 675-809).

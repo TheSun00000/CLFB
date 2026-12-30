@@ -478,3 +478,4 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   (ridge auto, floor 0.5), FB loss, z = 0.5 uniform + 0.5 B(s'), no attention to the new task, no neighbourhood z, 300k steps, eval every 20k (step 0 = zero-shot through the adapter). ft_*_pre = old B.
   Written before the results, walker, seed 1, mean of the last 5 evals: fine-tuning replaces the training from scratch if the new-task mean of the 4 tasks is at most 50 below the 2M from-scratch runs of the same
   seed (632) and the other tasks lose at most 5% vs the pretrained FB at zero-shot. The number of steps is then read on the curves.
+- User: fine-tuning with 500k steps. ft5_* = the same 9 runs as ft_* (300k) with 500k steps; same rule, on the last 5 evals (420k-500k). The ft_* runs are superseded.

@@ -192,3 +192,8 @@ fine-tuning of the pretrained F through an adapter if it works. The numbers are 
 - Code: NEW_TASKS = the new sets, NEW_TASKS_V1 = the sets of every run before this date (used by the report tools of those runs); LLM-FB's quadruped walk_backward, sidestep, spin, lie_flat are now in
   _utils/llmfb_tasks.py and in the quadruped study list, so later quadruped runs have 4 more evaluated tasks and their mean_all is not comparable with earlier runs.
 - Quadruped set confirmed: pretrained B's error is .736 on spin, .470 on walk_backward, .350 on sidestep (compare_b_quad_new, job 682615, seeds 1-3; lie_flat .905 has no room). high still has no TD3 reference.
+
+## 2026-12-30: order of the results (user)
+- (1) reward reconstruction, old B vs new B; (2) policies with ONE new task; (3) policies with the SEQUENCE of new tasks. Table of the runs so far in that order: tools/story_tables.py (old task sets) and
+  tools/scratch_report_tdj.py. Open: (2) was run with fine-tuning from the pretrained F / actor and 25% of z on the new task (f25wfr, 600k steps), (3) from scratch without extra attention (sc_, 2M steps);
+  (2) has no arm without retention.

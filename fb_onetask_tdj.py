@@ -45,6 +45,8 @@ Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
                 Also QCAL, for the stage's task: along the evaluation trajectories, Q = F^T z (mean over the members) at (s_t, pi(s_t)) vs the
                 discounted return of r_hat = B^T Sigma^-1 z, and of the true reward in the same units (Q >> r_hat return = F over-values its policy).
   s2_bc / s2_tau / s2_bs   (2026-12-30, off by default) actor pulled to the dataset actions / target rate (0.001) / batch size (1024) of stage 2.
+  joint_tasks=a,b  (2026-12-30) stage 1: B learns tasks= and these tasks AT THE SAME TIME (L_rec summed over the tasks, lam for each; R^B from the
+                checkpoint, unchanged). Reference for the one-after-the-other B, not the method: it needs all the rewards at once.
   s2_scratch=1  (2026-12-30, user) L, F and the actor start from fb_tdj.py's random init instead of the pretrained ones, W = I. With s2_loss=fb
                 multi_task_frac=0 s2_goal_frac=0.5 steps_per_stage=2000000 this is LLM-FB's training (fb_tdj.py with a frozen B), with our B.
                 No task gets extra attention; tasks= only names the run and the QCAL task.
@@ -52,7 +54,7 @@ Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
                 the 1000 steps (as fb_tdj.py, so the numbers compare to LLM-FB's).
 Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tasks.py). aux[i] describes obs[i] (fb_onetask.load_dataset).
 
-Flags: stage env_name(walker|cheetah|quadruped) checkpoint tasks (stage 1, 2) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
+Flags: stage env_name(walker|cheetah|quadruped) checkpoint tasks (stage 1, 2) joint_tasks (stage 1) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
 lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
 eval_rollouts bench(all|study) n_episodes s2_ridge s2_loss(q|fb) s2_train_w(0|1) s2_goal_frac s2_prev s2_keep s2_keep_pi s2_task_noise
 s2_sv_floor s2_pess s2_region s2_bc s2_tau s2_bs s2_scratch eval_diag.
@@ -257,6 +259,8 @@ def main():
         tasks = parse_task_list(kwargs['tasks'])
         assert len(tasks) == 1, 'tasks= exactly one task'
         TASK = tasks[0]
+    JOINT = parse_task_list(kwargs['joint_tasks']) if 'joint_tasks' in kwargs else []   # stage 1: other new tasks learned at the same time as tasks=
+    assert not JOINT or (STAGE == 1 and TASK not in JOINT), 'joint_tasks= is a stage-1 flag and must not repeat tasks='
     B_CHECKPOINT = str(kwargs['b_checkpoint']) if 'b_checkpoint' in kwargs else None
     assert STAGE == 2 or B_CHECKPOINT is None
     SEED = resolve_seed(kwargs)
@@ -312,6 +316,7 @@ def main():
     for key in ('rec_readout', 'rb_z'):
         if key in kwargs:
             method = dataclasses.replace(method, **{key: str(kwargs[key])})
+    assert not JOINT or method.rec_readout == 'fixed', 'joint_tasks: written for rec_readout=fixed'
     assert method.rec_readout in ('fixed', 'free') and method.rb_z in ('sphere', 'energy')
     if STAGE == 1 and bool(int(kwargs.get('b_cosine', 1))):
         method = dataclasses.replace(method, b_decay_steps=STEPS)
@@ -537,8 +542,8 @@ def main():
         with open(path, 'wb') as f:
             pickle.dump(state, f)
 
-    def labeled_set(seed_offset):
-        reward_fn, label, param = benchmarks[TASK_IDX]
+    def labeled_set(seed_offset, task_idx=None):   # the states depend on the seed only: the same for every task
+        reward_fn, label, param = benchmarks[TASK_IDX if task_idx is None else task_idx]
         sel = np.random.default_rng(SEED * 1000 + seed_offset).choice(replay_buffer.size, size=N_LABELED, replace=False)
         idx = replay_buffer.valid_idx[jnp.asarray(sel)]
         r = reward_fn(replay_buffer.aux[idx], param)
@@ -645,7 +650,8 @@ def main():
             if m.lam > 0:
                 i = jax.random.randint(krec, (REC_BS,), 0, sd.lab_obs.shape[0])
                 if m.rec_readout == 'fixed':
-                    l_rec = jnp.mean((sd.lab_r[i] - B(bp, sd.lab_obs[i]) @ sd.w_fit) ** 2)
+                    err2 = (sd.lab_r[i] - B(bp, sd.lab_obs[i]) @ sd.w_fit) ** 2
+                    l_rec = jnp.mean(err2) if not JOINT else jnp.mean(err2, axis=0).sum()   # joint: sum over the tasks, lam for each
                 else:   # r_new in span(B_new): unexplained fraction of the least-squares fit on this batch
                     Bl, rl = B(bp, sd.lab_obs[i]), sd.lab_r[i]
                     c = Bl.T @ rl / REC_BS
@@ -767,12 +773,19 @@ def main():
         lab_obs, lab_r, m2 = labeled_set(seed_offset=1)
         z_run = jnp.mean(lab_r[:, None] * b_apply(old['b'], lab_obs), axis=0)
         sd = StageData(old=old, sigma_inv=sig_old_inv, lab_obs=lab_obs, lab_r=lab_r, w_fit=sig_old_inv @ z_run, z_task=sphere(z_run), W=I_D)
+        w_task = sd.w_fit
+        if JOINT:   # lab_r (N, K), w_fit (d, K): column 0 = tasks=, then joint_tasks=
+            more = [labeled_set(1, LABELS.index(t))[1] for t in JOINT]
+            B_lab = b_apply(old['b'], lab_obs)
+            sd = sd.replace(lab_r=jnp.stack([lab_r] + more, axis=1),
+                            w_fit=jnp.stack([w_task] + [sig_old_inv @ jnp.mean(x[:, None] * B_lab, axis=0) for x in more], axis=1))
+            print(f'joint stage 1: {[TASK] + JOINT}, lab_r {sd.lab_r.shape}, w_fit {sd.w_fit.shape}')
         if EVAL_BASELINE:
-            run_eval(ts.params, I_D, 0, 'baseline', sd.w_fit, m2)
-        ts = train(ts, sd, lambda t, step: run_eval(t.params, I_D, step, 'mid', sd.w_fit, m2))
-        z_k = jnp.mean(sd.lab_r[:, None] * b_apply(ts.params['b'], sd.lab_obs), axis=0)
+            run_eval(ts.params, I_D, 0, 'baseline', w_task, m2)
+        ts = train(ts, sd, lambda t, step: run_eval(t.params, I_D, step, 'mid', w_task, m2))
+        z_k = jnp.mean(lab_r[:, None] * b_apply(ts.params['b'], sd.lab_obs), axis=0)
         save(ts, f'{MODEL_DIR}/fb_stage_1_{TASK}.pickle', [z_k], [m2])
-        run_eval(ts.params, I_D, STEPS, 'end', sd.w_fit, m2)
+        run_eval(ts.params, I_D, STEPS, 'end', w_task, m2)
         return
 
     # ══ Stage 2: L, F, actor through the adapter, B frozen ═══════════════════

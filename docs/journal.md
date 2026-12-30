@@ -383,3 +383,6 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   exploits the error of B's reward, not an error of F. kick_l 189 / 192: B is right there, the policy is just weak.
 - Launched the same training on the 4-task B WITHOUT retention (sc_*_4tasksnoret_s1), 1 seed. Reading fixed BEFORE: retention pays in returns in an env if the mean of the 3 earlier added tasks
   is higher with our B by >= 50; the last added task and the never-added tasks are reported too.
+- User (2026-12-30): train a B on the 4 new tasks at the same time (new stage-1 flag joint_tasks; L_rec summed over the tasks, lam 100 each, same retention of the pretrained B, 120k updates = the 4 x 30k
+  of the chain). ch_*_joint_s{2,3}: B only; sc_*_4tasksjoint_s1: B, then L / F / actor from scratch as the other sc_ runs. It is the reference 'all the rewards available at once', not the method.
+  Reading fixed BEFORE: B - ours is called close to the joint B in an env if its mean eps on the 4 new tasks and on the never-added tasks is within .05 (3 seeds); returns - 1 seed, read only as a trend.

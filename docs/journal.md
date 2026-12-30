@@ -386,3 +386,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - User (2026-12-30): train a B on the 4 new tasks at the same time (new stage-1 flag joint_tasks; L_rec summed over the tasks, lam 100 each, same retention of the pretrained B, 120k updates = the 4 x 30k
   of the chain). ch_*_joint_s{2,3}: B only; sc_*_4tasksjoint_s1: B, then L / F / actor from scratch as the other sc_ runs. It is the reference 'all the rewards available at once', not the method.
   Reading fixed BEFORE: B - ours is called close to the joint B in an env if its mean eps on the 4 new tasks and on the never-added tasks is within .05 (3 seeds); returns - 1 seed, read only as a trend.
+- Result, B on the 4 new tasks at once (669408-669416, stage 1 only here; tools/joint_report_tdj.py, folders in hpc/nt/joint_eps.txt; 3 seeds). Mean eps, new tasks / never-added tasks,
+  ours fwd; ours rev; at once: walker .124 / .336; .127 / .318; .090 / .310. cheetah .114 / .452; .207 / .461; .089 / .447. quadruped .159 / .186; .184 / .206; .108 / .157.
+  Rule (within .05 of 'at once' on both), fwd order (the one of the sc_ runs): met on walker and cheetah, just missed on quadruped (.051 on the new tasks). Reverse order: met on walker only
+  (cheetah .118, quadruped .076 behind on the new tasks). one_leg_balance (.20) , cheetah crawl (.22) and high (.35) stay the hardest even at once: not a cost of learning in sequence.

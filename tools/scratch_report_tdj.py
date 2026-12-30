@@ -4,7 +4,7 @@ import csv, os, re, statistics as st, subprocess
 D_ = os.path.dirname(os.path.abspath(__file__)); s = open(os.path.join(D_, 'seq_aggregate_tdj.py')).read(); os.chdir(os.path.join(D_, '..')); exec(s[:s.index('for env in(')])
 T = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl'], 'quadruped': ['high', 'up_vel', 'walk', 'side_l']}
 o = subprocess.run(['ssh', 'jz', 'bash -l -s'], input='''cd /lustre/fswork/projects/rech/vcj/uyo96iu/CLFB
-for f in .slurm_logs/sc_*.out; do d=$(grep -m1 LOGS_FOLDER $f | sed 's/.*: *//'); echo "@@@ $(basename $f) $(basename $d)"; grep QCAL $f | tail -1; echo "%%%"; cat $d/eval_log.csv; done''', capture_output=True, text=True).stdout
+for f in .slurm_logs/sc_*.out; do d=$(grep LOGS_FOLDER $f | tail -1 | sed 's/.*: *//'); echo "@@@ $(basename $f) $(basename $d)"; grep QCAL $f | tail -1; echo "%%%"; cat $d/eval_log.csv; done''', capture_output=True, text=True).stdout
 for c in o.split('@@@ ')[1:]:
     h, b = c.split('\n', 1); q, e = b.split('%%%\n'); m = re.match(r'sc_(\w+?)_(\w+)_s(\d)\.sh', h); env, k = m[1], int(m[3])
     rows = list(csv.DictReader(e.splitlines())); X = [{a[:-5]: float(v) for a, v in r.items() if a.endswith('_mean')} for r in rows]; X = [{a: v for a, v in x.items()} for x in X]

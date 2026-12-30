@@ -328,3 +328,13 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Never-added tasks, zero-shot / pretrained B / ours: walker 595 / 556 / 573, cheetah 503 / 526 / 526, quadruped 507 / 547 / 546.
   Post hoc: the reconstruction error of the new reward (eps, stage 1 logs of ours1ken, hpc/nt/b_eps.txt) falls on every one of the 12 tasks (e.g. one_leg_balance .836 -> .210), so a better
   representation is not enough: the return does not follow it on about half of the tasks. The limit is stage 2 (F / actor) or the data, not B.
+- User (2026-12-30): standing instruction, launch the next experiment as soon as one finishes, without asking.
+- Correction: the one-task retention comparison (ours1ken vs noret, stage 1) already had 3 seeds (hpc/recon/report_rt.md). Rise of eps on the protected tasks, noret / ours1ken, mean of 3 seeds:
+  walker crawl .098 / .050, kick_l .202 / .056, one_leg_balance .235 / .048, run -.051 / -.056; cheetah crawl .046 / .000, jump .105 / -.004, kick_b .143 / .002, vel10 -.075 / -.031;
+  quadruped high .154 / .081, side_l .086 / .049, up_vel .324 / .079, walk .111 / .049. Ours lower on 11 of 12 tasks (not cheetah vel10, where both improve the protected tasks).
+- Reference: TD3 on the true reward, same data (LLM-FB/logs/2026-12-24_*_TD3O-*, 1 seed, 1M updates, discount 0.99 and tau 0.01 vs 0.98 and 0.001 for FB): walker one_leg_balance 761
+  (ours 222), crawl 797 (670), run 425 (407); cheetah crawl 655 (240). So the data allow more: the limit is stage 2 (F / actor), not the dataset.
+- Launched (a) ch_*: retention over a chain of 4 new tasks, B only, ours1ken vs noret, 3 envs x 3 seeds (tools/queue_chain_tdj.py). Rule fixed BEFORE: retention is claimed in an env if, after the
+  4th task, ours has a lower mean eps than noret on the 3 earlier added tasks AND on the protected tasks, in 3/3 seeds each.
+  (b) f100wfr: DIAGNOSTIC, not the method: 100% of z on the new task; walker one_leg_balance, kick_l, cheetah crawl, kick_b, seeds 1-3. If the return rises towards the TD3 reference, the
+  sharing of F between z is the limit; if it stays low, the FB loss with our frozen B (or its hyper-parameters) cannot learn this task at all.

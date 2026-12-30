@@ -428,3 +428,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 
 - New task sets, B only: ch2_{walker,cheetah,quadruped}_{noret,ours1ken}_fwd_s1 (all stages of the chain from the pretrained model; models/ch2). Written before the results: go on to the policies of an
   env if, at the end of the chain, the mean eps of the tasks before the last one is lower with ours than without retention, and ours is lower than the pretrained B on the mean of all the new tasks.
+- Result (jobs 682780-682785, 4-8 min each, all completed; run folders in hpc/nt/ch2_eps.txt; seed 1; eps at the end of the chain, pretrained B / noret / ours):
+  tasks before the last one: walker .602 / .874 / .112, cheetah .718 / .724 / .239, quadruped .539 / .689 / .159; all the new tasks: .676 / .882 / .235, .626 / .546 / .188, .549 / .618 / .210;
+  never added: .530 / .877 / .523, .480 / .521 / .486, .287 / .428 / .386. The rule is met in the 3 envs. Walker lie_down (last) is hardly learned: .972 -> .913 noret, .727 ours.
+- one2_{env}_{noret,ours1ken}_s1: B with ONE new task from the pretrained model, for the tasks of the new sets that are not the first of a chain and, for high, the existing rt_ runs (result 1 of the paper order).

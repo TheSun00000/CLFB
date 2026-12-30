@@ -497,3 +497,23 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Mean of the 4 tasks: walker 524 / 451 / 590, cheetah 455 / 489 / 595, quadruped 192 / 210 / 287; the other tasks, ours vs zero-shot: -2.1%, +1.2%, -0.1%. Ours above the old B on 4, 3, 3 of 4 tasks:
   the rule for seeds 2-3 is MET in the 3 envs. high: B's error stays .365 and r_hat return 315 >> true 93 (exploited error of B); its reconstruction is the weakest of the set.
 - Launched seed 2 (ft5_{walker,cheetah,quadruped}_one_set{a,b}_s2: 6 jobs, 15 runs of about 20 min); seed 3 follows if, with seeds 1-2, ours is still above the old B on the mean of the 4 tasks in each env.
+- Fine-tuning 500k, seed 2 (705436-705441, 33-68 min per job of 2-3 runs, all completed). Mean of seeds 1-2, last 5 evals, zero-shot / old B fine-tuned / ours fine-tuned, mean of the 4 one-task experiments:
+  walker 506 / 427 / 576, cheetah 529 / 547 / 619, quadruped 178 / 200 / 279 (seed 2 alone: 489 / 402 / 562, 603 / 605 / 643, 165 / 190 / 271); the other tasks, ours vs zero-shot: -0.6%, +2.0%, -0.4%.
+  Per task, old B / ours, mean of 2 seeds: walker crawl 287 / 399, walk_backward 551 / 638, splits 688 / 966, lf_jump 181 / 301 (zero-shot 357); cheetah crawl 166 / 204, lf_jump 570 / 653, stand_back 733 / 732,
+  lie_on_back 719 / 887; quadruped spin 166 / 290, sidestep 270 / 363, walk_backward 193 / 295, high 169 / 167. Rule MET in the 3 envs: seed 3 launched (ft5_*_one_set{a,b}_s3).
+  Cheetah crawl seed 2: old B 197 / ours 86; the curve rises to 511 at 260k, then falls to 10-80: unstable, and at the end B's reward is exploited (r_hat return 687, true 139). Folders of seed 2:
+    walker/one_crawl_pre_s2  2026-12-30_23-39-49_TDJonetask-walker-crawl-s2
+    walker/one_crawl_ours1ken_s2  2026-12-31_00-02-47_TDJonetask-walker-crawl-s2
+    walker/one_walk_backward_ours1ken_s2  2026-12-31_00-24-56_TDJonetask-walker-walk_backward-s2
+    walker/one_splits_ours1ken_s2  2026-12-30_23-39-49_TDJonetask-walker-splits-s2
+    walker/one_lf_jump_ours1ken_s2  2026-12-31_00-05-30_TDJonetask-walker-lf_jump-s2
+    cheetah/one_crawl_pre_s2  2026-12-30_23-39-49_TDJonetask-cheetah-crawl-s2
+    cheetah/one_crawl_ours1ken_s2  2026-12-30_23-56-54_TDJonetask-cheetah-crawl-s2
+    cheetah/one_lf_jump_ours1ken_s2  2026-12-31_00-13-27_TDJonetask-cheetah-lf_jump-s2
+    cheetah/one_stand_back_ours1ken_s2  2026-12-30_23-40-16_TDJonetask-cheetah-stand_back-s2
+    cheetah/one_lie_on_back_ours1ken_s2  2026-12-30_23-56-54_TDJonetask-cheetah-lie_on_back-s2
+    quadruped/one_spin_pre_s2  2026-12-30_23-40-58_TDJonetask-quadruped-spin-s2
+    quadruped/one_spin_ours1ken_s2  2026-12-31_00-01-47_TDJonetask-quadruped-spin-s2
+    quadruped/one_sidestep_ours1ken_s2  2026-12-31_00-23-14_TDJonetask-quadruped-sidestep-s2
+    quadruped/one_walk_backward_ours1ken_s2  2026-12-30_23-41-09_TDJonetask-quadruped-walk_backward-s2
+    quadruped/one_high_ours1ken_s2  2026-12-31_00-01-35_TDJonetask-quadruped-high-s2

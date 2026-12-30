@@ -413,3 +413,8 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   right ON THE DATASET: the exploited error (one_leg_balance r_hat 431-461 vs true 103-236) is on states the policy reaches and the dataset hardly contains. This corrects the guess made before the job.
   The rewards the pretrained B misses are the short-lived ones in the data: autocorrelation of r over 10 steps: one_leg_balance .04, crawl .12, kick_l .11, cheetah crawl .17, kick_b -.44
   (run .39, vel10 .85, quadruped walk .40).
+- Seed 2 of 'from scratch on the 4-task B', ours vs noret (672660-672665, all completed, ~1 h each; folders in hpc/nt/scratch_report.txt; tools/scratch_report_tdj.py). Mean return of the 3 earlier
+  added tasks, noret -> ours, seeds 1 / 2: walker 223 -> 371 / 180 -> 347 (mean +157); cheetah 59 -> 272 / 148 -> 253 (+158); quadruped 368 -> 377 / 491 -> 461 (-11).
+  Rule (>= +50 on the mean of the seeds): MET on walker and cheetah, NOT on quadruped. 4 added tasks, noret / ours: walker 234 / 312, cheetah 150 / 217, quadruped 527 / 452 (noret better, both seeds).
+  Never added vs zero-shot, noret / ours: walker -5.9, -16.1% / -5.4, -6.3%; cheetah -15.8, -36.8% / +5.4, -6.5%; quadruped +13.2, +19.4% / -0.2, +8.3%.
+  Seed 3 is put off: the training of F / pi is likely to change, and these runs would have to be redone.

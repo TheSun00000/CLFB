@@ -462,3 +462,13 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   lie_down 745 -> 170, squat2 600 -> 313, handstand 516 -> 247.
 - Launched: sc2_walker_one_{walk_backward,splits,lf_jump}_ours1ken_s{2,3} (6 runs) and the first task of the two other envs, seed 1: sc2_cheetah_one_crawl_{pre,ours1ken}_s1, sc2_quadruped_one_spin_{pre,ours1ken}_s1.
   Written before the results, per env: continue (other tasks, then seeds) if ours beats the old B on the new task by >= 100 and the other tasks are within 5% of the old B's; otherwise look at the training first.
+- Result (698209-698218, ~1 h each, completed; mean of the last 5 evals; folders 2026-12-30_{20-56-06,20-59-18,20-59-39,21-00-01,21-00-22}_TDJonetask-walker-*-s2 and 2026-12-30_{21-00-25,21-01-55}_TDJonetask-cheetah-crawl-s2,
+  2026-12-30_{21-02-11,21-02-31}_TDJonetask-quadruped-spin-s2 = old B, ours). Walker, one new task, 3 seeds, old B / ours, new task; the 19 other tasks: crawl 294 ± 37 / 503 ± 18; 564 / 559.
+  walk_backward 543 ± 41 / 700 ± 101; 551 / 536. splits 846 ± 34 / 971 ± 20; 535 / 558. lf_jump 254 ± 68 / 342 ± 36; 566 / 549. Ours higher in every seed of every task. splits falls when another task is learned
+  (-107 with crawl, -191 with walk_backward, -358 with lf_jump).
+  Cheetah crawl, seed 1: 121 / 5, others 462 / 450: rule NOT met. Quadruped spin, seed 1: 264 / 352 (+89 < 100), others 494 / 489 (-1%): rule NOT met, just.
+- Why cheetah crawl fails (QCAL): on the policy's own path r_hat of our B is ~0, as the true reward (B is right), but Q = 1483: F is wrong. Smallest eigenvalue of E[B B^T], cheetah: our one-task B 0.0008,
+  'at once' 0.0013, pretrained 0.084, our 4-task B 0.217, noret 0.962; crawl returns 5, 130, 121, 94, 372. Hypothesis: an almost dead direction of B carries the task, so z = E[r B] hardly shows it to F and pi.
+- New flag s2_whiten=1 (off by default): the frozen B is sphere(Sigma^-1/2 B(s)); LLM-FB's training whitens too, it was the step missing in ours. sc2_{cheetah_one_crawl_{pre,ours1ken},walker_one_crawl_ours1ken}wh_s1.
+  Written before the results: whitening is adopted for ALL the B (old B included) if on cheetah crawl ours + whitening beats old B + whitening by >= 100 with the other tasks within 5%, and walker crawl with ours
+  loses no more than 50 on crawl and 5% on the others vs no whitening. If adopted, the runs of the paper table are redone with it.

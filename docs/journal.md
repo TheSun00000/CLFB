@@ -289,3 +289,11 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   f25wfr meets the rule fixed on 2026-12-29 (first task within 20%, all-tasks mean -4%); the other tasks alone are at -7.6% / -7.7%, about the same as with no attention at all
   (u: -11.1% / -6.5%): that drop comes from continuing the FB training, not from the new task. One seed; f25wfr vs f25wf is within noise.
 - Wave 5 (last, budget): f25wfr, f25wf, f25 on seeds 2 and 3 (crawl, kick_l, both sequences) + the f25 sequences on seed 1. Hours before it: 28.3 of 40.
+- Wave 5 = final result of the night (jobs 635019-635030, 636001-636014; hpc/nt/report.md; walker, seeds 1-3, FB loss, B frozen, 25% for the new task, nothing for the earlier one, 600k updates,
+  mean of the last 5 evals; mean +- std over seeds). Zero-shot: crawl 312 (295 / 218 / 422), kick_l 128 (150 / 102 / 131).
+    f25    (fixed adapter):                          crawl 420+-96; kick_l 10+-6;   crawl then kick_l: crawl 343+-41, kick_l 27+-9,   all tasks -13.1%; reverse: crawl 480+-69, kick_l 118+-18, all -4.8%
+    f25wf  (trained adapter, floor 0.5):             crawl 663+-42; kick_l 103+-44; crawl then kick_l: crawl 479+-118, kick_l 151+-47, all tasks -4.2%;  reverse: crawl 665+-72, kick_l 169+-20, all -1.8%
+    f25wfr (same + neighbourhood z, s2_region=1):    crawl 670+-37; kick_l 96+-17;  crawl then kick_l: crawl 553+-63, kick_l 168+-40, all tasks -2.0%;  reverse: crawl 688+-10, kick_l 161+-26, all -1.9%
+  Crawl kept after kick_l: f25wfr > f25wf in 3/3 seeds (601/557, 482/343, 578/537); loss vs the end of its own stage -17% (f25wfr), -28% (f25wf). Never-added tasks: f25wfr -4.7% / -5.7%.
+  Rule of 2026-12-29: met by f25wfr on the 3-seed mean (per seed: -15%, -28%, -9%, so seed 2 misses the 20%). Open: kick_l does not learn alone (F / actor, not B); n = 3, one env, one pair of tasks;
+  seed 1 was used to choose the variant. Hours: 37.8 of 40. The keep loss and the pessimism are dropped. The script defaults are unchanged.

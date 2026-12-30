@@ -445,3 +445,5 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   cheetah .617 / .521 / .170, quadruped .537 / .618 / .215; ours below noret in 3 of 3 seeds in every env for the new, earlier and never-added tasks. Never added vs the pretrained B: quadruped .287 -> .380 (worse).
 - sc2_walker_one_crawl_{pre,ours1ken}_s{2,3}: is the drop of the other tasks (-10% in seed 1, mostly splits and split) real? Same rule, on the mean of the 3 seeds (mean of the last 5 evals): crawl >= +100
   and the other tasks within 5% of the old B -> go on to walk_backward, splits, lf_jump; otherwise work on the policy training. noret seeds 2-3 only after that.
+- Result of the bigger-network run (681072, completed, 2 h 19; folder 2026-12-30_15-45-00_TDJonetask-walker-kick_l-s2; 2048 x 2, seed 1, mean of the last 5 evals) vs normal size (661283): crawl 515 -> 509,
+  kick_l 156 -> 183, 4 added tasks 317 -> 312, never added 608 -> 531 (-13%). Rule (crawl and kick_l >= +100 on average, never added within 5%): NOT met. Network size is not pursued; no cheetah run.

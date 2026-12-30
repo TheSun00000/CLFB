@@ -337,3 +337,14 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   4th task, ours has a lower mean eps than noret on the 3 earlier added tasks AND on the protected tasks, in 3/3 seeds each.
   (b) f100wfr: DIAGNOSTIC, not the method: 100% of z on the new task; walker one_leg_balance, kick_l, cheetah crawl, kick_b, seeds 1-3. Restated before any result: compared with our own f25wfr
   and f25wfrpre on the same task and seeds. If the return rises by >= 100 in at least 2 of 3 seeds, the sharing of F between z is the limit; if not, the FB loss with our frozen B (or its hyper-parameters) cannot learn this task at all.
+- Results (30 jobs 656637-656666, all completed; hpc/nt/chain_eps.txt has the run folder of every stage; tools/chain_report_tdj.py).
+  (a) Chain of 4 new tasks, B only, eps after the 4th task (mean of 3 seeds), noret / ours1ken. Earlier added tasks: walker .643 / .155, cheetah .533 / .066, quadruped .384 / .202.
+  Protected tasks (never added; pretrained value first): walker .365 -> .529 / .336, cheetah .485 -> .633 / .441, quadruped .132 -> .234 / .186. All tasks: walker .517 / .276, cheetah .579 / .338,
+  quadruped .259 / .174. Last task: walker .014 / .030, cheetah .260 / .258, quadruped .013 / .030. Ours lower in 3/3 seeds on both criteria in the 3 envs: rule MET everywhere.
+  On quadruped the protected tasks still go from .132 to .186 with ours, and 'high' is only half learned (.37 alone, .46 at the end).
+  (b) f100wfr (all z on the new task; others collapse, -58% to -95%), seeds 1/2/3, f25wfr -> f100wfr: walker one_leg_balance 287/141/238 -> 129/227/285, kick_l 82/91/115 -> 228/176/207;
+  cheetah crawl 9/468/242 -> 27/562/45, kick_b 137/108/194 -> 262/275/33. Rule (+100 in >= 2 of 3 seeds) met only for kick_b, so sharing F is not the main limit on the other three: with all the
+  attention stage 2 still does not learn them reliably. The returns swing between evals (cheetah crawl s2: 542, 35, 487, 735).
+- Launched: ch_*_rev_* (the chain in reverse order, same rule) and cs_* (stage 2 f25wfr along the forward chain, B with and without retention, 3 envs x 3 seeds; tools/queue_chain_s2_tdj.py).
+  Rule for cs fixed BEFORE: retention is said to help the returns if, after the 4th task, the mean return of the 4 added tasks is higher with ours than with noret in >= 7 of 9 env-seed pairs and
+  on the mean of each env. The mean over all tasks and each task are reported as well.

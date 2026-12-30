@@ -396,3 +396,9 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   quadruped high 64 / 181, up_vel 121 / 274, walk 920 / 675, last side_l 778 / 554. 4 added: walker 252 / 317, cheetah 137 / 227, quadruped 471 / 421.
   Never added vs zero-shot: walker -5.9% / -5.4%, cheetah -15.8% / +5.4%, quadruped +13.2% / -0.2%. So on quadruped noret is better overall on this seed.
 - Launched seed 2 of both arms, 3 envs (6 runs). Same rule, on the mean of the seeds; seed 3 only if seed 2 leaves the answer open or confirms it for the paper.
+- Result, from scratch on the B trained on the 4 tasks at once (669408, 669411, 669414; folders 2026-12-30_13-{41-25,42-35,42-39}_TDJonetask-{walker-kick_l,cheetah-crawl,quadruped-side_l}-s2;
+  seed 1, mean of the last 5 evals). 4 added tasks, zero-shot / noret / ours / at once: walker 296 / 252 / 317 / 304, cheetah 196 / 137 / 227 / 213, quadruped 316 / 471 / 421 / 484.
+  Never added vs zero-shot, at once: -2.9% / -0.8% / +0.2%. Per task at once: run 411, one_leg_balance 110, crawl 514, kick_l 180; vel10 202, kick_b 261, jump 260, crawl 130;
+  high 139, up_vel 561, walk 660, side_l 575. So ours is level with the reference on walker and cheetah and 63 below on quadruped (up_vel 274 vs 561, a task that varies a lot between runs).
+  The reference itself gains only +8 (walker) and +17 (cheetah) over the pretrained FB: the ceiling there is not the sequential learning of B. B's reward on the policy's own states:
+  one_leg_balance seen 461 / true 103, high 391 / 167 (exploited error); kick_l 185 / 187, up_vel 536 / 542 (right).

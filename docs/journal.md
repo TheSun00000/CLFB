@@ -425,3 +425,6 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - User: bigger networks, walker, 1 seed: sc_walker_4tasksbig_s1 (new flags s2_width=2048 s2_depth=2, F and actor; everything else as sc_walker_4tasks_s1, 2M updates, no task favoured).
   Reading fixed BEFORE vs sc_walker_4tasks_s1 (added 317: run 394, one_leg_balance 203, crawl 515, kick_l 156; never added 608): capacity is a cause if crawl and kick_l together gain >= 100 on
   average (the 100% runs: +230) and the never-added tasks do not fall by more than 5%.
+
+- New task sets, B only: ch2_{walker,cheetah,quadruped}_{noret,ours1ken}_fwd_s1 (all stages of the chain from the pretrained model; models/ch2). Written before the results: go on to the policies of an
+  env if, at the end of the chain, the mean eps of the tasks before the last one is lower with ours than without retention, and ours is lower than the pretrained B on the mean of all the new tasks.

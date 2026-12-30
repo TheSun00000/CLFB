@@ -191,3 +191,4 @@ fine-tuning of the pretrained F through an adapter if it works. The numbers are 
   measured (compare_b_quad_new); high has no TD3 reference. The cutoffs (150, .3) were set after seeing the table, and results of our method on crawl, high and one_leg_balance were already known.
 - Code: NEW_TASKS = the new sets, NEW_TASKS_V1 = the sets of every run before this date (used by the report tools of those runs); LLM-FB's quadruped walk_backward, sidestep, spin, lie_flat are now in
   _utils/llmfb_tasks.py and in the quadruped study list, so later quadruped runs have 4 more evaluated tasks and their mean_all is not comparable with earlier runs.
+- Quadruped set confirmed: pretrained B's error is .736 on spin, .470 on walk_backward, .350 on sidestep (compare_b_quad_new, job 682615, seeds 1-3; lie_flat .905 has no room). high still has no TD3 reference.

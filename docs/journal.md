@@ -318,3 +318,6 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   quadruped +96, 6 of 8 (rule met, exactly at the threshold; up_vel s1 alone is +340, the mean without it is +61). Never-added tasks: the same with both Bs (+3 / +2), so their rise
   comes from the extra training, not from our B. On cheetah most of the new-task gain is also there with the pretrained B.
   Missing: the same control on walker (only the old f25pre, fixed adapter, s1: crawl 373 vs f25 351), and seed 3. Hours cheetah + quadruped: 30.1.
+- User (2026-12-30): approved the remaining controls and lifted the hour limit. 26 runs: f25wfrpre walker (crawl, kick_l, run, one_leg_balance; seeds 1-3), f25wfr walker (run, one_leg_balance;
+  seeds 1-3), f25wfrpre cheetah and quadruped seed 3 -> full table 3 envs x 4 tasks x 3 seeds, ours vs pretrained B, new task alone.
+  Rule fixed BEFORE (same as above, scaled to 12 pairs): our B is credited in an env if ours - control > 0 on the env mean AND on >= 9 of 12 task-seed pairs.

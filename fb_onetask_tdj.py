@@ -50,6 +50,7 @@ Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
   s2_scratch=1  (2026-12-30, user) L, F and the actor start from fb_tdj.py's random init instead of the pretrained ones, W = I. With s2_loss=fb
                 multi_task_frac=0 s2_goal_frac=0.5 steps_per_stage=2000000 this is LLM-FB's training (fb_tdj.py with a frozen B), with our B.
                 No task gets extra attention; tasks= only names the run and the QCAL task.
+                s2_width= / s2_depth= (default 1024 / 1): size of F and of the actor. L and B keep their size.
   eval          z = sqrt(d) normalize(mean r B(s)) from fresh labels (as fb_onetask), return = sum of the reward of the state AFTER each of
                 the 1000 steps (as fb_tdj.py, so the numbers compare to LLM-FB's).
 Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tasks.py). aux[i] describes obs[i] (fb_onetask.load_dataset).
@@ -57,7 +58,7 @@ Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tas
 Flags: stage env_name(walker|cheetah|quadruped) checkpoint tasks (stage 1, 2) joint_tasks (stage 1) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
 lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
 eval_rollouts bench(all|study) n_episodes s2_ridge s2_loss(q|fb) s2_train_w(0|1) s2_goal_frac s2_prev s2_keep s2_keep_pi s2_task_noise
-s2_sv_floor s2_pess s2_region s2_bc s2_tau s2_bs s2_scratch eval_diag.
+s2_sv_floor s2_pess s2_region s2_bc s2_tau s2_bs s2_scratch s2_width s2_depth eval_diag.
 Logs: ./logs/<time>_TDJonetask-<env>-<task|eval>-s<stage>/ {eval_log.csv, training_log.csv, info.txt, task_corr.csv (stage 0)}.
 """
 import os
@@ -300,10 +301,13 @@ def main():
     S2_BS = int(kwargs.get('s2_bs', BATCH_SIZE)) # stage 2: batch size
     S2_SCRATCH = bool(int(kwargs.get('s2_scratch', 0)))   # stage 2: L, F and the actor from a random init, no adapter (W = I)
     KEEP = S2_KEEP > 0 or S2_KEEP_PI > 0
+    S2_WIDTH = int(kwargs.get('s2_width', F_HIDDEN))   # s2_scratch only: hidden width of F and of the actor (1024)
+    S2_DEPTH = int(kwargs.get('s2_depth', 1))          # s2_scratch only: hidden layers after the embeddings (1)
+    assert S2_SCRATCH or (S2_WIDTH == F_HIDDEN and S2_DEPTH == 1), 's2_width / s2_depth need s2_scratch=1 (the pretrained nets have a fixed size)'
     if S2_SCRATCH:
         assert not (KEEP or S2_TRAIN_W or S2_SV_FLOOR or S2_PREV), 's2_scratch: no pretrained F to keep, adapt or continue from'
     assert S2_LOSS in ('q', 'fb') and 0 <= S2_GOAL_FRAC <= 1
-    assert STAGE == 2 or not {'s2_prev', 's2_keep', 's2_keep_pi', 's2_task_noise', 's2_sv_floor', 's2_pess', 's2_region', 's2_bc', 's2_tau', 's2_bs', 's2_scratch'} & set(kwargs), 's2_* are stage-2 flags'
+    assert STAGE == 2 or not {'s2_prev', 's2_keep', 's2_keep_pi', 's2_task_noise', 's2_sv_floor', 's2_pess', 's2_region', 's2_bc', 's2_tau', 's2_bs', 's2_scratch', 's2_width', 's2_depth'} & set(kwargs), 's2_* are stage-2 flags'
     assert S2_KEEP == 0 or S2_LOSS == 'fb', 's2_keep is written for the FB loss'
     assert STAGE == 2 or not {'s2_loss', 's2_train_w', 's2_goal_frac'} & set(kwargs), 's2_loss / s2_train_w / s2_goal_frac are stage-2 flags'
 
@@ -827,7 +831,12 @@ def main():
     W = jnp.asarray(W_np, dtype=jnp.float32)
     if S2_SCRATCH:
         W = I_D
+        if (S2_WIDTH, S2_DEPTH) != (F_HIDDEN, 1):   # the checkpoints are loaded: from here on Fs() and actor_apply() use the new sizes
+            globals()['f_net'] = ForwardEnsemble(Z_DIM, S2_WIDTH, S2_DEPTH)
+            actor_net = SimpleActor(ACTION_DIM, S2_WIDTH, S2_DEPTH)
         fresh = init_params(jax.random.PRNGKey(SEED))
+        n_par = {k: sum(x.size for x in jax.tree_util.tree_leaves(fresh[k])) for k in ('left', 'f', 'actor')}
+        print(f's2_width={S2_WIDTH}, s2_depth={S2_DEPTH}, parameters: {n_par}')
         pre_params = {k: fresh[k] for k in ('left', 'f', 'actor')}
         pre_target = {k: jax.tree_util.tree_map(jnp.copy, fresh[k]) for k in ('left', 'f')}
         print('s2_scratch: L, F and the actor from a random init, W = I (the adapter line above is not used)')

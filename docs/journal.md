@@ -418,3 +418,10 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Rule (>= +50 on the mean of the seeds): MET on walker and cheetah, NOT on quadruped. 4 added tasks, noret / ours: walker 234 / 312, cheetah 150 / 217, quadruped 527 / 452 (noret better, both seeds).
   Never added vs zero-shot, noret / ours: walker -5.9, -16.1% / -5.4, -6.3%; cheetah -15.8, -36.8% / +5.4, -6.5%; quadruped +13.2, +19.4% / -0.2, +8.3%.
   Seed 3 is put off: the training of F / pi is likely to change, and these runs would have to be redone.
+- Result of the 100% runs (678035-678038, ~34 min each; folders 2026-12-30_15-{04-53,05-24,05-24,05-23}_TDJonetask-walker-{run,one_leg_balance,crawl,kick_l}-s2; seed 1, our 4-task B, from scratch, 1M
+  updates, mean of the last 5 evals). Shared z -> 100% on the task: run 394 -> 463 (+69), one_leg_balance 203 -> 165 (-38), crawl 515 -> 770 (+255), kick_l 156 -> 360 (+204). Rule (+100): met on
+  crawl and kick_l: B is good enough there, the loss comes from one F / pi for all z. one_leg_balance: discounted return seen by B 2074 vs true 455 (100% on the task): B's reward is wrong on the
+  states the policy reaches.
+- User: bigger networks, walker, 1 seed: sc_walker_4tasksbig_s1 (new flags s2_width=2048 s2_depth=2, F and actor; everything else as sc_walker_4tasks_s1, 2M updates, no task favoured).
+  Reading fixed BEFORE vs sc_walker_4tasks_s1 (added 317: run 394, one_leg_balance 203, crawl 515, kick_l 156; never added 608): capacity is a cause if crawl and kick_l together gain >= 100 on
+  average (the 100% runs: +230) and the never-added tasks do not fall by more than 5%.

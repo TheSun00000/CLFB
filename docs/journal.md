@@ -491,3 +491,9 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Walker lf_jump stays below zero-shot. Mean of the 4 walker tasks by steps: 401 at 20k, 466 at 80k, 558 at 200k, 564 at 280k, 591 at 300k, 600 at 500k: about 300k steps are enough.
 - Launched: ft5_* for the other tasks of cheetah (lf_jump, stand_back, lie_on_back) and quadruped (sidestep, walk_backward, high), ours, seed 1; old B = the run already done of the env. Written before the results:
   seeds 2-3 for the 3 envs if, per env, ours beats the old B on >= 3 of 4 tasks and the others are within 5% of zero-shot on average.
+- Fine-tuning 500k, other tasks (704195-704200, 17-21 min each, completed; folders 2026-12-30_23-15-03_TDJonetask-cheetah-{lf_jump,stand_back,lie_on_back}-s2, 23-15-10_..-quadruped-sidestep-s2,
+  23-15-39_..-quadruped-walk_backward-s2, 23-15-59_..-quadruped-high-s2; seed 1, last 5 evals). New task, zero-shot (1 eval) / old B fine-tuned / ours fine-tuned:
+  cheetah lf_jump 624 / 623 / 599, stand_back 407 / 549 / 566, lie_on_back 637 / 650 / 892; quadruped sidestep 213 / 305 / 377, walk_backward 266 / 223 / 320, high 117 / 202 / 168.
+  Mean of the 4 tasks: walker 524 / 451 / 590, cheetah 455 / 489 / 595, quadruped 192 / 210 / 287; the other tasks, ours vs zero-shot: -2.1%, +1.2%, -0.1%. Ours above the old B on 4, 3, 3 of 4 tasks:
+  the rule for seeds 2-3 is MET in the 3 envs. high: B's error stays .365 and r_hat return 315 >> true 93 (exploited error of B); its reconstruction is the weakest of the set.
+- Launched seed 2 (ft5_{walker,cheetah,quadruped}_one_set{a,b}_s2: 6 jobs, 15 runs of about 20 min); seed 3 follows if, with seeds 1-2, ours is still above the old B on the mean of the 4 tasks in each env.

@@ -370,3 +370,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   vs 37 real), and the policy exploits errors of B's reward (one_leg_balance s2, bc 0.03: r_hat 1855 vs true 497). The held runs (batch 4096, lr 3e-5, repeats) stay unsubmitted.
 - saved_latents (tools/saved_latents.py): on the existing 4-task chains (2 orders, 2 arms, 3 seeds), the z of each earlier task used with B_4 as saved, carried by T (no labels), or recomputed with labels.
   Reading fixed BEFORE: 'the latents stay valid' is claimed for a version if its error on the earlier added tasks is within 0.05 of the recomputed z on the mean of each env and order (ours).
+- Result of saved_latents (job 664897, V100, 4 min; hpc/nt/saved_latents.txt). Error on the 3 earlier added tasks with B_4, ours, raw / carried / labels (fwd; rev), mean of 3 seeds:
+  walker .449 / .144 / .144; .260 / .146 / .146. cheetah .507 / .058 / .058; .382 / .240 / .233. quadruped .221 / .194 / .194; .140 / .111 / .110. Rule (within .05 of the recomputed z in each env and
+  order): MET by the carried z (largest gap .007), NOT by the raw z (gaps .03 to .45). So the latents stay valid once carried by T, without the old rewards; the method needs the previous B and
+  unlabelled states at each stage. Without retention the carried z is at .70 / .79, .62 / .57, .45 / .48. Never-added tasks (ours, carried / labels): gaps .02 to .07.

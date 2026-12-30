@@ -313,3 +313,8 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
     vel10-kick_b +8.7% / -2.3%, kick_b-vel10 +10.8% / +10.5%, high-up_vel +17.1% / +8.4%, up_vel-high +10.3% / +4.2%; but f25 keeps up_vel far better (494 vs 188).
   Confound: the never-added tasks go up as well, so part of the new-task gain may be the extra training. Control, in the rest of the 30 h: f25wfrpre = same flags, pretrained B (no stage 1),
   4 tasks x 2 envs, seeds 1 and 2 (16 runs). Rule fixed BEFORE: our B is credited with the new-task gain if f25wfr - f25wfrpre > 0 on the mean of the env AND on >= 6 of 8 task-seed pairs.
+- Control result (f25wfrpre = pretrained B, same flags; jobs 653436-653451, all completed, 5.7 H100 h, folders in hpc/nt/*.folder; seeds 1-2, 4 tasks per env, new task alone, mean of the last 5 evals).
+  Mean new-task return, zero-shot / pretrained B / our B: cheetah 187 / 239 / 254; quadruped 314 / 348 / 444. Ours - control: cheetah +16, 5 of 8 pairs (rule NOT met; crawl -170 / +251);
+  quadruped +96, 6 of 8 (rule met, exactly at the threshold; up_vel s1 alone is +340, the mean without it is +61). Never-added tasks: the same with both Bs (+3 / +2), so their rise
+  comes from the extra training, not from our B. On cheetah most of the new-task gain is also there with the pretrained B.
+  Missing: the same control on walker (only the old f25pre, fixed adapter, s1: crawl 373 vs f25 351), and seed 3. Hours cheetah + quadruped: 30.1.

@@ -284,3 +284,8 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - Why the first task fades (nt_zoverlap, 630160, tools/z_overlap.py): the stage-2 z almost never come near a real task: share of cos > 0.5 with a task z: uniform ~0.01%, B(s) 0-6%;
   'region' z (softmax average of B around a random state, t = 5): 3-92% over the 20 tasks (crawl 99th percentile .97 vs .33 for uniform). No task information used.
   New flag s2_region=1 (replaces the B(s') half). Wave 4: uwfr (share 0), f25wfr, f25wfrk01: crawl, kick_l, then both sequences. Hours used before it: 24.4 of 40.
+- Wave 4 (630375-630380, 633150-633153; walker s1). One task, crawl / kick_l: uwfr 421 / 159, f25wfr 709 / 82, f25wfrk01 674 / 229. Others vs zero-shot: crawl runs -4.1%, -4.6%, -8.7%;
+  kick_l runs -7.2%, -8.0%, -4.4%. Sequences: crawl after kick_l: f25wfr 709 (end of its stage) -> 601, uwfr 421 -> 394; f25wf 692 -> 557. kick_l then crawl: crawl 696 / 452, kick_l 162 / 173.
+  f25wfr meets the rule fixed on 2026-12-29 (first task within 20%, all-tasks mean -4%); the other tasks alone are at -7.6% / -7.7%, about the same as with no attention at all
+  (u: -11.1% / -6.5%): that drop comes from continuing the FB training, not from the new task. One seed; f25wfr vs f25wf is within noise.
+- Wave 5 (last, budget): f25wfr, f25wf, f25 on seeds 2 and 3 (crawl, kick_l, both sequences) + the f25 sequences on seed 1. Hours before it: 28.3 of 40.

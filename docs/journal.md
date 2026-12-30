@@ -374,3 +374,12 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   walker .449 / .144 / .144; .260 / .146 / .146. cheetah .507 / .058 / .058; .382 / .240 / .233. quadruped .221 / .194 / .194; .140 / .111 / .110. Rule (within .05 of the recomputed z in each env and
   order): MET by the carried z (largest gap .007), NOT by the raw z (gaps .03 to .45). So the latents stay valid once carried by T, without the old rewards; the method needs the previous B and
   unlabelled states at each stage. Without retention the carried z is at .70 / .79, .62 / .57, .45 / .48. Never-added tasks (ours, carried / labels): gaps .02 to .07.
+- Result of the from-scratch runs (661283, 661286, 661288, ~1 h each; folders 2026-12-30_12-02-{22,20,40}_TDJonetask-{walker-kick_l,cheetah-crawl,quadruped-side_l}-s2; tools/scratch_report_tdj.py;
+  seed 1, mean of the last 5 evals; pretrained FB at zero-shot -> from scratch on our 4-task B):
+  walker added 296 -> 317 (run 390 -> 394, one_leg_balance 349 -> 203, crawl 295 -> 515, kick_l 150 -> 156), never added -5.4%: NOT met.
+  cheetah added 196 -> 227 (vel10 190 -> 264, kick_b 175 -> 303, jump 224 -> 249, crawl 197 -> 94), never added +5.4%: NOT met (+31 < +50).
+  quadruped added 316 -> 421 (high 135 -> 181, up_vel 114 -> 274, walk 506 -> 675, side_l 507 -> 554), never added -0.2%: MET.
+  Return seen by B (r_hat) vs true return at the end, one z draw set: one_leg_balance 431 / 236, high 394 / 195, one_leg_stand 495 / 80, jump_any 504 / 104, cheetah flip 611 / 328: on these the policy
+  exploits the error of B's reward, not an error of F. kick_l 189 / 192: B is right there, the policy is just weak.
+- Launched the same training on the 4-task B WITHOUT retention (sc_*_4tasksnoret_s1), 1 seed. Reading fixed BEFORE: retention pays in returns in an env if the mean of the 3 earlier added tasks
+  is higher with our B by >= 50; the last added task and the never-added tasks are reported too.

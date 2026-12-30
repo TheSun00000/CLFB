@@ -89,7 +89,7 @@ import optax
 from flax import serialization
 
 from _utils.logs import parse_kwargs, resolve_seed, run_info
-from _utils.llmfb_tasks import WALKER_NEW, WALKER_NEW2, CHEETAH_NEW, walker_llmfb_reward, cheetah_llmfb_reward
+from _utils.llmfb_tasks import QUADRUPED_NEW, quadruped_llmfb_reward, WALKER_NEW, WALKER_NEW2, CHEETAH_NEW, walker_llmfb_reward, cheetah_llmfb_reward
 import fb_onetask as ot
 from fb_onetask import (CSVLogger, parse_task_list, normalize, old_family_matrices, retention_basis_loss, load_dataset,
                         OfflineReplayBuffer)
@@ -107,18 +107,21 @@ TRAIN_METRICS = ['q_loss', 'orth_loss', 'orth_loss_diag', 'orth_loss_offdiag', '
 BENCHMARKS = {
     'walker': ot.BENCHMARKS['walker'] + [(walker_llmfb_reward, n, n) for n in WALKER_NEW + WALKER_NEW2],
     'cheetah': ot.BENCHMARKS['cheetah'] + [(cheetah_llmfb_reward, n, n) for n in CHEETAH_NEW],
-    'quadruped': ot.BENCHMARKS['quadruped'],   # CLFB's 9 tasks (LLM-FB's extra quadruped tasks need toe forward kinematics: not copied)
+    'quadruped': ot.BENCHMARKS['quadruped'] + [(quadruped_llmfb_reward, n, n) for n in QUADRUPED_NEW],
 }
 # New tasks (user, 2026-12-16): each one is fine-tuned on in turn; every other task of the env is measured for forgetting. run (cheetah: vel10)
 # is a task the pretrained model already does: the question there is whether it improves (user: "not only learn new tasks, but also see
 # if we can improve current tasks"). The others were picked from the stage-0 evaluation (docs/journal.md 2026-12-16).
-NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl'],
+# 2026-12-30 (user): new sets, docs/decisions.md; quadruped provisional. NEW_TASKS_V1 = the sets of all the runs before that date.
+NEW_TASKS_V1 = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl'],
              'quadruped': ['high', 'up_vel', 'walk', 'side_l']}   # quadruped: the 4 worst-encoded tasks of the stage-0 eval (eps .24-.58)
+NEW_TASKS = {'walker': ['crawl', 'walk_backward', 'splits', 'lf_jump', 'lie_down'], 'cheetah': ['crawl', 'lf_jump', 'stand_back', 'lie_on_back'],
+             'quadruped': ['spin', 'sidestep', 'walk_backward', 'high']}
 # The tasks evaluated in stages 1 and 2 (bench=study): the 5 standard tasks, the earlier study tasks and every candidate new task.
 STUDY_LISTS = {
     'walker': ['stand', 'walk', 'vel8', 'run', 'flip', 'supine', 'jump_any', 'kick_l', 'split', 'flamingo_r'] + WALKER_NEW + WALKER_NEW2,
     'cheetah': ['vel10Back', 'vel2Back', 'vel2', 'vel10', 'flip', 'jump', 'kick_b', 'spread'] + CHEETAH_NEW,
-    'quadruped': ['stand', 'walk', 'run', 'jump', 'walk_back', 'side_l', 'on_side', 'high', 'up_vel'],
+    'quadruped': ['stand', 'walk', 'run', 'jump', 'walk_back', 'side_l', 'on_side', 'high', 'up_vel'] + QUADRUPED_NEW,
 }
 
 

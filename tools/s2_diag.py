@@ -56,7 +56,7 @@ ZR = np.random.default_rng(2).standard_normal((4096, D))
 
 def ang(a, b):
     return np.arccos(np.clip((b @ a) / (np.linalg.norm(a) * np.linalg.norm(b, axis=-1)), -1, 1))
-for task in t.NEW_TASKS[ENV]:
+for task in t.NEW_TASKS_V1[ENV]:
     r = np.asarray(bench[task][0](A, bench[task][1]), np.float64)
     r = r / np.sqrt((r ** 2).mean())
     z0 = B0.T @ r / N

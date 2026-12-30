@@ -19,8 +19,8 @@ Usage: python tools/queue_recon_tdj.py ENV [--seeds 1] [--orthos 1,200] [--arms 
 import argparse, json, os, subprocess, sys
 Q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'queue.py')
 QF = os.path.join(os.path.dirname(Q), '..', 'queue', 'experiments.json')
-NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl'],
-             'quadruped': ['high', 'up_vel', 'walk', 'side_l']}   # = fb_onetask_tdj.NEW_TASKS (quadruped: the 4 worst-encoded tasks at stage 0)
+NEW_TASKS = {'walker': ['crawl', 'walk_backward', 'splits', 'lf_jump', 'lie_down'], 'cheetah': ['crawl', 'lf_jump', 'stand_back', 'lie_on_back'],
+             'quadruped': ['spin', 'sidestep', 'walk_backward', 'high']}   # = fb_onetask_tdj.NEW_TASKS (quadruped: the 4 worst-encoded tasks at stage 0)
 LAM = {'noret': 100, 'ours': 100, 'ours1k': 100, 'ours3k': 100, 'ours10k': 100, 'drift': 0, 'retain': 0}
 MU_B = {'noret': 0, 'ours': 300, 'ours1k': 1000, 'ours3k': 3000, 'ours10k': 10000, 'drift': 0, 'retain': 300}
 # VARIANTS (2026-12-17, not the method until the user approves): fr = free readout in L_rec, en = energy-weighted z in R^B.

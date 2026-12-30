@@ -4,12 +4,12 @@ B:     eigenvalues of Sigma = E[B B^T] (min, max, condition number), effective r
        ac(k) = autocorrelation over k steps of the centred B along the dataset episodes (1 = slow, easy to predict; 0 = jumps); sens = |B(s + 1% noise) - B(s)| / |B|.
 task:  r_hat = B^T Sigma^-1 E[r B]. err = 1 - E[r r_hat]^2 / (E r^2 E r_hat^2); ac10 of r_hat and of r; w = |Sigma^-1 z| / |z| (how much weak directions are amplified);
        top = on the 0.1% held-out states with the highest r_hat: mean r_hat / mean r (what a policy that maximises r_hat is promised / gets); best = mean r of the 0.1% states with the highest r.
-Usage: python tools/compare_b.py ENV"""
+Usage: python tools/compare_b.py ENV [original,ours,...]"""
 import os, pickle, sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); sys.path.insert(0, R)
 import jax, jax.numpy as jnp, numpy as np
 import fb_onetask_tdj as m
-env = sys.argv[1]; C = m.NEW_TASKS[env]; rng = np.random.default_rng(0)
+env = sys.argv[1]; C = m.NEW_TASKS_V1[env]; rng = np.random.default_rng(0)
 obs, act, aux, T, _, _ = m.load_dataset(env); del act
 N = 400_000; ix = rng.choice(5000 * T, 2 * N, replace=False)
 ep = rng.choice(5000, 300, replace=False); seq = (ep[:, None] * T + np.arange(T - 1)).reshape(-1)      # 300 whole episodes
@@ -27,6 +27,7 @@ GB, GT = {}, {}
 rs, rq = {l: rew(l, A) for l in fn}, {l: rew(l, AS).reshape(300, -1, 1) for l in fn}
 for k in (1, 2, 3):
     for name, p in paths(k).items():
+        if len(sys.argv) > 2 and name not in sys.argv[2].split(','): continue
         bp = jax.tree_util.tree_map(jnp.asarray, pickle.load(open(p, 'rb'))['params']['b'])
         enc = lambda x: np.concatenate([np.asarray(f(bp, jnp.asarray(x[i:i + 50_000]))) for i in range(0, len(x), 50_000)]).astype(np.float64)
         B, Q = enc(O), enc(OS).reshape(300, -1, m.Z_DIM); F, H = B[:N], B[N:]

@@ -21,7 +21,7 @@ for env in sys.argv[1].split(','):
         return np.concatenate([np.asarray(f(bp, jnp.asarray(O[i:i + 20000]))) for i in range(0, 2 * N, 20000)]).astype(np.float64)
     rew = {l: np.asarray(g(A, p), np.float64) for l in m.STUDY_LISTS[env] for g, l2, p in m.BENCHMARKS[env] if l2 == l}
     for order in ('fwd', 'rev'):
-        C = m.NEW_TASKS[env] if order == 'fwd' else m.NEW_TASKS[env][::-1]
+        C = m.NEW_TASKS_V1[env] if order == 'fwd' else m.NEW_TASKS_V1[env][::-1]
         for arm in ('noret', 'ours1ken'):
             acc = {}
             for k in (1, 2, 3):

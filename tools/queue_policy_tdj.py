@@ -16,8 +16,8 @@ suffix 'w'; --goal 0.5 (2026-12-29, user): s2_goal_frac, suffix 'g' (0.5) or 'g<
 import argparse, json, os, subprocess, sys
 Q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'queue.py')
 QF = os.path.join(os.path.dirname(Q), '..', 'queue', 'experiments.json')
-NEW_TASKS = {'walker': ['run', 'one_leg_balance', 'crawl', 'kick_l'], 'cheetah': ['vel10', 'kick_b', 'jump', 'crawl'],
-             'quadruped': ['high', 'up_vel', 'walk', 'side_l']}   # = fb_onetask_tdj.NEW_TASKS
+NEW_TASKS = {'walker': ['crawl', 'walk_backward', 'splits', 'lf_jump', 'lie_down'], 'cheetah': ['crawl', 'lf_jump', 'stand_back', 'lie_on_back'],
+             'quadruped': ['spin', 'sidestep', 'walk_backward', 'high']}   # = fb_onetask_tdj.NEW_TASKS
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()

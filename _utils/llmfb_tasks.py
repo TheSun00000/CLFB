@@ -30,6 +30,7 @@ def tolerance(x, lower, upper, margin, sigmoid='linear', value_at_margin=0.0):  
 
 WALKER_NEW = ['walk_backward', 'one_leg_balance', 'squat', 'handstand', 'splits']
 WALKER_NEW2 = ['squat2', 'one_leg_stand', 'lie_down', 'lf_jump', 'crawl']
+QUADRUPED_NEW = ['walk_backward', 'sidestep', 'spin', 'lie_flat']   # two_legs needs toe forward kinematics: not copied
 CHEETAH_NEW = ['stand_back', 'stand_front', 'lie_on_back', 'lf_jump', 'crawl']
 
 
@@ -107,4 +108,23 @@ def cheetah_llmfb_reward(aux, param):
     if param == 'crawl':
         return (g(z, -INF, 0.45, 0.2) * g(xp.cos(rooty), 0.8, 1.0, 0.4)
                 * _tol(xp, vx, 1.0, INF, 1.0, 'linear', 0.0))
+    raise ValueError(param)
+
+
+def quadruped_llmfb_reward(aux, param):
+    """utils/quadruped_tasks.py new_reward (copied 2026-12-30); aux = [vel_x, vel_y, vel_z, upright, com_height, obs(78)], obs[53] = gyro z."""
+    g = lambda v, lo, hi, m: _tol(jnp, v, lo, hi, m)
+    lin = lambda v, lo, m: _tol(jnp, v, lo, INF, m, 'linear', 0.0)
+    vx, vy, up, height = aux[..., 0], aux[..., 1], aux[..., 3], aux[..., 4]
+    gyro_z = aux[..., 5 + 53]
+    speed = jnp.sqrt(vx ** 2 + vy ** 2)
+    upright, standing = g(up, 0.9, 1.0, 0.3), g(height, 0.8, INF, 0.3)
+    if param == 'walk_backward':
+        return upright * standing * lin(-vx, 0.5, 0.5)
+    if param == 'sidestep':
+        return upright * standing * lin(jnp.abs(vy), 0.5, 0.5)
+    if param == 'spin':
+        return upright * standing * lin(jnp.abs(gyro_z), 1.5, 1.5) * g(speed, 0.0, 0.5, 0.5)
+    if param == 'lie_flat':
+        return upright * g(height, -INF, 0.4, 0.15) * g(speed, 0.0, 0.3, 0.5)
     raise ValueError(param)

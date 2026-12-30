@@ -186,3 +186,8 @@ fine-tuning of the pretrained F through an adapter if it works. The numbers are 
 - PROPOSED, not decided: walker crawl, walk_backward, splits, lf_jump; cheetah crawl, lf_jump, stand_back, lie_on_back; quadruped spin, sidestep, walk_backward, high (no reference run for high; the three
   others are not in our evaluation yet and their err is not measured).
 - Current tasks without room: walker run 396 vs 425. TD3 is a reference, not a strict ceiling (1 seed; quadruped walk 598, below our 675-809).
+- DECIDED (user, 2026-12-30): walker crawl, walk_backward, splits, lf_jump, lie_down; cheetah crawl, lf_jump, stand_back, lie_on_back. lie_down passes the three criteria and had been left out of the proposal.
+  Left out although they pass: one_leg_balance (user) and one_leg_stand (nearly the same task). Quadruped spin, sidestep, walk_backward, high is PROVISIONAL until the pretrained B's error on the first three is
+  measured (compare_b_quad_new); high has no TD3 reference. The cutoffs (150, .3) were set after seeing the table, and results of our method on crawl, high and one_leg_balance were already known.
+- Code: NEW_TASKS = the new sets, NEW_TASKS_V1 = the sets of every run before this date (used by the report tools of those runs); LLM-FB's quadruped walk_backward, sidestep, spin, lie_flat are now in
+  _utils/llmfb_tasks.py and in the quadruped study list, so later quadruped runs have 4 more evaluated tasks and their mean_all is not comparable with earlier runs.

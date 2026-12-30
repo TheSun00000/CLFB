@@ -479,3 +479,15 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Written before the results, walker, seed 1, mean of the last 5 evals: fine-tuning replaces the training from scratch if the new-task mean of the 4 tasks is at most 50 below the 2M from-scratch runs of the same
   seed (632) and the other tasks lose at most 5% vs the pretrained FB at zero-shot. The number of steps is then read on the curves.
 - User: fine-tuning with 500k steps. ft5_* = the same 9 runs as ft_* (300k) with 500k steps; same rule, on the last 5 evals (420k-500k). The ft_* runs are superseded.
+- Whitening, result (701954-701956, ~1 h, completed; folders 2026-12-30_22-08-06_TDJonetask-cheetah-crawl-s2_1 = old B, .._cheetah-crawl-s2 = ours, .._walker-crawl-s2 = ours; seed 1, last 5 evals): cheetah crawl
+  old B / ours, whitened 142 / 99 (not whitened 121 / 5), others 492 / 498; walker crawl ours 480 (485), others 585 (498). Rule NOT met on cheetah (ours below the old B): whitening is dropped.
+- User OK: the 9 ft_* (300k) runs were cancelled (703155-703163), replaced by ft5_*.
+- Fine-tuning 500k, result (703202-703210, 17-23 min each, completed; folders 2026-12-30_22-46-59_TDJonetask-{cheetah-crawl-s2 ours, cheetah-crawl-s2_1 old B, quadruped-spin-s2_3 ours, quadruped-spin-s2_1 old B,
+  walker-crawl-s2 ours}, 2026-12-30_22-47-03_TDJonetask-walker-{crawl-s2 old B, lf_jump-s2, splits-s2, walk_backward-s2}; seed 1, mean of the last 5 evals; zero-shot = one eval, 5 episodes).
+  New task, zero-shot / old B fine-tuned / ours fine-tuned / ours from scratch 2M; others, same order:
+  walker crawl 292 / 311 / 429 / 485; 572 / 535 / 548 / 498. walk_backward 606 / 549 / 631 / 684; 556 / 522 / 545 / 537. splits 827 / 747 / 985 / 984; 544 / 512 / 523 / 543. lf_jump 370 / 198 / 314 / 374; 568 / 541 / 577 / 555.
+  cheetah crawl 152 / 135 / 322 / 5; 505 / 507 / 487 / 450. quadruped spin 170 / 109 / 284 / 352; 485 / 482 / 472 / 489.
+  Rule: walker new-task mean 590 vs 632 (-42, limit 50), others -4.3% at worst vs zero-shot (limit 5%): MET. Fine-tuning with 500k steps replaces the training from scratch for result 2.
+  Walker lf_jump stays below zero-shot. Mean of the 4 walker tasks by steps: 401 at 20k, 466 at 80k, 558 at 200k, 564 at 280k, 591 at 300k, 600 at 500k: about 300k steps are enough.
+- Launched: ft5_* for the other tasks of cheetah (lf_jump, stand_back, lie_on_back) and quadruped (sidestep, walk_backward, high), ours, seed 1; old B = the run already done of the env. Written before the results:
+  seeds 2-3 for the 3 envs if, per env, ours beats the old B on >= 3 of 4 tasks and the others are within 5% of zero-shot on average.

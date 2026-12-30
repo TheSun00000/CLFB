@@ -355,3 +355,4 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Hypothesis: stage 2 is unstable (the policy exploits errors of F), not unable. New flags, off by default: s2_bc, s2_tau, s2_bs; eval_diag now prints QCAL (Q of F vs the real discounted return).
   Next: screen of 5 variants (bc 0.03, bc 0.2, tau 0.005, batch 4096, lr 3e-5), one new task, walker crawl / kick_l / one_leg_balance, cheetah crawl / kick_b, seeds 1-2, everything else = f25wfr.
   Rule fixed BEFORE: a variant goes on to 12 tasks x 3 seeds if its new-task mean over these 10 pairs beats f25wfr by >= 50, it wins >= 7 of 10, and the never-added tasks lose <= 5% vs zero-shot.
+- User (2026-12-30): cancel the cs_* runs (stage 2 along the chain, 657758-657775) to focus on stage 2 with one new task. Cancelled part way: no result to be read from them.

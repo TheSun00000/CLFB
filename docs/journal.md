@@ -447,3 +447,10 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   and the other tasks within 5% of the old B -> go on to walk_backward, splits, lf_jump; otherwise work on the policy training. noret seeds 2-3 only after that.
 - Result of the bigger-network run (681072, completed, 2 h 19; folder 2026-12-30_15-45-00_TDJonetask-walker-kick_l-s2; 2048 x 2, seed 1, mean of the last 5 evals) vs normal size (661283): crawl 515 -> 509,
   kick_l 156 -> 183, 4 added tasks 317 -> 312, never added 608 -> 531 (-13%). Rule (crawl and kick_l >= +100 on average, never added within 5%): NOT met. Network size is not pursued; no cheetah run.
+- Result of sc2_walker_one_crawl_{pre,ours1ken}_s{2,3} (689323-689326, ~1 h each, completed; folders 2026-12-30_18-44-02_TDJonetask-walker-crawl-s2 = pre s2, .._18-44-02_.._1 = ours s2, .._18-44-02_.._2 = pre s3,
+  .._18-44-05_.. = ours s3), with seed 1; mean of the last 5 evals, mean ± std of 3 seeds, old B / ours: crawl 294 ± 37 / 503 ± 18 (seeds 286, 261, 333 / 485, 522, 501); the 19 other tasks 564 ± 28 / 559 ± 52
+  (553, 543, 596 / 498, 583, 594), -1%. Rule (crawl >= +100, others within 5%): MET. The -10% of seed 1 was not reproduced: splits 829, 823, 885 / 389, 887, 939; split 816, 794, 904 / 526, 805, 765 (split still
+  lower with ours in 3 of 3 seeds). Per task the largest changes: walk_backward +95, one_leg_balance +62, walk +57; split -139, splits -107 (seed 1).
+- With multi_task_frac=0 and s2_scratch=1 the task latent never enters the training, so the three old-B runs are the old-B column of every one-task experiment of walker: no old-B run per task.
+- Launched: sc2_walker_one_{walk_backward,splits,lf_jump}_ours1ken_s1 and sc2_walker_one_crawl_noret_s{2,3}. Written before the results: a task gets seeds 2-3 if, in seed 1, ours beats the old B of seed 1 on the
+  new task (walk_backward 498, splits 829, lf_jump 265); all the tasks are reported in the paper table whatever the result.

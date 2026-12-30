@@ -297,3 +297,8 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Crawl kept after kick_l: f25wfr > f25wf in 3/3 seeds (601/557, 482/343, 578/537); loss vs the end of its own stage -17% (f25wfr), -28% (f25wf). Never-added tasks: f25wfr -4.7% / -5.7%.
   Rule of 2026-12-29: met by f25wfr on the 3-seed mean (per seed: -15%, -28%, -9%, so seed 2 misses the 20%). Open: kick_l does not learn alone (F / actor, not B); n = 3, one env, one pair of tasks;
   seed 1 was used to choose the variant. Hours: 37.8 of 40. The keep loss and the pessimism are dropped. The script defaults are unchanged.
+- User OK (2026-12-30) for cheetah and quadruped, about 30 more H100 hours. f25wfr UNCHANGED from walker, seeds 1-3, 600k updates. Tasks in the order of NEW_TASKS (fixed before):
+  pairs cheetah vel10-kick_b, jump-crawl; quadruped high-up_vel, walk-side_l. f25wfr: 4 single tasks + both pairs in both orders (48 runs); f25 (fixed adapter, baseline): first pair of each env only
+  (24 runs); 24 B stages. The single tasks and the B stages go first, the sequences after them.
+  Rule fixed BEFORE the results (3-seed means, zero-shot = same seeds): per env, f25wfr transfers if (1) the new task alone beats zero-shot on at least 3 of 4 tasks, (2) the never-added tasks
+  lose <= 5% on average, (3) after the second stage the first task is within 20% of the end of its own stage. Every task and pair is reported, including the failures.

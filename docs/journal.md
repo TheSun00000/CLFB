@@ -390,3 +390,9 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   ours fwd; ours rev; at once: walker .124 / .336; .127 / .318; .090 / .310. cheetah .114 / .452; .207 / .461; .089 / .447. quadruped .159 / .186; .184 / .206; .108 / .157.
   Rule (within .05 of 'at once' on both), fwd order (the one of the sc_ runs): met on walker and cheetah, just missed on quadruped (.051 on the new tasks). Reverse order: met on walker only
   (cheetah .118, quadruped .076 behind on the new tasks). one_leg_balance (.20) , cheetah crawl (.22) and high (.35) stay the hardest even at once: not a cost of learning in sequence.
+- Result, from scratch on the 4-task B WITHOUT retention (666420-666422; folders 2026-12-30_13-{06-12,06-12,10-10}_TDJonetask-{walker-kick_l,cheetah-crawl,quadruped-side_l}-s2; seed 1, mean of the
+  last 5 evals), noret / ours. Mean of the 3 earlier added tasks: walker 223 / 371 (+148, met), cheetah 59 / 272 (+213, met), quadruped 368 / 377 (+8, NOT met).
+  Per task: walker run 309 / 394, one_leg_balance 125 / 203, crawl 234 / 515, last kick_l 341 / 156. cheetah vel10 148 / 264, kick_b 8 / 303, jump 20 / 249, last crawl 372 / 94.
+  quadruped high 64 / 181, up_vel 121 / 274, walk 920 / 675, last side_l 778 / 554. 4 added: walker 252 / 317, cheetah 137 / 227, quadruped 471 / 421.
+  Never added vs zero-shot: walker -5.9% / -5.4%, cheetah -15.8% / +5.4%, quadruped +13.2% / -0.2%. So on quadruped noret is better overall on this seed.
+- Launched seed 2 of both arms, 3 envs (6 runs). Same rule, on the mean of the seeds; seed 3 only if seed 2 leaves the answer open or confirms it for the paper.

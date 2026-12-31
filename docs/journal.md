@@ -553,3 +553,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 ## 2026-12-31: fixed adapter W, cheetah (user)
 - ft5_cheetah_one_{lf_jump,lie_on_back}_ours1kenfixw_s1: Result 2 setup (ours, 500k, floor 0.5 on the initial W), only change s2_train_w=0. Two tasks, seed 1, no sequence.
   Compared with ft5_cheetah_one_{lf_jump,lie_on_back}_ours1ken_s1 (trained W). Tasks chosen because they have the clearest gains on cheetah with the trained W. One seed: a screen only.
+- Results (jobs 725600, 725601; folders 2026-12-31_09-58-24_TDJonetask-cheetah-{lf_jump,lie_on_back}-s2; hpc/nt/ft5/fixw.txt), seed 1, mean of the last 5 evals, old B / fixed W / trained W:
+  lf_jump 623 / 593 / 599; lie_on_back 650 / 822 / 892. Other tasks (mean) 467 / 480 / 486 and 464 / 459 / 481.
+  Fixed W is level on lf_jump and 70 lower on lie_on_back (one low eval, 672; the 4 others 834-889). At 100k on lie_on_back: 212 fixed vs 776 trained; level from 140k (850 vs 796).
+  With the 0.5 floor, training W is therefore not shown to be needed (one seed, 2 tasks). The raw least-squares W (no floor) was not tested here: its smallest singular value is 0.055 / 0.008.

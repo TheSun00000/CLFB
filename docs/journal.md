@@ -593,3 +593,9 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   walker 467 / 520 / 597 / 587; cheetah 533 / 471 / 575 / 616; quadruped 198 / 247 / 295 / 289.
   Floor (fixed W): +77 / +104 / +48, positive on 9/9 env-seed pairs. Training W (with floor): -10 / +41 / -6; cheetah per seed +91 / -1 / +33. Fixed + floor beats old B on 9/9 env-seed pairs. Other tasks level in all arms.
 - For the paper: docs/results/README.md (index, settings, caveats), docs/results/finetuning_curve.md, tools/paper_extra_tables.py. docs/method.md marked out of date.
+
+## 2026-12-31: baseline for the paper, fine-tuning on the new task only (user)
+- Question (introduction of the paper): does fine-tuning the policy on one new task make it forget the others? Pretrained B, L / F / actor fine-tuned with every z = the latent of the new task (multi_task_frac=1),
+  everything else as the 'old B' arm of result 2 (ft5_*_pre, 500k updates). A100 dev (user). tools/queue_naive_tdj.py; ft5_{walker,cheetah,quadruped}_naive{a,b}_s1: 12 runs in 6 jobs, seed 1 first.
+  Reading, fixed before the results, per env, mean of the last 5 evals and of the 4 new tasks: the claim holds if the mean return of the other tasks falls by 20% or more vs the pretrained model of the same seed,
+  and by more than in the 'old B' arm. The gain on the new task is reported whatever it is. Seeds 2-3 follow if seed 1 runs without error.

@@ -546,3 +546,6 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
     walker/ours1ken_o1_s1/pi4_lf_jump  708843  2026-12-31_01-54-01_TDJonetask-walker-lf_jump-s2
     walker/ours1ken_o2_s1/pi4_crawl  708850  2026-12-31_01-55-39_TDJonetask-walker-crawl-s2
     walker/ours1ken_o3_s1/pi4_walk_backward  708856  2026-12-31_01-57-10_TDJonetask-walker-walk_backward-s2
+- Result 3, ours with 3 seeds (seeds 2-3 = 710748-710765, all completed). Table and folders: docs/results/policy_sequence.md. End of the sequence, mean of 3 orders and 3 seeds, pretrained / old B / ours, 4 new tasks:
+  walker 526 / 467 / 612 ± 14, cheetah 478 / 533 / 606 ± 30, quadruped 157 / 198 / 286 ± 34; ours above both in 27 of 27 sequences. Never added, pretrained / ours: 591 / 593, 492 / 510, 582 / 592.
+  Seed 1 against no retention (474, 496, 240): 615, 579, 289. Cheetah crawl: 142 with ours, 154 pretrained: no gain. No retention, seeds 2-3: proposed to the user, not launched (the user asked for 1 seed).

@@ -599,3 +599,21 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   everything else as the 'old B' arm of result 2 (ft5_*_pre, 500k updates). A100 dev (user). tools/queue_naive_tdj.py; ft5_{walker,cheetah,quadruped}_naive{a,b}_s1: 12 runs in 6 jobs, seed 1 first.
   Reading, fixed before the results, per env, mean of the last 5 evals and of the 4 new tasks: the claim holds if the mean return of the other tasks falls by 20% or more vs the pretrained model of the same seed,
   and by more than in the 'old B' arm. The gain on the new task is reported whatever it is. Seeds 2-3 follow if seed 1 runs without error.
+- Result, seed 1 (746878-746883, 64-77 min per job of 2 runs on A100 dev, no error; mean of the last 5 evals). Pretrained / old B fine-tuned on all tasks / fine-tuned on the new task only; mean of the 4 tasks:
+  new task: walker 524 / 451 / 602, cheetah 455 / 489 / 644, quadruped 192 / 210 / 292; every other task: 560 / 527 / 173, 480 / 478 / 151, 483 / 474 / 349. Others vs pretrained: -69%, -69%, -28%.
+  Rule (others -20% or more, and more than old B): MET in the 3 envs. Mean of the 3 envs: new 390 / 383 / 513, others 508 / 493 / 224.
+  Note: with the OLD B, all the training on the new task raises its return about as much as ours does (seed 1, one new task: 590 / 595 / 287), so the features are not the only cause of the weak gain of 'old B, all tasks'.
+  Folders:
+    2026-12-31_18-36-12_TDJonetask-cheetah-crawl-s2
+    2026-12-31_18-36-12_TDJonetask-cheetah-stand_back-s2
+    2026-12-31_18-36-12_TDJonetask-quadruped-spin-s2
+    2026-12-31_18-36-12_TDJonetask-quadruped-walk_backward-s2
+    2026-12-31_18-36-12_TDJonetask-walker-crawl-s2
+    2026-12-31_18-36-12_TDJonetask-walker-splits-s2
+    2026-12-31_19-07-54_TDJonetask-cheetah-lf_jump-s2
+    2026-12-31_19-07-54_TDJonetask-cheetah-lie_on_back-s2
+    2026-12-31_19-10-33_TDJonetask-quadruped-sidestep-s2
+    2026-12-31_19-10-49_TDJonetask-quadruped-high-s2
+    2026-12-31_19-13-17_TDJonetask-walker-lf_jump-s2
+    2026-12-31_19-13-40_TDJonetask-walker-walk_backward-s2
+- Seeds 2 and 3 launched: ft5_*_naive{a,b}_s{2,3} (12 jobs, 24 runs).

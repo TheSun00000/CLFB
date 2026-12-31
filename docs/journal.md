@@ -563,3 +563,29 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Jobs ft5_{walker,cheetah,quadruped}_{fixnf,fixw}_s1, 22 runs (cheetah lf_jump and lie_on_back with the floor were already done). Not covered: trained W without the floor.
   Reading, fixed before the results: mean of the 4 new tasks per env, last 5 evals; one seed, so differences below the seed std of Result 2 (19-25) count as level.
 - Seeds 2 and 3 of both fixed-W arms added (user: three seeds): ft5_{walker,cheetah,quadruped}_{fixnf,fixw}_s{2,3}, 48 runs in 12 jobs, launched after seeing part of the seed-1 results.
+- Seed 1 complete (jobs 727722-727727 + 725600, 725601; no errors), mean of the 4 new tasks, last 5 evals: old B / fixed no floor / fixed + floor / trained + floor:
+  walker 451 / 521 / 597 / 590; cheetah 489 / 454 / 504 / 595; quadruped 210 / 239 / 284 / 287. Other tasks: walker 527 / 556 / 547 / 548, cheetah 478 / 474 / 474 / 486, quadruped 474 / 473 / 471 / 483.
+  Floor (fixed W): +76 / +50 / +45, above the preset margin in the 3 envs. Training W (with floor): -7 / +91 / +3; the cheetah gap is mostly crawl (35 vs 322, trained W unstable across seeds: 322 / 86 / 82). Seeds 2-3 running.
+  Folders:
+  727722 2026-12-31_11-08-30_TDJonetask-walker-crawl-s2_1 = walker/one_crawl_ours1kenfixnf_s1
+  727722 2026-12-31_11-31-15_TDJonetask-walker-walk_backward-s2 = walker/one_walk_backward_ours1kenfixnf_s1
+  727722 2026-12-31_11-53-47_TDJonetask-walker-splits-s2 = walker/one_splits_ours1kenfixnf_s1
+  727722 2026-12-31_12-16-19_TDJonetask-walker-lf_jump-s2 = walker/one_lf_jump_ours1kenfixnf_s1
+  727723 2026-12-31_11-08-30_TDJonetask-cheetah-crawl-s2_1 = cheetah/one_crawl_ours1kenfixnf_s1
+  727723 2026-12-31_11-27-13_TDJonetask-cheetah-lf_jump-s2 = cheetah/one_lf_jump_ours1kenfixnf_s1
+  727723 2026-12-31_11-45-56_TDJonetask-cheetah-stand_back-s2 = cheetah/one_stand_back_ours1kenfixnf_s1
+  727723 2026-12-31_12-03-38_TDJonetask-cheetah-lie_on_back-s2 = cheetah/one_lie_on_back_ours1kenfixnf_s1
+  727724 2026-12-31_11-08-30_TDJonetask-quadruped-spin-s2_1 = quadruped/one_spin_ours1kenfixnf_s1
+  727724 2026-12-31_11-29-12_TDJonetask-quadruped-sidestep-s2 = quadruped/one_sidestep_ours1kenfixnf_s1
+  727724 2026-12-31_11-49-23_TDJonetask-quadruped-walk_backward-s2 = quadruped/one_walk_backward_ours1kenfixnf_s1
+  727724 2026-12-31_12-09-41_TDJonetask-quadruped-high-s2 = quadruped/one_high_ours1kenfixnf_s1
+  727725 2026-12-31_11-08-30_TDJonetask-walker-crawl-s2 = walker/one_crawl_ours1kenfixw_s1
+  727725 2026-12-31_11-30-37_TDJonetask-walker-walk_backward-s2 = walker/one_walk_backward_ours1kenfixw_s1
+  727725 2026-12-31_11-52-13_TDJonetask-walker-splits-s2 = walker/one_splits_ours1kenfixw_s1
+  727725 2026-12-31_12-13-47_TDJonetask-walker-lf_jump-s2 = walker/one_lf_jump_ours1kenfixw_s1
+  727726 2026-12-31_11-08-30_TDJonetask-cheetah-crawl-s2 = cheetah/one_crawl_ours1kenfixw_s1
+  727726 2026-12-31_11-27-13_TDJonetask-cheetah-stand_back-s2 = cheetah/one_stand_back_ours1kenfixw_s1
+  727727 2026-12-31_11-08-30_TDJonetask-quadruped-spin-s2 = quadruped/one_spin_ours1kenfixw_s1
+  727727 2026-12-31_11-29-51_TDJonetask-quadruped-sidestep-s2 = quadruped/one_sidestep_ours1kenfixw_s1
+  727727 2026-12-31_11-50-10_TDJonetask-quadruped-walk_backward-s2 = quadruped/one_walk_backward_ours1kenfixw_s1
+  727727 2026-12-31_12-10-32_TDJonetask-quadruped-high-s2 = quadruped/one_high_ours1kenfixw_s1

@@ -523,3 +523,26 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Mean of the 4 tasks, pretrained / old B / ours: walker 526 / 467 / 587, cheetah 478 / 533 / 616, quadruped 157 / 198 / 289; ours above the old B in 3 of 3 seeds in each env, 30 of 36 task-seed pairs.
   Other tasks, pretrained / ours: 581 / 562 (-3.2%), 489 / 508, 476 / 485. No gain: cheetah crawl (149 / 163 ± 138), quadruped high (157 / 156). Cheetah stand_back +25, within the spread of the seeds.
 - Sequences, seed 1: stages 2-3 train as planned, no error. Seeds 2-3 of ours submitted (18 jobs, sq_*_ours1ken_{o1,o2,o3}_s{2,3}).
+- Result 3, seed 1, 3 orders (708842-708860, 51-94 min each, all completed; tools/sequence_report.py). End of the sequence, mean of the last 5 evals, mean of the 3 orders, pretrained / old B fine-tuned (500k, one stage) /
+  noret / ours. 4 new tasks: walker 524 / 451 / 474 / 615, cheetah 455 / 489 / 496 / 579, quadruped 192 / 210 / 240 / 289. 3 earlier tasks: 557 / 484 / 449 / 653, 450 / 496 / 486 / 594, 200 / 211 / 224 / 297.
+  Last task: walker 548 / 501, cheetah 523 / 535, quadruped 287 / 262 (noret / ours). Never added: 567 / 541 / 543 / 544, 488 / 474 / 472 / 486, 581 / 562 / 548 / 588.
+  Reading of 2026-12-31 (ours above noret on the 3 earlier AND the 4 new tasks): MET in the 3 envs, and in each of the 9 env-order pairs (smallest gap cheetah o1: +25 and +17). One seed of the baseline.
+  Cheetah crawl is lost by both arms (36 / 49, pretrained 152). Folders of the last stage:
+    cheetah/noret_o1_s1/pi4_lie_on_back  708845  2026-12-31_01-59-06_TDJonetask-cheetah-lie_on_back-s2
+    cheetah/noret_o2_s1/pi4_crawl  708851  2026-12-31_02-01-12_TDJonetask-cheetah-crawl-s2
+    cheetah/noret_o3_s1/pi4_lf_jump  708857  2026-12-31_02-00-52_TDJonetask-cheetah-lf_jump-s2
+    cheetah/ours1ken_o1_s1/pi4_lie_on_back  708846  2026-12-31_01-38-41_TDJonetask-cheetah-lie_on_back-s2
+    cheetah/ours1ken_o2_s1/pi4_crawl  708852  2026-12-31_01-44-44_TDJonetask-cheetah-crawl-s2
+    cheetah/ours1ken_o3_s1/pi4_lf_jump  708858  2026-12-31_01-44-52_TDJonetask-cheetah-lf_jump-s2
+    quadruped/noret_o1_s1/pi4_high  708847  2026-12-31_02-09-43_TDJonetask-quadruped-high-s2
+    quadruped/noret_o2_s1/pi4_spin  708853  2026-12-31_02-12-45_TDJonetask-quadruped-spin-s2
+    quadruped/noret_o3_s1/pi4_sidestep  708859  2026-12-31_02-11-50_TDJonetask-quadruped-sidestep-s2
+    quadruped/ours1ken_o1_s1/pi4_high  708848  2026-12-31_01-47-43_TDJonetask-quadruped-high-s2
+    quadruped/ours1ken_o2_s1/pi4_spin  708854  2026-12-31_01-53-28_TDJonetask-quadruped-spin-s2
+    quadruped/ours1ken_o3_s1/pi4_sidestep  708860  2026-12-31_01-54-24_TDJonetask-quadruped-sidestep-s2
+    walker/noret_o1_s1/pi4_lf_jump  708842  2026-12-31_02-10-53_TDJonetask-walker-lf_jump-s2
+    walker/noret_o2_s1/pi4_crawl  708849  2026-12-31_02-17-20_TDJonetask-walker-crawl-s2
+    walker/noret_o3_s1/pi4_walk_backward  708855  2026-12-31_02-16-07_TDJonetask-walker-walk_backward-s2
+    walker/ours1ken_o1_s1/pi4_lf_jump  708843  2026-12-31_01-54-01_TDJonetask-walker-lf_jump-s2
+    walker/ours1ken_o2_s1/pi4_crawl  708850  2026-12-31_01-55-39_TDJonetask-walker-crawl-s2
+    walker/ours1ken_o3_s1/pi4_walk_backward  708856  2026-12-31_01-57-10_TDJonetask-walker-walk_backward-s2

@@ -549,3 +549,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - Result 3, ours with 3 seeds (seeds 2-3 = 710748-710765, all completed). Table and folders: docs/results/policy_sequence.md. End of the sequence, mean of 3 orders and 3 seeds, pretrained / old B / ours, 4 new tasks:
   walker 526 / 467 / 612 ± 14, cheetah 478 / 533 / 606 ± 30, quadruped 157 / 198 / 286 ± 34; ours above both in 27 of 27 sequences. Never added, pretrained / ours: 591 / 593, 492 / 510, 582 / 592.
   Seed 1 against no retention (474, 496, 240): 615, 579, 289. Cheetah crawl: 142 with ours, 154 pretrained: no gain. No retention, seeds 2-3: proposed to the user, not launched (the user asked for 1 seed).
+
+## 2026-12-31: fixed adapter W, cheetah (user)
+- ft5_cheetah_one_{lf_jump,lie_on_back}_ours1kenfixw_s1: Result 2 setup (ours, 500k, floor 0.5 on the initial W), only change s2_train_w=0. Two tasks, seed 1, no sequence.
+  Compared with ft5_cheetah_one_{lf_jump,lie_on_back}_ours1ken_s1 (trained W). Tasks chosen because they have the clearest gains on cheetah with the trained W. One seed: a screen only.

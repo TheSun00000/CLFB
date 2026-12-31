@@ -517,3 +517,5 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
     quadruped/one_sidestep_ours1ken_s2  2026-12-31_00-23-14_TDJonetask-quadruped-sidestep-s2
     quadruped/one_walk_backward_ours1ken_s2  2026-12-30_23-41-09_TDJonetask-quadruped-walk_backward-s2
     quadruped/one_high_ours1ken_s2  2026-12-31_00-01-35_TDJonetask-quadruped-high-s2
+- 2026-12-31. Sequences launched: sq_{walker,cheetah,quadruped}_{noret,ours1ken}_{o1,o2,o3}_s1 (18 jobs, tools/queue_sequence_tdj.py; design and reading in docs/decisions.md 2026-12-31). Seeds 2-3 of ours follow
+  once the seed-1 jobs are seen to run correctly and the ft5_ seed-3 runs (their first stage) are finished.

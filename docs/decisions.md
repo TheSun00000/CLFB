@@ -197,3 +197,11 @@ fine-tuning of the pretrained F through an adapter if it works. The numbers are 
 - (1) reward reconstruction, old B vs new B; (2) policies with ONE new task; (3) policies with the SEQUENCE of new tasks. Table of the runs so far in that order: tools/story_tables.py (old task sets) and
   tools/scratch_report_tdj.py. Open: (2) was run with fine-tuning from the pretrained F / actor and 25% of z on the new task (f25wfr, 600k steps), (3) from scratch without extra attention (sc_, 2M steps);
   (2) has no arm without retention.
+
+### 2026-12-31: result 3, the sequence of tasks (user)
+- User: a sequence of 4 tasks; for each task B is updated, then pi and F are fine-tuned, then the next task. 3 orders, 3 seeds; baseline = no retention, 1 seed.
+- Done with: result 2's fine-tuning at each stage (500k updates, FB loss, no extra attention to any task), each stage continuing from the previous B, F, actor and adapter. Walker without lie_down (B hardly learns it).
+- Orders, fixed before any result, with A B C D = the order of NEW_TASKS: o1 = A B C D, o2 = D C B A, o3 = C A D B (no task twice at the same position). The orders were not chosen from returns.
+- Read at the end of the sequence (mean of the last 5 evals of the 4th stage), mean of the 3 orders, per env: the 4 new tasks, the 3 earlier ones alone, the never-added tasks; ours vs no retention vs the pretrained model
+  (and the old B fine-tuned, ft5_*_pre). The claim 'remembering in B gives better policies on all the added tasks' is supported in an env if ours beats no retention on the 3 earlier tasks AND on the 4 new tasks.
+  The baseline has one seed, so ours vs baseline is compared on seed 1 (3 orders), and the 3 seeds of ours give its spread.

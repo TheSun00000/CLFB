@@ -562,3 +562,4 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - Result 2 setup (ours, one new task, 500k, seed 1, the 4 tasks of each env). Arms: trained W + floor 0.5 (= Result 2), fixed W + floor 0.5 (ours1kenfixw), fixed W without floor (ours1kenfixnf: s2_train_w=0 s2_sv_floor=0).
   Jobs ft5_{walker,cheetah,quadruped}_{fixnf,fixw}_s1, 22 runs (cheetah lf_jump and lie_on_back with the floor were already done). Not covered: trained W without the floor.
   Reading, fixed before the results: mean of the 4 new tasks per env, last 5 evals; one seed, so differences below the seed std of Result 2 (19-25) count as level.
+- Seeds 2 and 3 of both fixed-W arms added (user: three seeds): ft5_{walker,cheetah,quadruped}_{fixnf,fixw}_s{2,3}, 48 runs in 12 jobs, launched after seeing part of the seed-1 results.

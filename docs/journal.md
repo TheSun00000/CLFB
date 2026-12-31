@@ -592,3 +592,4 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - Adapter ablation complete, 3 seeds (jobs 730470-730481, no errors; table and 72 run folders: docs/results/adapter_ablation.md). Mean of the 4 new tasks, old B / fixed no floor / fixed + floor / trained + floor:
   walker 467 / 520 / 597 / 587; cheetah 533 / 471 / 575 / 616; quadruped 198 / 247 / 295 / 289.
   Floor (fixed W): +77 / +104 / +48, positive on 9/9 env-seed pairs. Training W (with floor): -10 / +41 / -6; cheetah per seed +91 / -1 / +33. Fixed + floor beats old B on 9/9 env-seed pairs. Other tasks level in all arms.
+- For the paper: docs/results/README.md (index, settings, caveats), docs/results/finetuning_curve.md, tools/paper_extra_tables.py. docs/method.md marked out of date.

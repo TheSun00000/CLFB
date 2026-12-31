@@ -1,5 +1,7 @@
 # Method
 
+> **Out of date (2026-12-31).** The paper runs use another pipeline: B alone first, then F and the actor through an adapter with B frozen, no R^Q. See `docs/results/README.md` (settings) and `fb_onetask_tdj.py`.
+
 Status: skeleton written from the code (`fb_continual.py`). To be completed and checked against the chat project and the paper draft.
 
 ## Problem

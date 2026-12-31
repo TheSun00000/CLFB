@@ -519,3 +519,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
     quadruped/one_high_ours1ken_s2  2026-12-31_00-01-35_TDJonetask-quadruped-high-s2
 - 2026-12-31. Sequences launched: sq_{walker,cheetah,quadruped}_{noret,ours1ken}_{o1,o2,o3}_s1 (18 jobs, tools/queue_sequence_tdj.py; design and reading in docs/decisions.md 2026-12-31). Seeds 2-3 of ours follow
   once the seed-1 jobs are seen to run correctly and the ft5_ seed-3 runs (their first stage) are finished.
+- Result 2 complete: fine-tuning 500k, one new task, 3 seeds (seed 3 = 707900-707911, all completed). Table and the 45 run folders: docs/results/policy_one_task.md (tools/one_task_policy_report.py).
+  Mean of the 4 tasks, pretrained / old B / ours: walker 526 / 467 / 587, cheetah 478 / 533 / 616, quadruped 157 / 198 / 289; ours above the old B in 3 of 3 seeds in each env, 30 of 36 task-seed pairs.
+  Other tasks, pretrained / ours: 581 / 562 (-3.2%), 489 / 508, 476 / 485. No gain: cheetah crawl (149 / 163 ± 138), quadruped high (157 / 156). Cheetah stand_back +25, within the spread of the seeds.
+- Sequences, seed 1: stages 2-3 train as planned, no error. Seeds 2-3 of ours submitted (18 jobs, sq_*_ours1ken_{o1,o2,o3}_s{2,3}).

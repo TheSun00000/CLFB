@@ -557,3 +557,8 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   lf_jump 623 / 593 / 599; lie_on_back 650 / 822 / 892. Other tasks (mean) 467 / 480 / 486 and 464 / 459 / 481.
   Fixed W is level on lf_jump and 70 lower on lie_on_back (one low eval, 672; the 4 others 834-889). At 100k on lie_on_back: 212 fixed vs 776 trained; level from 140k (850 vs 796).
   With the 0.5 floor, training W is therefore not shown to be needed (one seed, 2 tasks). The raw least-squares W (no floor) was not tested here: its smallest singular value is 0.055 / 0.008.
+
+## 2026-12-31: adapter ablation, fixed W with and without the floor, all envs (user)
+- Result 2 setup (ours, one new task, 500k, seed 1, the 4 tasks of each env). Arms: trained W + floor 0.5 (= Result 2), fixed W + floor 0.5 (ours1kenfixw), fixed W without floor (ours1kenfixnf: s2_train_w=0 s2_sv_floor=0).
+  Jobs ft5_{walker,cheetah,quadruped}_{fixnf,fixw}_s1, 22 runs (cheetah lf_jump and lie_on_back with the floor were already done). Not covered: trained W without the floor.
+  Reading, fixed before the results: mean of the 4 new tasks per env, last 5 evals; one seed, so differences below the seed std of Result 2 (19-25) count as level.

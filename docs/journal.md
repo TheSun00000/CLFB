@@ -617,3 +617,6 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
     2026-12-31_19-13-17_TDJonetask-walker-lf_jump-s2
     2026-12-31_19-13-40_TDJonetask-walker-walk_backward-s2
 - Seeds 2 and 3 launched: ft5_*_naive{a,b}_s{2,3} (12 jobs, 24 runs).
+- Complete, 3 seeds (746878-746883, 756753-756762, 765009-765010, no error): docs/results/policy_new_task_only.md. Mean of the 3 envs, pretrained / old B on all tasks / new task only: new 387 / 399 / 521,
+  others 515 / 513 / 225. Others vs pretrained: walker -67 to -71%, cheetah -69 to -71%, quadruped -22 to -30%: the rule (-20%, and more than old B) is met in 9 of 9 env-seed pairs.
+  Ours after one new task: 497 on the new task, 518 on the others.

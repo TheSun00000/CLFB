@@ -5,6 +5,7 @@ Every number below comes from a file here that lists its run folders. The raw ev
 | Paper item | File | Seeds | Script |
 |---|---|---|---|
 | Result 1: reward reconstruction, one task (table A) and sequence (table B) | `reconstruction_new_sets.md` | 3, all arms | `tools/new_sets_report.py` |
+| Motivation: fine-tuning on the new task only, pretrained B | `policy_new_task_only.md` | 3 | `tools/new_task_only_report.py` |
 | Result 2: policy after one new task | `policy_one_task.md` | 3 (old B, ours); **no "no retention" arm** | `tools/one_task_policy_report.py` |
 | Result 3: policy after a sequence of 4 tasks, 3 orders | `policy_sequence.md` | 3 for ours, **1 for no retention** | `tools/sequence_report.py 123` |
 | Ablation: adapter W fixed / trained, floor | `adapter_ablation.md` | 3 | `tools/paper_extra_tables.py` |

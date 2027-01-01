@@ -620,3 +620,11 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
 - Complete, 3 seeds (746878-746883, 756753-756762, 765009-765010, no error): docs/results/policy_new_task_only.md. Mean of the 3 envs, pretrained / old B on all tasks / new task only: new 387 / 399 / 521,
   others 515 / 513 / 225. Others vs pretrained: walker -67 to -71%, cheetah -69 to -71%, quadruped -22 to -30%: the rule (-20%, and more than old B) is met in 9 of 9 env-seed pairs.
   Ours after one new task: 497 on the new task, 518 on the others.
+
+## 2027-01-01: motivation of the paper, the missing steps (user's flow)
+- User's flow, everything trained on the new task only: (1) the policy alone (F and B fixed), (2) F and the policy (B fixed), (3) B without retention, then F and the policy; each step removes one limit, (3) motivates retention.
+  (2) exists (ft5_*_naive*, 3 seeds: new 387 -> 521, others 515 -> 225). New: (1) ft5_*_pionly{a,b}_s1 (new flag s2_freeze_f=1, W = I) and (3) ft5_*_noretnaive{a,b}_s1. 24 runs, 12 jobs, seed 1, A100 dev. tools/queue_motivation_tdj.py.
+  Reading, fixed before the results, seed 1, mean of the last 5 evals, mean of the 4 tasks and of the 3 envs: 'F limits the policy' if (2) - (1) >= 50 on the new task; 'B limits F and the policy' if (3) - (2) >= 50.
+  Seeds 2-3 only for the steps that are kept in the paper.
+- Existing runs, B updated WITHOUT retention on one task, then F and the policy on ALL z (stage 1 of sq_*_noret_o{1,2,3}_s1, 9 env-task pairs, seed 1), pretrained / old B all z / old B new task only / no-retention B all z:
+  new task 360 / 347 / 463 / 492; others 510 / 496 / 212 / 490 (walker 561 -> 475, cheetah 484 -> 497, quadruped 484 -> 499). So after ONE task, missing retention costs little on the others except on walker.

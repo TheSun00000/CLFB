@@ -30,6 +30,8 @@ fixed hyper-parameters are those of fb_tdj.py, so that the pretrained checkpoint
            No task information; much closer to the z of real rewards than B(s0) or uniform z (tools/z_overlap.py).
            s2_pess=p (default 0 = mean of the two F members, as the pretraining): the target F and the actor's F are F_mean - p sign(Q1 - Q2) (F1 - F2),
            i.e. Q = Q_mean - p |Q1 - Q2| (p = 0.5: the member with the lower Q). Against the value over-estimation seen on kick_l.
+           s2_freeze_f=1 (default 0; 2027-01-01, user): ONLY the actor is trained, L, F (and W) stay those of the checkpoint; the FB / Q losses are
+           only logged. Motivation of the paper: fine-tuning the policy alone.
            s2_sv_floor=c (default 0): singular values of the initial adapter are raised to at least c (it shrinks the new direction of B).
 
 Differences with fb_onetask.py (all from fb_tdj.py, i.e. the pretraining run):
@@ -60,7 +62,7 @@ Tasks: CLFB's (fb_onetask.BENCHMARKS) and LLM-FB's extra tasks (_utils/llmfb_tas
 Flags: stage env_name(walker|cheetah|quadruped) checkpoint tasks (stage 1, 2) joint_tasks (stage 1) b_checkpoint (stage 2) seed model_dir steps_per_stage n_labeled
 lam mu_b ortho_coef multi_task_frac lr lr_coef b_cosine num_evals eval_each_steps eval_dense_until eval_late_every eval_baseline
 eval_rollouts bench(all|study) n_episodes s2_ridge s2_loss(q|fb) s2_train_w(0|1) s2_goal_frac s2_prev s2_keep s2_keep_pi s2_task_noise
-s2_sv_floor s2_pess s2_region s2_bc s2_tau s2_bs s2_scratch s2_whiten s2_width s2_depth eval_diag.
+s2_sv_floor s2_pess s2_region s2_bc s2_tau s2_bs s2_scratch s2_whiten s2_width s2_depth s2_freeze_f eval_diag.
 Logs: ./logs/<time>_TDJonetask-<env>-<task|eval>-s<stage>/ {eval_log.csv, training_log.csv, info.txt, task_corr.csv (stage 0)}.
 """
 import os
@@ -308,6 +310,8 @@ def main():
     S2_TAU = float(kwargs.get('s2_tau', TAU))    # stage 2: rate of the target networks
     S2_BS = int(kwargs.get('s2_bs', BATCH_SIZE)) # stage 2: batch size
     S2_SCRATCH = bool(int(kwargs.get('s2_scratch', 0)))   # stage 2: L, F and the actor from a random init, no adapter (W = I)
+    S2_FREEZE_F = bool(int(kwargs.get('s2_freeze_f', 0)))   # stage 2: only the actor is trained
+    assert not (S2_FREEZE_F and (S2_TRAIN_W or S2_SCRATCH)), 's2_freeze_f: L, F and W are not trained'
     KEEP = S2_KEEP > 0 or S2_KEEP_PI > 0
     S2_WHITEN = bool(int(kwargs.get('s2_whiten', 0)))   # stage 2: the frozen B is whitened first, sphere(Sigma^-1/2 B(s))
     S2_WIDTH = int(kwargs.get('s2_width', F_HIDDEN))   # s2_scratch only: hidden width of F and of the actor (1024)
@@ -317,7 +321,7 @@ def main():
     if S2_SCRATCH:
         assert not (KEEP or S2_TRAIN_W or S2_SV_FLOOR or S2_PREV), 's2_scratch: no pretrained F to keep, adapt or continue from'
     assert S2_LOSS in ('q', 'fb') and 0 <= S2_GOAL_FRAC <= 1
-    assert STAGE == 2 or not {'s2_prev', 's2_keep', 's2_keep_pi', 's2_task_noise', 's2_sv_floor', 's2_pess', 's2_region', 's2_bc', 's2_tau', 's2_bs', 's2_scratch', 's2_width', 's2_depth', 's2_whiten'} & set(kwargs), 's2_* are stage-2 flags'
+    assert STAGE == 2 or not {'s2_prev', 's2_keep', 's2_keep_pi', 's2_task_noise', 's2_sv_floor', 's2_pess', 's2_region', 's2_bc', 's2_tau', 's2_bs', 's2_scratch', 's2_width', 's2_depth', 's2_whiten', 's2_freeze_f'} & set(kwargs), 's2_* are stage-2 flags'
     assert S2_KEEP == 0 or S2_LOSS == 'fb', 's2_keep is written for the FB loss'
     assert STAGE == 2 or not {'s2_loss', 's2_train_w', 's2_goal_frac'} & set(kwargs), 's2_loss / s2_train_w / s2_goal_frac are stage-2 flags'
 
@@ -747,9 +751,12 @@ def main():
                 return fb + S2_KEEP * out['keep_f'], out
             return fb, out
         fparams = {k: p[k] for k in F_KEYS}
-        (loss, lm), g_f = jax.value_and_grad(loss_fn, has_aux=True)(fparams)
-        up_f, os_f = opt['f'].update(g_f, ts.opt_state['f'], fparams)
-        fparams = optax.apply_updates(fparams, up_f)
+        if S2_FREEZE_F:
+            (loss, lm), os_f = loss_fn(fparams), ts.opt_state['f']
+        else:
+            (loss, lm), g_f = jax.value_and_grad(loss_fn, has_aux=True)(fparams)
+            up_f, os_f = opt['f'].update(g_f, ts.opt_state['f'], fparams)
+            fparams = optax.apply_updates(fparams, up_f)
         W_new = jax.lax.stop_gradient(W_of(fparams, sd.W))
         actor_p, os_a, am = actor_step(ts, fparams, obs, action, z, W_new, ka, sd, is_task)
         metrics.update(lm)
@@ -869,7 +876,7 @@ def main():
     start = {k: jax.tree_util.tree_map(jnp.copy, pre_params[k]) for k in ('left', 'f', 'actor')} if KEEP else None
     sd = StageData(old=start, sigma_inv=sigma_inv, lab_obs=lab_obs, lab_r=lab_r, w_fit=jnp.zeros(Z_DIM), z_task=sphere(z_run), W=W)
     print(f'stage 2: s2_scratch={int(S2_SCRATCH)}, s2_bc={S2_BC}, s2_tau={S2_TAU}, s2_bs={S2_BS}, s2_loss={S2_LOSS}, s2_train_w={int(S2_TRAIN_W)}, multi_task_frac={method.multi_task_frac}, s2_goal_frac={S2_GOAL_FRAC}, '
-          f's2_keep={S2_KEEP}, s2_keep_pi={S2_KEEP_PI}, s2_task_noise={S2_TASK_NOISE}, s2_sv_floor={S2_SV_FLOOR}, s2_pess={S2_PESS}, s2_region={int(S2_REGION)}, s2_prev={S2_PREV}')
+          f's2_keep={S2_KEEP}, s2_keep_pi={S2_KEEP_PI}, s2_task_noise={S2_TASK_NOISE}, s2_sv_floor={S2_SV_FLOOR}, s2_pess={S2_PESS}, s2_region={int(S2_REGION)}, s2_prev={S2_PREV}, s2_freeze_f={int(S2_FREEZE_F)}')
     if EVAL_BASELINE:
         run_eval(ts.params, W, 0, 'baseline')
     ts = train(ts, sd, lambda t, step: run_eval(t.params, W_of(t.params, W), step, 'mid'))

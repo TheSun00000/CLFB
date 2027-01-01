@@ -628,3 +628,7 @@ Tracker: snapshot/jobs and curves pushed, 23 tracking docs + family 'retention' 
   Seeds 2-3 only for the steps that are kept in the paper.
 - Existing runs, B updated WITHOUT retention on one task, then F and the policy on ALL z (stage 1 of sq_*_noret_o{1,2,3}_s1, 9 env-task pairs, seed 1), pretrained / old B all z / old B new task only / no-retention B all z:
   new task 360 / 347 / 463 / 492; others 510 / 496 / 212 / 490 (walker 561 -> 475, cheetah 484 -> 497, quadruped 484 -> 499). So after ONE task, missing retention costs little on the others except on walker.
+- Step 4 (user): B without retention on one task, then F and the policy on ALL z. And the no-retention sequences, seeds 2 and 3 (sq_*_noret_o{1,2,3}_s{2,3}, 18 jobs, same scripts as seed 1). H100 dev, overflow to H100 t3 (user).
+  The first stage of each sequence is a step 4 run (3 of the 4 tasks per env); the fourth task (walker walk_backward, cheetah lf_jump, quadruped sidestep), seeds 1-3, is in ft5_<env>_noret_<task> (3 jobs, tools/queue_step4_tdj.py).
+  Reading, written after seed 1 of 3 tasks was seen and before the rest: 3 seeds, 4 tasks, mean of the last 5 evals. 'Without retention in B the other tasks are lost after one task' if the others are at least 5% below
+  the old B fine-tuned on all z (ft5_*_pre, same training, only B differs) in at least 2 of the 3 envs. Otherwise retention is motivated with the end of the sequences, by the rule of docs/decisions.md (ours above no retention on the 3 earlier tasks AND on the 4 new tasks), now with 3 seeds.
